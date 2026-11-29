@@ -6,7 +6,9 @@
   let token = null;
   try { token = sessionStorage.getItem(TOKEN_KEY); } catch (_) { token = null; }
   let me = null;
-  let cfgCache = null;
+  let pollTimer = null;
+  // one poller per screen; route() clears it, so leaving a screen stops its refresh
+  function poll(fn, everyMs) { clearTimeout(pollTimer); pollTimer = setTimeout(async () => { try { await fn(); } catch (_) { /* next route redraws */ } }, everyMs); }
 
   // ---------- tiny DOM helper (text only; never innerHTML with data) ----------
   function h(tag, attrs, ...kids) {
@@ -29,6 +31,7 @@
     agents: "M12 2a4 4 0 0 1 4 4v5a4 4 0 0 1-8 0V6a4 4 0 0 1 4-4zM5 11a7 7 0 0 0 14 0M12 18v4",
     calls: "M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z",
     evals: "M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11",
+    cases: "M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h5",
     postcall: "M22 12h-6l-2 3h-4l-2-3H2M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.7 1.1z",
     coverage: "M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z",
     mic: "M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3zM19 10v2a7 7 0 0 1-14 0v-2M12 19v3",
@@ -78,7 +81,7 @@
 
   // ---------- shell ----------
   const NAV = [
-    ["Operate", [["overview", "Overview"], ["calls", "Calls"], ["postcall", "Post-call"]]],
+    ["Operate", [["overview", "Overview"], ["calls", "Calls"], ["cases", "Cases"], ["postcall", "Post-call"]]],
     ["Build", [["agents", "Agents"], ["evals", "Evals"]]],
     ["Plan", [["coverage", "Blueprint coverage"]]],
   ];
@@ -154,9 +157,29 @@
           h("section", { class: "panel" }, h("h2", {}, "Outcomes and QA flags"),
             d.dispositions.length ? h("div", { class: "row" }, d.dispositions.map((x) => h("span", { class: "tag plain" }, `${x.disposition} · ${x.count}`))) : h("p", { class: "muted small" }, "No dispositions yet."),
             h("div", { style: "height:12px" }),
-            d.failure_reasons.length ? h("div", { class: "row" }, d.failure_reasons.map((x) => h("span", { class: "tag warn" }, `${x.code} · ${x.count}`))) : h("p", { class: "muted small" }, "No automatic QA flags."))));
+            d.failure_reasons.length ? h("div", { class: "row" }, d.failure_reasons.map((x) => h("span", { class: "tag warn" }, `${x.code} · ${x.count}`))) : h("p", { class: "muted small" }, "No automatic QA flags."))),
+        h("div", { class: "grid2" },
+          h("section", { class: "panel" }, h("h2", {}, "Call funnel ", h("span", { class: "muted" }, "civic agent")), funnel(d.funnel || [])),
+          h("section", { class: "panel" }, h("h2", {}, "Alerts ", h("span", { class: "muted" }, "derived from recorded rows")),
+            (d.alerts || []).length ? d.alerts.map((a) => h("div", { class: "alert-row" }, h("span", { class: `tag ${a.level}` }, a.level === "bad" ? "act" : "look"), h("div", {}, h("b", { class: "small" }, a.title), h("div", { class: "xs muted" }, a.detail))))
+              : h("p", { class: "muted small" }, "Nothing needs attention in this range."),
+            h("p", { class: "xs muted", style: "margin-top:8px" }, "No alert-rule engine or paging exists yet; these are computed from calls, events and the outbox."))),
+        h("section", { class: "panel" }, h("h2", {}, "Providers ", h("span", { class: "muted" }, "as frozen by the latest call per agent")),
+          (d.providers || []).length ? h("div", { class: "tbl-wrap" }, h("table", {}, h("thead", {}, h("tr", {}, ["Agent", "Role", "Provider class", "Model", "Seen"].map((x) => h("th", {}, x)))),
+            h("tbody", {}, d.providers.flatMap((pv) => pv.items.map((it, i) => h("tr", {}, h("td", {}, i === 0 ? pv.agent_id : ""), h("td", {}, it.role), h("td", { class: "mono xs" }, it.class || "–"), h("td", { class: "mono xs" }, it.model || "–"), h("td", { class: "xs" }, i === 0 ? fmtTime(pv.at) : "")))))))
+            : empty("No provider data in this range.", "/v1/overview → providers", "Providers are recorded when the worker reports call_started."),
+          h("p", { class: "xs muted", style: "margin-top:8px" }, "Provider health and credit balance aren't polled; a failed Sarvam call shows up as a provider error above.")));
       shell("overview", "Overview", h("div", { class: "row" }, sel), body);
     } catch (e) { shell("overview", "Overview", null, errorBox(e)); }
+  }
+
+  function funnel(steps) {
+    if (!steps.length || !steps[0].n) return empty("No civic calls in this range.", "/v1/overview → funnel");
+    const top = steps[0].n;
+    return h("div", { class: "bars" }, steps.map((s, i) => h("div", { class: "bar-row" },
+      h("span", { class: "small" }, s.step),
+      h("div", { class: "bar-track" }, h("div", { class: "bar-fill", style: `width:${(s.n / top) * 100}%` })),
+      h("span", { class: "mono xs" }, i ? `${s.n} · ${Math.round((s.n / top) * 100)}%` : `${s.n}`))));
   }
 
   // ---------- Agents ----------
@@ -180,13 +203,13 @@
   }
 
   async function agentDetail(id, params) {
-    const tab = params.get("tab") || "config";
+    const tab = params.get("tab") || "configure";
     shell("agents", id, null, loading());
     let a;
     try { a = await api(`/v1/agents/${id}`); } catch (e) { shell("agents", id, null, errorBox(e)); return; }
-    const tabs = h("div", { class: "row", role: "tablist" }, [["config", "Config & versions"], ["test", "Test (text + voice)"]].map(([k, l]) =>
+    const tabs = h("div", { class: "row", role: "tablist" }, [["configure", "Configure"], ["config", "JSON & versions"], ["test", "Test (text + voice)"]].map(([k, l]) =>
       h("a", { class: `btn sm ${tab === k ? "primary" : ""}`, href: `#/agents/${id}?tab=${k}`, role: "tab", "aria-selected": tab === k ? "true" : "false" }, l)));
-    const body = h("div", { class: "stack" }, h("p", { class: "why" }, a.description), tabs, tab === "test" ? testPanel(a) : configPanel(a));
+    const body = h("div", { class: "stack" }, h("p", { class: "why" }, a.description), tabs, tab === "test" ? testPanel(a) : tab === "config" ? configPanel(a) : configureTab(a));
     shell("agents", a.name, h("span", { class: "tag plain mono" }, a.architecture), body);
   }
 
@@ -335,13 +358,152 @@
     return h("div", { class: "grid2" }, voiceBox, textBox);
   }
 
+  // ---------- Agent config panels ----------
+  const getPath = (o, path) => path.split(".").reduce((x, k) => (x == null ? undefined : x[k]), o);
+  function setPath(o, path, v) {
+    const ks = path.split(".");
+    let x = o;
+    for (const k of ks.slice(0, -1)) { if (x[k] == null || typeof x[k] !== "object") x[k] = {}; x = x[k]; }
+    x[ks[ks.length - 1]] = v;
+  }
+  const fid = (path) => `f-${path.replace(/[^a-z0-9]/gi, "-")}`;
+
+  function field(cfg, path, label, opts = {}) {
+    const v = getPath(cfg, path);
+    const id = fid(path);
+    const mark = () => { const bar = document.getElementById("cfg-dirty"); if (bar) bar.textContent = "Unsaved changes"; };
+    let input;
+    if (opts.kind === "bool" || typeof v === "boolean") {
+      input = h("input", { type: "checkbox", id, checked: !!v, onchange: (e) => { setPath(cfg, path, e.target.checked); mark(); } });
+      return h("label", { class: "f check", for: id }, h("span", {}, input, " ", label), opts.hint ? h("span", { class: "h" }, opts.hint) : null);
+    }
+    if (opts.kind === "select") {
+      input = h("select", { id, onchange: (e) => { setPath(cfg, path, e.target.value); mark(); } }, opts.options.map((o) => h("option", { value: o, selected: o === v }, o)));
+    } else if (opts.kind === "lines") {
+      input = h("textarea", { id, rows: opts.rows || 4, onchange: (e) => { setPath(cfg, path, e.target.value.split("\n").map((x) => x.trim()).filter(Boolean)); mark(); } }, (v || []).join("\n"));
+    } else if (opts.kind === "text-long") {
+      input = h("textarea", { id, rows: opts.rows || 2, class: "prose", onchange: (e) => { setPath(cfg, path, e.target.value); mark(); } }, v ?? "");
+    } else if (typeof v === "number" || opts.kind === "number") {
+      input = h("input", { type: "number", id, step: opts.step || "any", min: opts.min, max: opts.max, value: v ?? "", onchange: (e) => { setPath(cfg, path, e.target.value === "" ? null : Number(e.target.value)); mark(); } });
+    } else {
+      input = h("input", { type: "text", id, value: v ?? "", onchange: (e) => { setPath(cfg, path, e.target.value); mark(); } });
+    }
+    return h("label", { class: "f", for: id }, label, opts.hint ? h("span", { class: "h" }, opts.hint) : null, input);
+  }
+
+  const cap = (k) => { const t = k.replace(/_/g, " "); return t.charAt(0).toUpperCase() + t.slice(1); };
+  function objectFields(cfg, base, obj, hints) {
+    const out = [];
+    for (const [k, v] of Object.entries(obj || {})) {
+      const path = `${base}.${k}`;
+      if (v && typeof v === "object" && !Array.isArray(v)) out.push(h("fieldset", { class: "fs" }, h("legend", {}, cap(k)), h("div", { class: "fgrid" }, objectFields(cfg, path, v, hints))));
+      else if (Array.isArray(v)) out.push(h("div", { class: "f" }, h("span", {}, cap(k)), h("span", { class: "mono xs" }, JSON.stringify(v)), h("span", { class: "h" }, "edit in JSON & versions")));
+      else out.push(field(cfg, path, cap(k), { hint: (hints || {})[k] }));
+    }
+    return out;
+  }
+
+  function panel(id, title, sub, ...kids) {
+    return h("section", { class: "panel stack cfg-panel", id: `p-${id}`, "aria-labelledby": `h-${id}` }, h("h2", { id: `h-${id}` }, title, sub ? h("span", { class: "muted" }, sub) : null), ...kids);
+  }
+
+  function configureTab(a) {
+    const cfg = JSON.parse(JSON.stringify(a.draft.config));
+    const isCivic = a.architecture === "civic_flow";
+    const rt = h("div");
+    const note = h("input", { type: "text", id: "cfg-note", placeholder: "What changed and why" });
+    const out = h("div");
+    const save = async () => {
+      try { const v = await api(`/v1/agents/${a.id}/versions`, { method: "POST", body: { config: cfg, note: note.value || "edited in Configure" } }); out.replaceChildren(h("div", { class: "alert ok" }, `Saved as revision ${v.revision}. Run its evals, then publish from JSON & versions.`)); }
+      catch (e) { out.replaceChildren(errorBox(e)); }
+    };
+    const sections = [
+      ["voice", "Voice"], ["listen", "Listening & turn-taking"], ["persona", "Persona"], ["lang", "Language"], ["lexicon", "Pronunciation lexicon"],
+      ["keyterms", "STT key terms"], ["hazard", "Hazard rules"], ["checks", "Checks before speech"], ["retention", "Retention"],
+      ["pii", "Personal data"], ["tools", "System tools"], ["integrations", "Integrations & approvals"], ["tester", "Live tester"]];
+    const index = h("nav", { class: "cfg-index", "aria-label": "Config sections" }, sections.map(([k, l]) => h("a", { class: "chip", href: `#p-${k}`, onclick: (e) => { e.preventDefault(); const el = document.getElementById(`p-${k}`); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); } }, l)));
+    const turnHints = { min_delay: "seconds after speech ends before replying", max_delay: "upper bound on the wait", min_duration: "seconds of caller speech that count as barge-in", min_words: "0 = any sound interrupts" };
+    const prompts = isCivic
+      ? Object.keys(cfg.prompts || {}).map((k) => field(cfg, `prompts.${k}`, cap(k), { kind: "text-long" }))
+      : [field(cfg, "greeting", "Greeting", { kind: "text-long" }), cfg.instructions !== undefined ? field(cfg, "instructions", "System prompt", { kind: "text-long", rows: 8 }) : null, cfg.system_prompt !== undefined ? field(cfg, "system_prompt", "System prompt", { kind: "text-long", rows: 8 }) : null];
+    const testerIn = h("input", { type: "text", id: "hz-text", placeholder: "e.g. current wire தண்ணில விழுந்திருக்கு" });
+    const testerOut = h("div", { "aria-live": "polite" });
+    const body = h("div", { class: "stack" },
+      h("div", { class: "panel savebar" }, h("div", { class: "row" }, h("b", {}, `Editing a copy of rev ${a.draft.revision}`), h("span", { class: "xs muted", id: "cfg-dirty" }, "No changes"),
+        h("div", { style: "flex:1;min-width:160px" }, h("label", { class: "sr", for: "cfg-note" }, "Change note"), note), h("button", { class: "btn primary sm", onclick: save }, "Save as new revision")), out),
+      index,
+      h("div", { class: "grid2 cfg-grid" },
+        panel("voice", "Voice", "Sarvam Bulbul",
+          h("div", { class: "fgrid" }, field(cfg, "tts.model", "Model"), field(cfg, "tts.speaker", "Speaker", { hint: "a Bulbul speaker id" }),
+            field(cfg, "tts.pace", "Pace", { kind: "number", step: "0.05", min: "0.5", max: "2" }), field(cfg, "tts.language", "TTS language", { hint: "empty = agent language" }))),
+        panel("listen", "Listening & turn-taking", "LiveKit turn handling",
+          h("div", { class: "fgrid" }, objectFields(cfg, "turn", cfg.turn || {}, turnHints),
+            field(cfg, "stt.high_vad_sensitivity", "High VAD sensitivity", { kind: "bool", hint: "Sarvam endpointing; catches a lone ஆமா" }))),
+        panel("persona", "Persona", isCivic ? "spoken lines (code picks which one)" : "the LLM's prompt", h("div", { class: "stack" }, prompts)),
+        panel("lang", "Language", null,
+          h("div", { class: "fgrid" }, field(cfg, "language", "Agent language", { kind: "select", options: ["ta-IN", "en-IN"] }), field(cfg, "stt.model", "STT model"),
+            field(cfg, "stt.mode", "STT mode", { kind: "select", options: ["transcribe", "translate", "codemix"] }), field(cfg, "stt.language", "STT language"))),
+        panel("lexicon", "Pronunciation lexicon", null, getPath(cfg, "tts.lexicon")
+          ? field(cfg, "tts.lexicon", "Lexicon entries", { kind: "lines" })
+          : empty("No pronunciation lexicon.", "GET /v1/agents/{id}/lexicon (not built)", "The worker passes no lexicon to Bulbul, so there is nothing to edit yet. Tamil numbers and dates are normalised in code (tamil_numbers_dates.py).")),
+        panel("keyterms", "STT key terms", `sent to ${getPath(cfg, "stt.model") || "STT"}`,
+          field(cfg, "stt.keyterms", "One term per line", { kind: "lines", rows: 5, hint: "Sarvam uses key terms only on models that accept them (saaras:v4). Measuring whether they help needs the WER set (spec 010)." }),
+          isCivic ? h("p", { class: "xs muted" }, "The civic flow also swaps state-scoped key terms per goal in code (orchestrator L37).") : null),
+        panel("hazard", "Hazard rules", "deterministic, word-boundary matched", rt),
+        panel("checks", "Checks before speech", null, h("div", { id: "rt-checks" }, loading())),
+        panel("retention", "Retention", null,
+          h("ul", { class: "small facts" }, h("li", {}, "Caller audio is not recorded (no egress configured)."), h("li", {}, "Transcripts pass the PII firewall before they are stored."), h("li", {}, "No retention job deletes old calls yet.")),
+          empty("No retention policy endpoint.", "GET /v1/retention (not built)", "Spec 012 adds consent-gated recording with a retention job.")),
+        panel("pii", "Personal data", "redacted before storage", h("div", { id: "rt-pii" }, loading())),
+        panel("tools", "System tools", null, h("div", { id: "rt-tools" }, loading())),
+        panel("integrations", "Integrations & approvals", null,
+          h("dl", { class: "kv" }, h("dt", {}, "Delivery"), h("dd", {}, field(cfg, "delivery.mode", "Mode", { kind: "select", options: ["sandbox", "live"], hint: "live is refused until a channel adapter exists" }))),
+          empty("No integrations or approval queue.", "GET /v1/integrations, GET /v1/approvals (not built)", "Live delivery partners don't exist yet (NammaKural W5); sandbox sends stop at SENT.")),
+        panel("tester", "Live tester", "hazard table, no call",
+          h("form", { class: "row", onsubmit: async (e) => {
+            e.preventDefault();
+            if (!testerIn.value.trim()) return;
+            try {
+              const r = await api(`/v1/agents/${a.id}/hazard-test`, { method: "POST", body: { text: testerIn.value } });
+              testerOut.replaceChildren(r.triggered
+                ? h("div", { class: "alert bad" }, h("b", {}, `${r.priority} · ${r.rule_code}`), ` matched "${r.matched_keyword}" → ${r.emergency_number}`, h("div", { class: "small" }, r.spoken_response))
+                : h("div", { class: "alert ok" }, "No hazard rule fires. The call would continue normally."));
+            } catch (err2) { testerOut.replaceChildren(errorBox(err2)); }
+          } }, h("label", { class: "sr", for: "hz-text" }, "Sentence to test"), h("div", { style: "flex:1;min-width:0" }, testerIn), h("button", { class: "btn sm", type: "submit" }, "Test")),
+          testerOut, h("p", { class: "xs muted" }, "For a whole conversation, use the Test tab: same agent code as calls.", " ", h("a", { href: `#/agents/${a.id}?tab=test` }, "Open Test")))));
+    (async () => {
+      try {
+        const r = await api(`/v1/agents/${a.id}/runtime`);
+        rt.replaceChildren(r.hazard_rules && r.hazard_rules.length
+          ? h("div", { class: "stack" }, h("div", { class: "tbl-wrap" }, h("table", {}, h("thead", {}, h("tr", {}, ["Rule", "Priority", "Keywords", "Call"].map((x) => h("th", {}, x)))),
+              h("tbody", {}, r.hazard_rules.map((x) => h("tr", {}, h("td", { class: "mono xs" }, x.code), h("td", {}, h("span", { class: `tag ${x.priority === "P0" ? "bad" : "warn"}` }, x.priority)), h("td", { class: "xs" }, x.keywords.join(", ")), h("td", { class: "xs" }, x.emergency_number)))))),
+            h("p", { class: "xs muted" }, `Read from ${r.hazard_rules_file}. Rules ship with the image; versioning them per revision is open work.`))
+          : empty("No hazard rules for this agent.", `/v1/agents/${a.id}/runtime → hazard_rules`, isCivic ? null : "The helpline agent has no hazard interrupt; it only points to public helplines."));
+        document.getElementById("rt-checks").replaceChildren(h("ul", { class: "small facts" }, (r.checks_before_speech || []).map((c) => h("li", {}, h("b", {}, c.name), ` · ${c.detail}`))));
+        document.getElementById("rt-pii").replaceChildren(h("div", { class: "stack" },
+          h("ul", { class: "small facts" }, r.redaction_kinds.map((k) => h("li", {}, h("b", {}, k.kind), ` · ${k.example}`))),
+          h("p", { class: "xs muted" }, `Kept on purpose: ${r.redaction_keeps}.`),
+          r.slots ? h("p", { class: "small" }, "Slots marked personal: ", r.slots.filter((s) => s.pii).map((s) => h("span", { class: "tag warn" }, s.name)), r.slots.some((s) => s.pii) ? null : "none") : null));
+        document.getElementById("rt-tools").replaceChildren(h("div", { class: "tbl-wrap" }, h("table", {}, h("thead", {}, h("tr", {}, ["Tool", "Effect", "Policy"].map((x) => h("th", {}, x)))),
+          h("tbody", {}, (r.tools || []).map((t) => h("tr", {}, h("td", { class: "mono xs" }, t.name), h("td", { class: "xs" }, t.side_effect_class || t.detail || "–"),
+            h("td", { class: "xs" }, [t.execution_policy, t.requires_confirmations ? `needs ${t.requires_confirmations} confirmations` : null, t.requires_all_required_slots ? "all slots filled" : null].filter(Boolean).join(" · ") || "–")))))));
+      } catch (e) { rt.replaceChildren(errorBox(e)); }
+    })();
+    return body;
+  }
+
   // ---------- Calls ----------
   async function calls(params) {
     const status = params.get("status") || "all";
-    const toggle = h("div", { class: "row" }, ["all", "live"].map((s) => h("a", { class: `btn sm ${status === s ? "primary" : ""}`, href: `#/calls?status=${s}` }, s === "all" ? "All" : "Live")));
+    const here = location.hash;
+    const toggle = h("div", { class: "row", role: "tablist" }, ["all", "live"].map((s) => h("a", { class: `btn sm ${status === s ? "primary" : ""}`, href: `#/calls?status=${s}`, role: "tab", "aria-selected": status === s ? "true" : "false" }, s === "all" ? "All" : "Live")));
     shell("calls", "Calls", toggle, loading());
-    try {
-      const d = await api(`/v1/calls?status=${status}`);
+    const draw = async () => {
+      if (location.hash !== here) return;
+      let d;
+      try { d = await api(`/v1/calls?status=${status}`); } catch (e) { shell("calls", "Calls", toggle, errorBox(e)); return; }
+      const live = d.items.filter((c) => c.status === "live").length;
+      const note = h("p", { class: "xs muted", "aria-live": "polite" }, live || status === "live" ? `Refreshing every 3 s · ${live} live · updated ${new Date().toLocaleTimeString()}` : "No call is live, so the list isn't refreshing.");
       const body = d.items.length ? h("div", { class: "panel tbl-wrap" }, h("table", {},
         h("thead", {}, h("tr", {}, ["Started", "Agent", "Rev", "Status", "Disposition", "Turns", "Reply p50", "Duration", "Flags"].map((x) => h("th", {}, x)))),
         h("tbody", {}, d.items.map((c) => h("tr", { class: "click", tabindex: "0", onclick: () => { location.hash = `#/calls/${c.id}`; }, onkeydown: (e) => { if (e.key === "Enter") location.hash = `#/calls/${c.id}`; } },
@@ -351,8 +513,10 @@
           h("td", {}, c.disposition || "–"), h("td", { class: "mono" }, c.turns), h("td", { class: "mono" }, ms(c.latency_p50_ms)),
           h("td", { class: "mono" }, `${c.duration_s}s`), h("td", {}, c.flags.map((f) => h("span", { class: "tag warn" }, f)))))))) :
         empty(status === "live" ? "No live calls." : "No calls yet.", `/v1/calls?status=${status}`, "Calls appear when the LiveKit worker reports call_started for a server-minted session.");
-      shell("calls", "Calls", toggle, body);
-    } catch (e) { shell("calls", "Calls", toggle, errorBox(e)); }
+      shell("calls", "Calls", toggle, h("div", { class: "stack" }, note, body));
+      if (live || status === "live") poll(draw, 3000);
+    };
+    await draw();
   }
 
   function waterfall(m) {
@@ -363,54 +527,167 @@
     return h("div", { class: "wf" }, have.map(([k, v]) => h("div", { class: "seg" }, h("span", { class: "muted" }, k), h("i", { style: `width:${(v / max) * 100}%` }), h("span", { class: "mono" }, `${Math.round(v * 1000)}`))));
   }
 
-  async function callDetail(id) {
+  const TABS_CALL = [["conversation", "Conversation"], ["trace", "Turn trace"], ["state", "State"], ["events", "Event log"], ["review", "Review"]];
+
+  async function callDetail(id, params) {
+    const tab = params.get("tab") || "conversation";
+    const here = location.hash;
     shell("calls", id, null, loading());
-    try {
-      const [c, t, tags] = await Promise.all([api(`/v1/calls/${id}`), api(`/v1/calls/${id}/turns`), api("/v1/qa/tags")]);
-      const turnCards = t.items.length ? t.items.map((x) => h("article", { class: "turn" },
-        h("div", { class: "n" }, `#${x.n}`),
-        h("div", {}, x.user_text != null ? h("p", { class: "say user" }, x.user_text || "(empty)") : null,
-          x.agent_text ? h("p", { class: "say agent" }, x.agent_text, x.interrupted ? [" ", h("span", { class: "tag warn" }, "interrupted")] : null) : null,
-          x.decision ? h("details", {}, h("summary", { class: "xs muted" }, `decision · ${x.decision.kind || ""} ${x.decision.case_status ? "· " + x.decision.case_status : ""}`), h("pre", { class: "log" }, JSON.stringify(x.decision, null, 1))) : null),
-        h("div", { class: "side" }, waterfall(x.metrics || {}), x.user_confidence != null ? h("p", { class: "xs muted" }, `STT confidence ${x.user_confidence}`) : null))) :
-        [empty("No turns recorded.", `/v1/calls/${id}/turns`, "The worker posts turns as they happen. A call that never connected has none.")];
-      const qaSel = h("div", { class: "row" }, tags.tags.map((tg) => h("label", { class: "tag plain" }, h("input", { type: "checkbox", value: tg }), tg)));
-      const qaNote = h("input", { type: "text", placeholder: "Note (no personal data)", "aria-label": "QA note" });
-      const qaOut = h("div");
-      const revInput = h("input", { type: "number", min: "1", value: c.revision, "aria-label": "Replay revision", style: "width:90px" });
-      const replayOut = h("div");
+    let tags;
+    try { tags = await api("/v1/qa/tags"); } catch (e) { shell("calls", "Call", null, errorBox(e)); return; }
+    const draw = async () => {
+      if (location.hash !== here) return;
+      let c, t, ev;
+      try { [c, t, ev] = await Promise.all([api(`/v1/calls/${id}`), api(`/v1/calls/${id}/turns`), tab === "events" ? api(`/v1/calls/${id}/events`) : Promise.resolve(null)]); }
+      catch (e) { shell("calls", "Call", null, errorBox(e)); return; }
+      const tabs = h("div", { class: "row", role: "tablist", "aria-label": "Call review" }, TABS_CALL.map(([k, l]) =>
+        h("a", { class: `btn sm ${tab === k ? "primary" : ""}`, href: `#/calls/${id}?tab=${k}`, role: "tab", "aria-selected": tab === k ? "true" : "false" }, l)));
+      const live = c.status === "live";
+      const main = tab === "trace" ? traceView(t.items) : tab === "state" ? stateView(t.items) : tab === "events" ? eventView(ev.items) : tab === "review" ? reviewView(c, id, tags) : conversationView(t.items, id);
       const body = h("div", { class: "grid-side" },
-        h("div", { class: "stack" }, turnCards),
-        h("div", { class: "stack" },
-          h("section", { class: "panel" }, h("h2", {}, "Call"),
-            h("dl", { class: "kv" },
-              h("dt", {}, "Agent"), h("dd", {}, `${c.agent_id} @ rev ${c.revision}`), h("dt", {}, "Status"), h("dd", {}, c.status),
-              h("dt", {}, "Disposition"), h("dd", {}, c.disposition || "pending"), h("dt", {}, "End reason"), h("dd", {}, c.end_reason || "–"),
-              h("dt", {}, "Started"), h("dd", {}, fmtTime(c.started_at)), h("dt", {}, "Duration"), h("dd", {}, `${c.duration_s}s`),
-              h("dt", {}, "Test call"), h("dd", {}, c.is_test ? "yes" : "no"),
-              h("dt", {}, "Completion"), h("dd", {}, c.completion ? `${c.completion.status} ${c.completion.steps}` : "not queued"),
-              h("dt", {}, "Audio"), h("dd", {}, c.audio.reason))),
-          h("section", { class: "panel" }, h("h2", {}, "Providers (frozen at call start)"), c.providers ? h("pre", { class: "log" }, JSON.stringify(c.providers, null, 1)) : h("p", { class: "muted small" }, "Not reported (call_started missing).")),
-          h("section", { class: "panel" }, h("h2", {}, "Cases & receipts"),
-            c.cases.length ? c.cases.map((k) => h("p", { class: "small" }, h("span", { class: "mono" }, k.id), " ", h("span", { class: "tag plain" }, k.status), k.sandbox ? [" ", h("span", { class: "tag stamp" }, "sandbox · test only")] : null)) : h("p", { class: "muted small" }, "No case."),
-            c.receipts.map((r) => h("p", { class: "xs mono" }, `${r.action}: ${r.outcome}${r.sandbox ? " (sandbox)" : ""} · ref ${r.external_reference || "none"}`))),
-          h("section", { class: "panel stack" }, h("h2", {}, "QA review ", h("span", { class: "muted" }, c.qa ? `auto: ${c.qa.auto_tags} · sampled ${c.qa.sampled ? "yes" : "no"}` : "not sampled yet")),
-            qaSel, qaNote, h("button", { class: "btn sm", onclick: async () => {
-              const picked = [...qaSel.querySelectorAll("input:checked")].map((i) => i.value);
-              try { await api(`/v1/calls/${id}/qa`, { method: "POST", body: { tags: picked, note: qaNote.value } }); qaOut.replaceChildren(h("div", { class: "alert ok" }, "Saved.")); } catch (e) { qaOut.replaceChildren(errorBox(e)); }
-            } }, "Save review"), qaOut),
-          h("section", { class: "panel stack" }, h("h2", {}, "Replay on another revision"),
-            h("p", { class: "xs muted" }, "Feeds this call's caller turns (scrubbed text) to the chosen revision and compares replies."),
-            h("div", { class: "row" }, revInput, h("button", { class: "btn sm", onclick: async () => {
-              replayOut.replaceChildren(loading());
-              try {
-                const r = await api(`/v1/calls/${id}/replay`, { method: "POST", body: { revision: Number(revInput.value) } });
-                replayOut.replaceChildren(h("p", { class: "small" }, `${r.changed} of ${r.turns.length} replies changed.`),
-                  r.turns.map((x) => h("div", { class: "small", style: "border-top:1px solid var(--line);padding:6px 0" }, h("div", { class: "muted xs" }, x.caller), h("div", {}, x.replayed), x.same ? null : h("div", { class: "xs muted" }, `was: ${x.original}`))));
-              } catch (e) { replayOut.replaceChildren(errorBox(e)); }
-            } }, "Replay")), replayOut)));
+        h("div", { class: "stack" }, tabs, live ? h("p", { class: "xs muted", "aria-live": "polite" }, `Live · refreshing every 2 s · ${new Date().toLocaleTimeString()}`) : null, main),
+        callSide(c));
       shell("calls", `Call ${id.slice(5, 13)}`, h("a", { class: "btn sm", href: "#/calls" }, "All calls"), body);
-    } catch (e) { shell("calls", "Call", null, errorBox(e)); }
+      if (live && tab !== "review") poll(draw, 2000);
+    };
+    await draw();
+  }
+
+  function conversationView(items, id) {
+    if (!items.length) return empty("No turns recorded.", `/v1/calls/${id}/turns`, "The worker posts turns as they happen. A call that never connected has none.");
+    return h("div", { class: "stack" }, items.map((x) => h("article", { class: "turn" },
+      h("div", { class: "n" }, `#${x.n}`),
+      h("div", {}, x.user_text != null ? h("p", { class: "say user" }, x.user_text || "(empty)") : null,
+        x.agent_text ? h("p", { class: "say agent" }, x.agent_text, x.interrupted ? [" ", h("span", { class: "tag warn" }, "interrupted")] : null) : null,
+        x.decision ? h("p", { class: "xs muted" }, `decision · ${x.decision.kind || ""}`, x.decision.repair ? ` · repair: ${x.decision.repair.cause}, level ${x.decision.repair.level}` : "", x.decision.repeat_avoided ? " · repeat avoided" : "") : null),
+      h("div", { class: "side" }, waterfall(x.metrics || {}), x.user_confidence != null ? h("p", { class: "xs muted" }, `STT confidence ${x.user_confidence}`) : x.user_text != null ? h("p", { class: "xs muted" }, "typed or screen action") : null))));
+  }
+
+  function traceView(items) {
+    const keys = [["transcription_delay", "STT"], ["end_of_turn_delay", "EOT"], ["llm_node_ttft", "Reply"], ["tts_node_ttfb", "TTS"], ["e2e_latency", "Total"]];
+    if (!items.length) return empty("No turns recorded.", "/v1/calls/{id}/turns");
+    const s = (v) => (typeof v === "number" ? Math.round(v * 1000) : "–");
+    return h("section", { class: "panel tbl-wrap" }, h("h2", {}, "Turn trace ", h("span", { class: "muted" }, "ms, server clock")), h("table", {},
+      h("thead", {}, h("tr", {}, ["#", "Decision", ...keys.map((k) => k[1]), "Conf", "Interrupted"].map((x) => h("th", {}, x)))),
+      h("tbody", {}, items.map((x) => { const m = x.metrics || {}; return h("tr", {},
+        h("td", { class: "mono" }, x.n), h("td", { class: "xs" }, (x.decision && x.decision.kind) || (x.user_text == null ? "agent only" : "–")),
+        keys.map(([k]) => h("td", { class: "mono xs" }, s(m[k]))),
+        h("td", { class: "mono xs" }, x.user_confidence ?? "–"), h("td", {}, x.interrupted ? h("span", { class: "tag warn" }, "yes") : "")); }))));
+  }
+
+  function stateView(items) {
+    const ds = items.filter((x) => x.decision);
+    if (!ds.length) return empty("No decisions recorded.", "/v1/calls/{id}/turns → decision", "Decisions are posted by the agent for every caller turn.");
+    return h("div", { class: "stack" }, ds.map((x) => { const d = x.decision; return h("section", { class: "panel" },
+      h("h2", {}, `#${x.n} · ${d.kind || "decision"}`, h("span", { class: "muted" }, d.case_status || "")),
+      h("dl", { class: "kv" },
+        d.filled_slots ? [h("dt", {}, "Filled"), h("dd", { class: "mono xs" }, Object.entries(d.filled_slots).map(([k, v]) => `${k}=${v}`).join(" · ") || "–")] : null,
+        d.missing_slots ? [h("dt", {}, "Missing"), h("dd", { class: "mono xs" }, d.missing_slots.join(", ") || "none")] : null,
+        d.confirmation_count != null ? [h("dt", {}, "Confirmations"), h("dd", { class: "mono" }, `${d.confirmation_count} · rev ${d.draft_revision ?? "–"}`)] : null,
+        d.active_goal ? [h("dt", {}, "Next goal"), h("dd", { class: "mono xs" }, d.active_goal)] : null,
+        d.repair ? [h("dt", {}, "Repair"), h("dd", { class: "xs" }, `${d.repair.cause} · level ${d.repair.level}`)] : null,
+        d.safety_verdict && d.safety_verdict.priority && d.safety_verdict.priority !== "NONE" ? [h("dt", {}, "Safety"), h("dd", { class: "xs" }, `${d.safety_verdict.priority} ${d.safety_verdict.rule_code || ""} → ${d.safety_verdict.emergency_number || ""}`)] : null,
+        d.handoff_available === false ? [h("dt", {}, "Handoff"), h("dd", { class: "xs" }, "asked; none available (said so)")] : null),
+      h("details", {}, h("summary", { class: "xs muted" }, "Raw decision"), h("pre", { class: "log" }, JSON.stringify(d, null, 1)))); }));
+  }
+
+  function eventView(items) {
+    if (!items.length) return empty("No events.", "/v1/calls/{id}/events");
+    const brief = (e) => { const d = e.data || {}; if (d.text) return d.text; if (d.new) return `${d.old} → ${d.new}`; return d.kind || d.action || d.reason || d.error || ""; };
+    return h("section", { class: "panel tbl-wrap" }, h("h2", {}, `${items.length} events`), h("table", {},
+      h("thead", {}, h("tr", {}, ["Seq", "At", "Kind", "Detail"].map((x) => h("th", {}, x)))),
+      h("tbody", {}, items.map((e) => h("tr", {}, h("td", { class: "mono xs" }, e.seq), h("td", { class: "mono xs" }, new Date(e.at * 1000).toLocaleTimeString()),
+        h("td", {}, h("span", { class: `tag ${e.kind === "error" ? "bad" : e.kind === "decision" ? "ok" : "plain"}` }, e.kind)),
+        h("td", { class: "xs" }, String(brief(e)).slice(0, 160)))))));
+  }
+
+  function callSide(c) {
+    return h("div", { class: "stack" },
+      h("section", { class: "panel" }, h("h2", {}, "Call"),
+        h("dl", { class: "kv" },
+          h("dt", {}, "Agent"), h("dd", {}, `${c.agent_id} @ rev ${c.revision}`), h("dt", {}, "Status"), h("dd", {}, c.status),
+          h("dt", {}, "Disposition"), h("dd", {}, c.disposition || "pending"), h("dt", {}, "End reason"), h("dd", {}, c.end_reason || "–"),
+          h("dt", {}, "Started"), h("dd", {}, fmtTime(c.started_at)), h("dt", {}, "Duration"), h("dd", {}, `${c.duration_s}s`),
+          h("dt", {}, "Test call"), h("dd", {}, c.is_test ? "yes" : "no"),
+          h("dt", {}, "Completion"), h("dd", {}, c.completion ? `${c.completion.status} ${c.completion.steps}` : "not queued"),
+          h("dt", {}, "Audio"), h("dd", {}, c.audio.reason))),
+      h("section", { class: "panel" }, h("h2", {}, "Providers (frozen at call start)"), c.providers ? h("pre", { class: "log" }, JSON.stringify(c.providers, null, 1)) : h("p", { class: "muted small" }, "Not reported (call_started missing).")),
+      h("section", { class: "panel" }, h("h2", {}, "Cases & receipts"),
+        c.cases.length ? c.cases.map((k) => h("p", { class: "small" }, h("a", { class: "mono", href: `#/cases/${k.id}` }, k.id), " ", h("span", { class: "tag plain" }, k.status), k.sandbox ? [" ", h("span", { class: "tag stamp" }, "sandbox · test only")] : null)) : h("p", { class: "muted small" }, "No case."),
+        c.receipts.map((r) => h("p", { class: "xs mono" }, `${r.action}: ${r.outcome}${r.sandbox ? " (sandbox)" : ""} · ref ${r.external_reference || "none"}`))));
+  }
+
+  function reviewView(c, id, tags) {
+    const qaSel = h("div", { class: "row" }, tags.tags.map((tg) => h("label", { class: "tag plain" }, h("input", { type: "checkbox", value: tg }), tg)));
+    const qaNote = h("input", { type: "text", placeholder: "Note (no personal data)", "aria-label": "QA note" });
+    const qaOut = h("div");
+    const revInput = h("input", { type: "number", min: "1", value: c.revision, "aria-label": "Replay revision", style: "width:90px" });
+    const replayOut = h("div");
+    return h("div", { class: "stack" },
+      h("section", { class: "panel stack" }, h("h2", {}, "QA review ", h("span", { class: "muted" }, c.qa ? `auto: ${c.qa.auto_tags} · sampled ${c.qa.sampled ? "yes" : "no"}` : "not sampled yet")),
+        qaSel, qaNote, h("button", { class: "btn sm", onclick: async () => {
+          const picked = [...qaSel.querySelectorAll("input:checked")].map((i) => i.value);
+          try { await api(`/v1/calls/${id}/qa`, { method: "POST", body: { tags: picked, note: qaNote.value } }); qaOut.replaceChildren(h("div", { class: "alert ok" }, "Saved.")); } catch (e) { qaOut.replaceChildren(errorBox(e)); }
+        } }, "Save review"), qaOut),
+      h("section", { class: "panel stack" }, h("h2", {}, "Replay on another revision"),
+        h("p", { class: "xs muted" }, "Feeds this call's caller turns (scrubbed text) to the chosen revision and compares replies."),
+        h("div", { class: "row" }, revInput, h("button", { class: "btn sm", onclick: async () => {
+          replayOut.replaceChildren(loading());
+          try {
+            const r = await api(`/v1/calls/${id}/replay`, { method: "POST", body: { revision: Number(revInput.value) } });
+            replayOut.replaceChildren(h("p", { class: "small" }, `${r.changed} of ${r.turns.length} replies changed.`),
+              r.turns.map((x) => h("div", { class: "small", style: "border-top:1px solid var(--line);padding:6px 0" }, h("div", { class: "muted xs" }, x.caller), h("div", {}, x.replayed), x.same ? null : h("div", { class: "xs muted" }, `was: ${x.original}`))));
+          } catch (e) { replayOut.replaceChildren(errorBox(e)); }
+        } }, "Replay")), replayOut));
+  }
+
+  // ---------- Cases ----------
+  async function cases(params) {
+    const status = params.get("status") || "";
+    shell("cases", "Cases", null, loading());
+    try {
+      const d = await api(`/v1/cases${status ? `?status=${status}` : ""}`);
+      const sel = h("select", { "aria-label": "Status", onchange: (e) => { location.hash = e.target.value ? `#/cases?status=${e.target.value}` : "#/cases"; } },
+        ["", "SEALED", "QUEUED", "SENT", "FAILED"].map((x) => h("option", { value: x, selected: x === status }, x || "Any status")));
+      const body = h("div", { class: "stack" },
+        h("p", { class: "why" }, "A case exists only after the caller sealed it with two confirmations of the same draft revision. Sandbox cases stop at SENT with no office reference."),
+        d.items.length ? h("div", { class: "panel tbl-wrap" }, h("table", {},
+          h("thead", {}, h("tr", {}, ["Case", "Status", "Agent", "Channel", "Sandbox", "Office ref", "Created"].map((x) => h("th", {}, x)))),
+          h("tbody", {}, d.items.map((c) => h("tr", { class: "click", tabindex: "0", onclick: () => { location.hash = `#/cases/${c.id}`; }, onkeydown: (e) => { if (e.key === "Enter") location.hash = `#/cases/${c.id}`; } },
+            h("td", { class: "mono xs" }, c.id), h("td", {}, h("span", { class: `tag ${c.status === "FAILED" ? "bad" : "plain"}` }, c.status)), h("td", { class: "xs" }, c.agent_id),
+            h("td", { class: "xs" }, c.channel_id || "–"), h("td", {}, c.sandbox ? h("span", { class: "tag stamp" }, "test only") : "no"),
+            h("td", { class: "xs" }, c.office_reference || "none"), h("td", { class: "xs" }, fmtTime(c.created_at)))))))
+          : empty("No cases.", "/v1/cases", "A case appears when a caller seals a draft."));
+      shell("cases", "Cases", sel, body);
+    } catch (e) { shell("cases", "Cases", null, errorBox(e)); }
+  }
+
+  async function caseDetail(id) {
+    shell("cases", id, null, loading());
+    try {
+      const c = await api(`/v1/cases/${id}`);
+      const LABEL = { category: "Issue", location_address: "Place", ward: "Ward", zone: "Zone", jurisdiction: "Jurisdiction", target_agency: "Office (derived)", duration: "Since" };
+      const body = h("div", { class: "grid-side" },
+        h("div", { class: "stack" },
+          h("section", { class: "panel stack" }, h("h2", {}, "Formal petition ", h("span", { class: "muted" }, c.sandbox ? "sandbox · not sent to any office" : "")),
+            c.petition ? h("pre", { class: "log petition-text" }, c.petition)
+              : h("div", { class: "empty" }, h("b", {}, "Petition hidden for this role."), h("div", {}, c.petition_hidden || "No petition stored."))),
+          h("section", { class: "panel" }, h("h2", {}, "Routing evidence ", h("span", { class: "muted" }, "slots that chose the office")),
+            Object.keys(c.routing || {}).length ? h("dl", { class: "kv" }, Object.entries(c.routing).map(([k, v]) => [h("dt", {}, LABEL[k] || k), h("dd", {}, String(v))]))
+              : h("p", { class: "muted small" }, "No routing slots on this case."),
+            h("p", { class: "xs muted", style: "margin-top:8px" }, "Ward and office come from the civic resolver (gazetteer + department taxonomy). No resolver confidence is stored per case yet."))),
+        h("div", { class: "stack" },
+          h("section", { class: "panel" }, h("h2", {}, "Case"), h("dl", { class: "kv" },
+            h("dt", {}, "Status"), h("dd", {}, c.status), h("dt", {}, "Sandbox"), h("dd", {}, c.sandbox ? "yes (test only)" : "no"),
+            h("dt", {}, "Office ref"), h("dd", {}, c.office_reference || "none"), h("dt", {}, "Channel"), h("dd", {}, c.channel_id || "–"),
+            h("dt", {}, "Call"), h("dd", {}, h("a", { href: `#/calls/${c.call_id}` }, c.call_id)), h("dt", {}, "Created"), h("dd", {}, fmtTime(c.created_at)))),
+          h("section", { class: "panel" }, h("h2", {}, "Dispatch"),
+            c.outbox.length ? c.outbox.map((o) => h("div", { class: "small" }, h("span", { class: "mono xs" }, o.id), " ", o.kind, " ", h("span", { class: `tag ${o.status === "dead" ? "bad" : o.status === "sent" ? "ok" : "plain"}` }, o.status), ` · ${o.attempts} attempts`, o.last_error ? h("div", { class: "xs muted" }, o.last_error) : null)) : h("p", { class: "muted small" }, "Not queued yet."),
+            (c.receipts || []).map((r) => h("p", { class: "xs mono" }, `${r.action}: ${r.outcome}${r.sandbox ? " (sandbox)" : ""} · ref ${r.external_reference || "none"} · ${fmtTime(r.at)}`))),
+          h("section", { class: "panel" }, h("h2", {}, "Audit trail"),
+            h("ol", { class: "audit" }, c.transitions.map((t) => h("li", { class: "small" }, h("b", {}, `${t.from_status || "–"} → ${t.to_status}`), h("div", { class: "xs muted" }, `${t.actor} · ${fmtTime(t.at)}`), t.reason ? h("div", { class: "xs" }, t.reason) : null))))));
+      shell("cases", id, h("a", { class: "btn sm", href: "#/cases" }, "All cases"), body);
+    } catch (e) { shell("cases", "Case", null, errorBox(e)); }
   }
 
   // ---------- Evals ----------
@@ -529,6 +806,7 @@
 
   // ---------- router ----------
   async function route() {
+    clearTimeout(pollTimer);
     const raw = location.hash.replace(/^#\/?/, "") || "overview";
     const [path, qs] = raw.split("?");
     const params = new URLSearchParams(qs || "");
@@ -541,11 +819,13 @@
     if (parts[0] === "overview") return overview(params);
     if (parts[0] === "agents" && parts[1]) return agentDetail(parts[1], params);
     if (parts[0] === "agents") return agents();
-    if (parts[0] === "calls" && parts[1]) return callDetail(parts[1]);
+    if (parts[0] === "calls" && parts[1]) return callDetail(parts[1], params);
     if (parts[0] === "calls") return calls(params);
     if (parts[0] === "evals" && parts[1]) return evalDetail(parts[1]);
     if (parts[0] === "evals") return evals();
     if (parts[0] === "postcall") return postcall();
+    if (parts[0] === "cases" && parts[1]) return caseDetail(parts[1]);
+    if (parts[0] === "cases") return cases(params);
     if (parts[0] === "coverage") return coverage(params);
     shell("", "Not found", null, empty("No such screen.", null, `#/${path}`));
   }
