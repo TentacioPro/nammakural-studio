@@ -96,6 +96,7 @@ class CivicAgent(Agent):
         self.last_decision: Dict[str, Any] = {}
         self.on_card: Callable[[Dict[str, Any]], None] = lambda c: None
         self.last_spoken: str = ""
+        self.hazard: Optional[Dict[str, Any]] = None
         self.meta_counts: Dict[str, int] = {}
         self.no_progress = 0
         aliases = (engine.orch.vocab_pack.get("entity_aliases") or {}).get("categories") or []
@@ -216,6 +217,11 @@ class CivicAgent(Agent):
         self._no_repeat(d)
         if d.get("tts_text"):
             self.last_spoken = d["tts_text"]
+        sv = d.get("safety_verdict") or {}
+        if sv.get("priority") in ("P0", "P1") and sv.get("emergency_number"):
+            # sticky for the call: the caller's screen keeps the emergency action until they dismiss it
+            self.hazard = {"priority": sv["priority"], "rule_code": sv.get("rule_code"), "emergency_number": sv["emergency_number"],
+                           "message_ta": d.get("tts_text") or ""}
         self.last_decision = d
         self.on_decision(d)
         self.on_card(self.card())
@@ -255,7 +261,7 @@ class CivicAgent(Agent):
     def card(self) -> Dict[str, Any]:
         """What the caller sees: collected facts, what's missing, the step, the draft or the sealed petition."""
         if not self.engine.consent_given(self.call_id):
-            return {"stage": "ended" if self.ended else "consent", "facts": [], "missing": [], "can_confirm": False}
+            return {"stage": "ended" if self.ended else "consent", "facts": [], "missing": [], "can_confirm": False, "hazard": self.hazard}
         st = self.engine.orch.get_flow_state(self.call_id)
         slots = {k: v.value for k, v in st.filled_slots.items()}
         flow = self.engine.orch.flow
@@ -270,7 +276,8 @@ class CivicAgent(Agent):
                 "screen_confirm_used": self.screen_confirm_revision == st.draft_revision,
                 "subject_ta": draft["subject_ta"] if slots.get("category") else None,
                 "petition": draft["text"] if st.sealed else None, "submission": draft["submission"] if st.sealed else None,
-                "case_id": case["case_id"] if (case and st.sealed) else None}
+                "case_id": case["case_id"] if (case and st.sealed) else None, "hazard": self.hazard,
+                "ended": self.ended}
 
     async def llm_node(
         self, chat_ctx: llm.ChatContext, tools: list, model_settings: ModelSettings

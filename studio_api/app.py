@@ -8,6 +8,7 @@ from __future__ import annotations
 import asyncio
 import json
 import os
+import re
 import statistics
 import time
 import uuid
@@ -619,7 +620,158 @@ def overview(range: str = "7d", agent: Optional[str] = None, include_tests: bool
         "latency_by_stage": [{"stage": k, "label": lbl, "n": len(stage_vals[k]), "p50": _pct(stage_vals[k], 0.5), "p90": _pct(stage_vals[k], 0.9)} for k, lbl in STAGES],
         "failure_reasons": [{"code": k, "count": v} for k, v in sorted(tags.items(), key=lambda x: -x[1])],
         "latency_clock": "server (LiveKit ChatMessage.metrics); client playback clock not measured yet",
+        "funnel": _funnel(calls, turns),
+        "alerts": _alerts(calls, events),
+        "providers": _providers(calls),
     }
+
+
+def _funnel(calls: List[Dict[str, Any]], turns: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """Civic calls only: started -> consented -> reached the confirm step -> sealed -> sent (sandbox counts)."""
+    civic = {c["id"] for c in calls if c["agent_id"] == "civic-grievance"}
+    consented, confirm = set(), set()
+    for t in turns:
+        if t["call_id"] not in civic:
+            continue
+        d = j(t["decision"], {})
+        if d.get("kind") == "consent_granted":
+            consented.add(t["call_id"])
+        if (d.get("kind") == "flow_turn" and d.get("missing_slots") == []) or (d.get("confirmation_count") or 0) > 0:
+            confirm.add(t["call_id"])
+    ids = list(civic)
+    sealed = sent = 0
+    if ids:
+        marks = ",".join("?" * len(ids))
+        sealed = db.one(f"SELECT COUNT(*) n FROM cases WHERE call_id IN ({marks})", tuple(ids))["n"]
+        sent = db.one(f"SELECT COUNT(*) n FROM cases WHERE call_id IN ({marks}) AND status IN ('SENT','ACKNOWLEDGED','RESOLVED','CLOSED')", tuple(ids))["n"]
+    return [{"step": "Civic calls started", "n": len(civic)}, {"step": "Consent given", "n": len(consented)},
+            {"step": "Reached read-back", "n": len(confirm)}, {"step": "Sealed by the caller", "n": sealed},
+            {"step": "Sent (sandbox)", "n": sent}]
+
+
+def _n(k: int, one: str, many: str) -> str:
+    return f"{k} {one if k == 1 else many}"
+
+
+def _alerts(calls: List[Dict[str, Any]], events: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """Derived from recorded rows only; no alert rule engine exists yet."""
+    out = []
+    errs = [j(e["data"], {}) for e in events if e["kind"] == "error"]
+    if errs:
+        kinds: Dict[str, int] = {}
+        for e in errs:
+            k = f"{e.get('source') or '?'}: {e.get('error') or '?'}"
+            kinds[k] = kinds.get(k, 0) + 1
+        out.append({"level": "bad", "title": _n(len(errs), "provider error", "provider errors"), "detail": ", ".join(f"{k} ×{v}" for k, v in kinds.items())})
+    dead = db.one("SELECT COUNT(*) n FROM outbox WHERE status='dead'")["n"]
+    if dead:
+        out.append({"level": "bad", "title": _n(dead, "outbox item", "outbox items") + " in the dead-letter queue", "detail": "Post-call → Outbox → Retry"})
+    failed = sum(1 for c in calls if c["status"] == "failed")
+    if failed:
+        out.append({"level": "warn", "title": _n(failed, "call", "calls") + " failed", "detail": "open Calls, filter by status"})
+    abandoned = sum(1 for c in calls if c["disposition"] == "abandoned")
+    if abandoned:
+        out.append({"level": "warn", "title": _n(abandoned, "call", "calls") + " abandoned", "detail": "the caller hung up before an outcome"})
+    stuck = sum(1 for c in calls if c["status"] == "live" and (time.time() - (c["started_at"] or c["created_at"])) > 1800)
+    if stuck:
+        out.append({"level": "warn", "title": _n(stuck, "call", "calls") + " live for over 30 min", "detail": "the worker may have lost them"})
+    return out
+
+
+def _providers(calls: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """The providers the most recent call per agent froze at start (from call_started)."""
+    seen: Dict[str, Dict[str, Any]] = {}
+    for c in sorted(calls, key=lambda x: -(x["started_at"] or x["created_at"] or 0)):
+        if c["agent_id"] in seen or not c["providers"]:
+            continue
+        pv = j(c["providers"], {}) or {}
+        seen[c["agent_id"]] = {"agent_id": c["agent_id"], "at": c["started_at"],
+                               "items": [{"role": k, "class": (v or {}).get("class"), "model": (v or {}).get("model")} for k, v in pv.items() if isinstance(v, dict)]}
+    return list(seen.values())
+
+
+# ---------------- public case status (citizen receipt + history) ----------------
+
+_CASE_ID = re.compile(r"^CASE-[A-F0-9]{6,16}$")
+
+
+@app.get("/v1/public/cases/{case_id}")
+def public_case(case_id: str, request: Request):
+    """Status only, for the caller who holds the case id (their receipt): no slots, no petition, no call link.
+    The sandbox flag is always returned so the page can say plainly that nothing reached an office."""
+    if not _CASE_ID.match(case_id or ""):
+        raise err(404, "not_found", "no such case")
+    ip = request.client.host if request.client else "?"
+    hits = [t for t in _public_hits.get("case:" + ip, []) if t > time.time() - 60]
+    if len(hits) >= int(os.environ.get("PUBLIC_CASE_READS_PER_MIN", "30")):
+        raise err(429, "rate_limited", "too many status checks; try again in a minute")
+    _public_hits["case:" + ip] = hits + [time.time()]
+    c = db.one("SELECT id, status, sandbox, office_reference, created_at, updated_at FROM cases WHERE id=?", (case_id,))
+    if not c:
+        raise err(404, "not_found", "no such case")
+    steps = db.q("SELECT to_status, actor, at FROM case_transitions WHERE case_id=? ORDER BY id", (case_id,))
+    return {"case_id": c["id"], "status": c["status"], "sandbox": bool(c["sandbox"]), "office_reference": c["office_reference"],
+            "created_at": c["created_at"], "updated_at": c["updated_at"],
+            "timeline": [{"status": x["to_status"], "by": "caller" if x["actor"] == "caller" else ("office" if x["actor"] == "office" else "system"), "at": x["at"]} for x in steps]}
+
+
+# ---------------- agent runtime facts (config panels) ----------------
+
+@app.get("/v1/agents/{agent_id}/runtime")
+def agent_runtime(agent_id: str, p: Principal = Depends(require("viewer"))):
+    """What the agent's code enforces, read from the files it runs: hazard rules, tools, slots, redaction kinds.
+    Not editable here: these ship with the image (versioning them per revision is open work)."""
+    a = db.one("SELECT id FROM agents WHERE id=?", (agent_id,))
+    if not a:
+        raise err(404, "not_found", agent_id)
+    cfg = version(agent_id, None)["config"]
+    out: Dict[str, Any] = {"agent_id": agent_id, "architecture": cfg.get("architecture"), "source": "image"}
+    if cfg.get("architecture") == "civic_flow":
+        import yaml as _yaml
+        assets = ROOT / "civic_core" / "assets"
+        prov = _yaml.safe_load((assets / "config/providers.yaml").read_text(encoding="utf-8"))
+        loc = _yaml.safe_load((assets / prov["active_locale"]).read_text(encoding="utf-8"))
+        wf = _yaml.safe_load((assets / prov["active_workflow"]).read_text(encoding="utf-8"))
+        out["hazard_rules"] = [{"code": r.get("code"), "priority": r.get("priority"), "keywords": r.get("keywords", []),
+                                "emergency_number": r.get("emergency_number"), "spoken_response": r.get("spoken_response")}
+                               for r in loc.get("emergency_rules", [])]
+        out["hazard_rules_file"] = prov["active_locale"]
+        out["tools"] = [{"name": k, **{kk: vv for kk, vv in (v or {}).items()}} for k, v in (wf.get("tools") or {}).items()]
+        out["slots"] = [{"name": k, "required": bool((v or {}).get("required")), "pii": bool((v or {}).get("pii")),
+                         "derived": bool((v or {}).get("derived")), "prompt": (v or {}).get("prompt")} for k, v in (wf.get("slots") or {}).items()]
+        out["workflow_file"] = prov["active_workflow"]
+        out["checks_before_speech"] = [
+            {"name": "Seal in code", "detail": "two confirmations of the same draft revision, counted by the flow engine; the screen counts once"},
+            {"name": "No human offer", "detail": "no handoff queue exists; 'connect me' gets a plain 'none available' (civic_repair.py)"},
+            {"name": "No repeat", "detail": "the same reply is never spoken twice in a row"},
+            {"name": "Code-only replies", "detail": "CodeOnlyLLM raises if any LLM is called"}]
+    else:
+        from runtime.agents.helpline import HelplineKB
+        kb = HelplineKB()
+        out["tools"] = [{"name": "retrieval", "detail": f"top {cfg.get('top_k', 2)} entries from runtime/knowledge/helplines.json ({len(kb.entries)} entries)"}]
+        out["checks_before_speech"] = [{"name": "Number check", "detail": "every sentence is dropped unless each number in it appears in the retrieved entries"}]
+        out["hazard_rules"] = []
+    out["redaction_kinds"] = [{"kind": "phone", "example": "10-digit or 5+5 numbers"}, {"kind": "email", "example": "name@domain"},
+                              {"kind": "government id", "example": "Aadhaar-like 4-4-4 digits, PAN"}, {"kind": "otp", "example": "OTP/PIN codes"}]
+    out["redaction_keeps"] = "ward N, zone, case ids, ticket numbers"
+    return out
+
+
+class HazardTest(BaseModel):
+    text: str
+
+
+@app.post("/v1/agents/{agent_id}/hazard-test")
+def hazard_test(agent_id: str, body: HazardTest, p: Principal = Depends(require("operator"))):
+    """Run one sentence through the same deterministic hazard table the civic flow uses (no call, nothing stored)."""
+    import yaml as _yaml
+    from civic_core.core.safety_guard import SafetyGuard
+    assets = ROOT / "civic_core" / "assets"
+    prov = _yaml.safe_load((assets / "config/providers.yaml").read_text(encoding="utf-8"))
+    loc = _yaml.safe_load((assets / prov["active_locale"]).read_text(encoding="utf-8"))
+    v = SafetyGuard(loc).check_deterministic(body.text[:500])
+    return {"triggered": v.triggered, "priority": v.priority, "rule_code": v.rule_code, "emergency_number": v.emergency_number,
+            "matched_keyword": v.matched_keyword, "spoken_response": v.spoken_response}
 
 
 # ---------------- cases & outbox ----------------
@@ -642,7 +794,19 @@ def get_case(case_id: str, p: Principal = Depends(require("viewer"))):
     c["slots"] = redact(j(c["slots"], {})) if p.role != "admin" else j(c["slots"], {})
     c["transitions"] = db.q("SELECT from_status, to_status, actor, reason, at FROM case_transitions WHERE case_id=? ORDER BY id", (case_id,))
     c["outbox"] = db.q("SELECT id, kind, status, attempts, last_error, updated_at FROM outbox WHERE case_id=?", (case_id,))
+    ob = [o["id"] for o in c["outbox"]]
+    c["receipts"] = db.q(f"SELECT action, outcome, sandbox, external_reference, at FROM receipts WHERE outbox_id IN ({','.join('?' * len(ob))}) ORDER BY id", tuple(ob)) if ob else []
+    raw = j(db.one("SELECT slots FROM cases WHERE id=?", (case_id,))["slots"], {})
+    # routing evidence: which slots decided the office, with what the resolver derived (no personal fields)
+    c["routing"] = {k: raw.get(k) for k in ("category", "location_address", "ward", "zone", "jurisdiction", "target_agency", "duration") if raw.get(k)}         if p.role == "admin" else {k: raw.get(k) for k in ("category", "ward", "zone", "jurisdiction", "target_agency") if raw.get(k)}
+    if not c.get("petition") and p.role == "admin":
+        from civic_core.draft import build_draft
+        c["petition"] = build_draft(raw, case_id, 1, sealed=True)["text"]
+    elif p.role != "admin":
+        c["petition"] = None
+        c["petition_hidden"] = "the petition holds the caller's words; only the admin role can read it"
     return c
+
 
 
 @app.get("/v1/outbox")

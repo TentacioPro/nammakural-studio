@@ -24,9 +24,12 @@ _firewall = PrivacyFirewall()
 
 
 def scrub(text: Optional[str]) -> str:
+    """PII-scrub text, keeping line breaks: the firewall collapses whitespace, which flattened stored petitions."""
     if not text:
         return ""
-    return _firewall.scrub(text).redacted_text
+    if "\n" not in text:
+        return _firewall.scrub(text).redacted_text
+    return "\n".join(_firewall.scrub(line).redacted_text if line.strip() else "" for line in text.split("\n"))
 
 
 def _scrub_obj(obj: Any) -> Any:

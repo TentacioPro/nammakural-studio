@@ -297,3 +297,33 @@ def test_ingest_interrupted_reply_is_not_merged_into_the_next_turn(client):
     assert [(x["n"], x["user_text"], x["agent_text"], x["interrupted"]) for x in t] == [
         (0, None, "consent?", 0), (1, "hello", "vanakkam, ketkuthu.", 1),
         (2, "kekkudha", "aama, nalla ketkuthu. problem enna?", 0), (3, None, "nudge?", 0)]
+
+
+def test_public_case_status_is_status_only_and_says_sandbox(client):
+    c, appmod = client
+    cid = c.post("/v1/calls", json={"agent_id": "civic-grievance"}, headers=H(OPER)).json()["call_id"]
+    _events(cid, [
+        {"seq": 1, "kind": "decision", "at": 1, "data": {"kind": "flow_turn", "user_text": "x", "sealed_case": {
+            "case_id": "CASE-ABCDEF1234", "slots": {"category": "streetlight", "contact_phone": "9" * 10}, "confirmation_count": 2}}},
+    ], c)
+    r = c.get("/v1/public/cases/CASE-ABCDEF1234")
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert body["status"] == "SEALED" and body["sandbox"] is True and body["timeline"][0]["by"] == "caller"
+    assert "slots" not in body and "petition" not in body and "call_id" not in body and "9999" not in r.text
+    assert c.get("/v1/public/cases/not-a-case").status_code == 404
+    assert c.get("/v1/public/cases/CASE-000000").status_code == 404
+    # operator view: routing evidence without personal fields for a viewer
+    v = c.get("/v1/cases/CASE-ABCDEF1234", headers=H(VIEW)).json()
+    assert v["routing"] == {"category": "streetlight"} and v["petition"] is None
+
+
+def test_runtime_facts_and_hazard_tester(client):
+    c, _ = client
+    r = c.get("/v1/agents/civic-grievance/runtime", headers=H(VIEW)).json()
+    assert r["hazard_rules"] and any(t["name"] == "seal_grievance_draft" for t in r["tools"]) and r["slots"]
+    h = c.post("/v1/agents/civic-grievance/hazard-test", json={"text": "வீட்டுல gas leak ஆகுது"}, headers=H(OPER)).json()
+    assert h["triggered"] and h["priority"] == "P0"
+    assert not c.post("/v1/agents/civic-grievance/hazard-test", json={"text": "தீர்த்து வையுங்க"}, headers=H(OPER)).json()["triggered"]
+    o = c.get("/v1/overview", headers=H(VIEW)).json()
+    assert [f["step"] for f in o["funnel"]][0] == "Civic calls started" and isinstance(o["alerts"], list)

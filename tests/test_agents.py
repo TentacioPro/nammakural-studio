@@ -151,3 +151,11 @@ def test_meta_intents_and_repair_cause():
     assert rp.repair_cause("கடைக்கு போனேன்", 0.3) == "unheard"
     assert rp.repair_cause("கடைக்கு போனேன்", 1.0) == "not_understood"
     assert rp.repair_cause("asdf", None) == "not_understood"  # typed text is never "couldn't hear"
+
+
+def test_recorder_scrub_keeps_line_breaks_and_still_redacts():
+    from runtime.recorder import scrub
+
+    out = scrub("GRIEVANCE PETITION\nPhone: 98765 43210\n\nWard 103")
+    assert out.split("\n")[0] == "GRIEVANCE PETITION" and "Ward 103" in out.split("\n")[3]
+    assert "43210" not in out and "REDACTED" in out
