@@ -16,3 +16,5 @@ New work starts from [_TEMPLATE.md](_TEMPLATE.md). Status: `proposed` → `activ
 | `010` | [Recognition accuracy (WER/CER) for short Tamil answers](010-stt-wer/SPEC.md) | `proposed` | `evals/wer.py`, `evals/asr/` |
 | `011` | [Iteration 6 milestones F–K on v6](011-iteration6-fk/SPEC.md) | `proposed` | `civic_core/`, `postcall/`, `studio_api/` |
 | `012` | [Consent-gated caller-audio recording](012-egress-recording/SPEC.md) | `proposed` | `runtime/`, `studio_api/`, `docker-compose.yml` |
+| `013` | [Civic conversation repair and LLM understanding](013-civic-repair-understanding/SPEC.md) | `done` | `runtime/agents/civic*.py`, `civic_core/`, `evals/suites/civic_repair.jsonl`, `civic_understanding.jsonl` |
+| `014` | [Mockup UI on real data (citizen + operator)](014-ui-restore/SPEC.md) | `done` | `studio/`, `studio_api/app.py`, `scripts/ui_check.py` |

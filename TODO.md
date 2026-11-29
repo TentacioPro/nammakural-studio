@@ -26,11 +26,10 @@ Legend: `[ ]` open, `[x]` done (`- [x] ~~task~~ (YYYY-MM-DD, agent)`), `[~]` wai
 - [ ] Silence nudge after consent still mentions consent ("ஆமா அல்லது வேண்டாம்")
 - [ ] Helpline: a closing "சரி நன்றி" gets "no verified number… call 1100" instead of a goodbye
 - [ ] Civic help reply is long (~12 s of speech); a caller tapping consent interrupts it
-- [~] Owner: second voice call on civic-grievance after the repair fix (help/hello/"kekkudha"/"connect" should now be answered)
-- [~] Owner: one real voice call per agent in Chrome (Studio → Agents → Test → Start voice call); review it in Calls
-- [ ] 009 Deploy: public IP in `livekit.yaml` or TURN, TLS in front of 7880/8000, `STUDIO_PUBLIC_AGENTS` for `/call`; link it in the submission
-- [~] Owner: ≤3 min demo video from the studio voice test (consent → complaint → confirm → petition card), YouTube unlisted
-- [~] Owner: fill the deck placeholders (https://claude.ai/artifact/EA2gjg48xV4twpCKXYmV96) with v6 numbers; submit the form (repo, video, live link)
+- [~] Owner: human calls on civic rev 5 with 4–6 real people (their own problems, with consent); report counts and quotes only, never transcripts (I4)
+- [ ] 009 Public link for judges: LiveKit Cloud project (owner creates the account and puts its URL/key/secret in `.env`) + a tunnel for :8000, `STUDIO_PUBLIC_AGENTS`, rate limits; test a full call over the public URL
+- [~] Owner: ≤3 min demo video on a phone (real voice, a barge-in, "கேக்குதா?" answered, natural complaint understood, sealed petition, 15 s of the studio); use Wispr Flow as the Round 2 brief asks
+- [~] Owner: fill the deck placeholders (https://claude.ai/artifact/EA2gjg48xV4twpCKXYmV96) with v6 numbers; submit the form (repo, video, live link) before 30 Nov 23:59 IST
 
 ## Objective: Recognition quality (the weak link)
 - [ ] 010 WER/CER per segment on short Tamil answers (உறுதி, ஆமா, வேண்டாம்) and place names, with real voices (owner records locally; no audio in git)
