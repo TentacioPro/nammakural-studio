@@ -1,0 +1,88 @@
+{
+ "agent": "helpline-guide",
+ "call_id": "call_1aafbc0f5ddb431a",
+ "revision": 2,
+ "steps": [
+  {
+   "say": "சென்னையில எங்க தெருவுல மூணு நாளா குப்பை எடுக்கல, யாரை கூப்பிடணும்?",
+   "barge_in": false
+  },
+  {
+   "say": "இல்ல, தண்ணி வரல, அதுக்கு என்ன நம்பர்?",
+   "barge_in": true,
+   "agent_was_speaking": true,
+   "agent_audio_stopped_after_ms": 828
+  },
+  {
+   "say": "சரி நன்றி",
+   "barge_in": false,
+   "reply_heard": true,
+   "reply_start_after_speech_end_ms": 1770
+  }
+ ],
+ "clock": "probe client monotonic",
+ "started_at": 1795971982.2148576,
+ "greeting": {
+  "heard": true,
+  "first_audio_after_connect_s": 1.23
+ },
+ "ended_at": 1795972034.2613146,
+ "cards_received": 0,
+ "last_card": null,
+ "server": {
+  "status": "ended",
+  "disposition": "info_given",
+  "flags": [
+   "agent_interrupted"
+  ],
+  "cases": [],
+  "receipts": [],
+  "end_reason": "CloseReason.PARTICIPANT_DISCONNECTED"
+ },
+ "server_turns": [
+  {
+   "n": 0,
+   "caller": null,
+   "agent": "வணக்கம்! எந்த பிரச்சனைக்கு எந்த helpline-னு சொல்றேன். என்ன பிரச்சனை?",
+   "interrupted": false,
+   "e2e_ms": null,
+   "eot_ms": null,
+   "stt_ms": null,
+   "kind": null,
+   "case_status": null
+  },
+  {
+   "n": 1,
+   "caller": "சென்னையில எங்க தெருவுல மூணு நாளா குப்பேன். குப்பை எடுக்கல. யாரை கூப்பிடனும்?",
+   "agent": "சென்னைல குப்பை பிரச்சனைக்கு நீங்க 1 9 1 3 என்ற Greater",
+   "interrupted": true,
+   "e2e_ms": 1475,
+   "eot_ms": 502,
+   "stt_ms": null,
+   "kind": "rag_turn",
+   "case_status": null
+  },
+  {
+   "n": 2,
+   "caller": "இல்ல. தண்ணி வரல அதுக்கு என்ன நம்பர்?",
+   "agent": "தண்ணி பிரச்சனைக்கு நீங்க 1 9 1 6 என்ற எண்ணுக்கு கூப்பிடுங்க. இது சென்னை மெட்ரோவாட்டர் மற்றும் மாநிலத்தோட TWAD சேவைக்கு உதவும்.",
+   "interrupted": false,
+   "e2e_ms": 1548,
+   "eot_ms": 502,
+   "stt_ms": null,
+   "kind": "rag_turn",
+   "case_status": null
+  },
+  {
+   "n": 3,
+   "caller": "சரி நன்றி",
+   "agent": "எனக்கு சரிபார்க்கப்பட்ட நம்பர் எதுவும் இல்லை. நீங்க CM helpline 1 1 0 0 என்ற எண்ணுக்கு கூப்பிடுங்க.",
+   "interrupted": false,
+   "e2e_ms": 1308,
+   "eot_ms": 502,
+   "stt_ms": null,
+   "kind": "rag_turn",
+   "case_status": null
+  }
+ ]
+}

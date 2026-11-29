@@ -20,7 +20,9 @@ Legend: `[ ]` open, `[x]` done (`- [x] ~~task~~ (YYYY-MM-DD, agent)`), `[~]` wai
 - [x] ~~Bring back the mockup UI on real data: citizen /call screens, overview, live calls + call review tabs, agent config panels, cases~~ (2026-11-29, claude)
 - [ ] Endpoints the new panels name as missing: pronunciation lexicon, retention policy, integrations/approvals; per-revision hazard rules
 - [ ] Mockup screens not ported yet: pipeline, conversation flow graph, knowledge, quality & cost, releases, ops; citizen phone sign-in
-- [~] Owner: top up Sarvam credits (402 "No credits available" on 29 Nov); then rerun `python -m scripts.voice_probe --agent civic-grievance`
+- [x] ~~Sarvam top-up (₹500) and voice probes rerun: civic sealed by voice+screen, helpline 1913/1916 with barge-in~~ (2026-11-29, claude)
+- [ ] Helpline: a closing "சரி நன்றி" gets "no verified number… call 1100" instead of a goodbye
+- [ ] Civic help reply is long (~12 s of speech); a caller tapping consent interrupts it
 - [~] Owner: second voice call on civic-grievance after the repair fix (help/hello/"kekkudha"/"connect" should now be answered)
 - [~] Owner: one real voice call per agent in Chrome (Studio → Agents → Test → Start voice call); review it in Calls
 - [ ] 009 Deploy: public IP in `livekit.yaml` or TURN, TLS in front of 7880/8000, `STUDIO_PUBLIC_AGENTS` for `/call`; link it in the submission
