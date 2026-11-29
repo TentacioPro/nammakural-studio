@@ -71,13 +71,6 @@ def seal_near_miss(text: str, exact: Optional[set] = None) -> bool:
     return r >= 0.5 or (w.startswith("உ") and r >= 0.3)
 
 
-def last_user_text(chat_ctx: llm.ChatContext) -> str:
-    for item in reversed(chat_ctx.items):
-        if getattr(item, "type", None) == "message" and item.role == "user":
-            return item.text_content or ""
-    return ""
-
-
 class CivicAgent(Agent):
     def __init__(
         self,

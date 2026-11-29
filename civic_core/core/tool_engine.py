@@ -1,22 +1,15 @@
-"""Pillar 5 Dynamic Tool Engine: Speculative Prefetch, Deduplication, Parallel Aggregation & Epoch Guard.
-
-Implements Concepts #34-#41:
-- Blocking vs. Non-Blocking execution policy & SILENT / WHEN_IDLE / INTERRUPT response scheduling
-- Speculative prefetching on stable, high-confidence (>= 0.85) ASR partials (discarded cleanly on divergence)
-- In-flight deduplication/coalescing by (tool_name, args_hash)
-- Parallel read-only tool batching with per-tool timeouts
-- Progressive narration strictly when tool latency > 500 ms (zero stalling fillers on fast turns)
-- Epoch-tagged stale result & stale exception dropping
+"""Read-only lookups run in parallel with per-tool timeouts and dedup by (tool, args); results from an
+older turn epoch are dropped.
 """
 
 from __future__ import annotations
 
 import asyncio
 import time
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Any, Awaitable, Callable, Dict, List, Optional, Tuple
 
-from civic_core.core.contracts import ExecutionPolicy, ResponseSchedule, SideEffectClass, ToolCallSpec
+from civic_core.core.contracts import ResponseSchedule, SideEffectClass, ToolCallSpec
 
 
 ToolHandler = Callable[[Dict[str, Any]], Awaitable[Dict[str, Any]]]
@@ -46,41 +39,6 @@ class DynamicToolEngine:
 
     def register(self, name: str, handler: ToolHandler) -> None:
         self.handlers[name] = handler
-
-    async def speculative_prefetch(
-        self,
-        spec: ToolCallSpec,
-        partial_confidence: float,
-    ) -> bool:
-        """Triggers a read-only prefetch when partial ASR confidence >= 0.85."""
-        if spec.side_effect_class != SideEffectClass.READ_ONLY:
-            return False
-        if partial_confidence < 0.85 or spec.name not in self.handlers:
-            return False
-
-        key = spec.args_hash()
-        if key in self._inflight or key in self._prefetch_cache:
-            return False
-
-        async def _run() -> Dict[str, Any]:
-            res = await self.handlers[spec.name](spec.arguments)
-            self._prefetch_cache[key] = (time.monotonic(), res)
-            return res
-
-        task = asyncio.create_task(_run())
-        self._inflight[key] = task
-
-        def _cleanup(_t: asyncio.Task) -> None:
-            self._inflight.pop(key, None)
-
-        task.add_done_callback(_cleanup)
-        return True
-
-    def discard_stale_prefetches(self) -> None:
-        now = time.monotonic()
-        expired = [k for k, (ts, _) in self._prefetch_cache.items() if (now - ts) > self._prefetch_ttl_s]
-        for k in expired:
-            self._prefetch_cache.pop(k, None)
 
     async def execute_one(
         self,

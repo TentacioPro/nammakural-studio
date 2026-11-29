@@ -10,11 +10,9 @@ Iteration 5 Fixes (E3, E5, L14, L19, L29, L44, L46):
 
 from __future__ import annotations
 
-import json
 import re
 from typing import Any, Dict, List, Optional
 
-import httpx
 
 from civic_core.core.contracts import AgentStep, LLMAdapter
 
@@ -138,98 +136,3 @@ class LocalTemplatePlannerLLM(LLMAdapter):
         )
 
 
-class OpenAICompatibleFastLLM(LLMAdapter):
-    """Tier-1 / Tier-2 adapter for Gemma 4 E2B, Sarvam, Gemini, or any OpenAI-compatible fast server."""
-
-    def __init__(
-        self,
-        base_url: str,
-        model: str,
-        api_key: str = "",
-        timeout_ms: int = 4000,
-        fallback: Optional[LLMAdapter] = None,
-    ) -> None:
-        self.base_url = base_url.rstrip("/")
-        self.model = model
-        self.api_key = api_key
-        self.timeout_s = timeout_ms / 1000.0
-        self.fallback = fallback or LocalTemplatePlannerLLM()
-
-    async def plan_turn(
-        self,
-        system_prompt: str,
-        mission_state_card: Dict[str, Any],
-        redacted_user_text: str,
-        allowed_tools: List[str],
-        epoch: int,
-    ) -> AgentStep:
-        if not self.base_url:
-            return await self.fallback.plan_turn(
-                system_prompt, mission_state_card, redacted_user_text, allowed_tools, epoch
-            )
-
-        headers = {"Content-Type": "application/json"}
-        if self.api_key:
-            headers["Authorization"] = f"Bearer {self.api_key}"
-
-        compact_card = {
-            k: v
-            for k, v in mission_state_card.items()
-            if k not in ("natural_acknowledgements", "locale_persona", "category_labels_ta", "landmark_labels_ta", "agency_labels_ta")
-        }
-        payload: Dict[str, Any] = {
-            "model": self.model,
-            "reasoning_effort": "none",
-            "temperature": 0.35,
-            "max_tokens": 130,
-            "messages": [
-                {"role": "system", "content": system_prompt},
-                {
-                    "role": "user",
-                    "content": (
-                        f"COMPASS_STATE: {json.dumps(compact_card, sort_keys=True)}\n"
-                        f"CALLER_SAID: {redacted_user_text}\n"
-                        "Reply naturally in 1-2 short spoken sentences."
-                    ),
-                },
-            ],
-        }
-        try:
-            async with httpx.AsyncClient(timeout=self.timeout_s) as client:
-                resp = await client.post(f"{self.base_url}/chat/completions", headers=headers, json=payload)
-                resp.raise_for_status()
-                data = resp.json()
-                text = data["choices"][0]["message"]["content"].strip()
-                return AgentStep(display_text=text, tts_text=text, is_critical_readback=False, epoch=epoch)
-        except Exception:
-            return await self.fallback.plan_turn(
-                system_prompt, mission_state_card, redacted_user_text, allowed_tools, epoch
-            )
-
-
-def generate_formal_petition(slots: Dict[str, Any], case_id: str, draft_revision: int) -> str:
-    """Two-register split (L38/C43): formal bilingual Tamil + English officer-ready petition generated from slots."""
-    category = str(slots.get("category", "general_grievance")).replace("_", " ").title()
-    loc = str(slots.get("location_address", "Unspecified"))
-    ward = str(slots.get("ward", "Not specified (abstained)"))
-    dist = str(slots.get("district", "Tamil Nadu"))
-    dur = str(slots.get("duration", "Not specified"))
-    agency = str(slots.get("target_agency", "Concerned Municipal Department"))
-    desc = str(slots.get("issue_description", f"{category} reported at {loc}."))
-
-    return (
-        f"OFFICIAL CITIZEN GRIEVANCE PETITION / குடிமக்கள் புகார் மனு\n"
-        f"Case Reference: {case_id} (Revision {draft_revision})\n"
-        f"To / பெறுநர்: {agency}\n"
-        f"District / மாவட்டம்: {dist} | Jurisdiction: {slots.get('jurisdiction', dist)} | Ward: {ward}\n"
-        f"Category / வகை: {category}\n"
-        f"Location / இடம்: {loc}\n"
-        f"Duration / காலம்: {dur}\n"
-        f"Complainant: {slots.get('caller_name', 'Provided at Portal Handoff')} | Contact: {slots.get('contact_phone', 'Provided at Portal Handoff')}\n\n"
-        f"Subject (EN): Formal request for resolution of {category.lower()} issue at {loc} ({dist}).\n"
-        f"பொருள் (TA): {loc} பகுதியில் உள்ள {category} பிரச்சனையை சரிசெய்ய வேண்டுகோள்.\n\n"
-        f"Formal Statement:\n"
-        f"A citizen reported a {category.lower()} issue at {loc} (Ward: {ward}, District: {dist}), ongoing for {dur}. "
-        f"Prompt inspection and corrective action are requested.\n\n"
-        f"Original Citizen Note (separate from formal body):\n{desc}\n"
-    )

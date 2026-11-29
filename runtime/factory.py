@@ -7,9 +7,9 @@ is never re-read during the call, so a publish mid-call cannot change a live cal
 from __future__ import annotations
 
 import os
-from typing import Any, Callable, Dict, Optional
+from typing import Any, Callable, Dict
 
-from livekit.agents import AgentSession, TurnHandlingOptions
+from livekit.agents import TurnHandlingOptions
 
 ARCHITECTURES = ("civic_flow", "rag_llm")
 
@@ -45,31 +45,6 @@ def turn_handling_from(cfg: Dict[str, Any], vad_available: bool) -> TurnHandling
     )
 
 
-def build_speech(cfg: Dict[str, Any]):
-    from livekit.plugins import sarvam, silero
-
-    stt_cfg = cfg.get("stt", {})
-    tts_cfg = cfg.get("tts", {})
-    lang = cfg.get("language", "ta-IN")
-    stt = sarvam.STT(
-        language=stt_cfg.get("language", lang),
-        model=stt_cfg.get("model", "saaras:v3"),
-        mode=stt_cfg.get("mode", "transcribe"),
-        keyterms=stt_cfg.get("keyterms") or None,
-    )
-    tts = sarvam.TTS(
-        target_language_code=tts_cfg.get("language", lang),
-        model=tts_cfg.get("model", "bulbul:v3"),
-        speaker=tts_cfg.get("speaker", "kavitha"),
-        pace=float(tts_cfg.get("pace", 1.0)),
-    )
-    vad = silero.VAD.load(
-        min_silence_duration=float(cfg.get("vad", {}).get("min_silence_duration", 0.55)),
-        activation_threshold=float(cfg.get("vad", {}).get("activation_threshold", 0.5)),
-    )
-    return stt, tts, vad
-
-
 def build_llm(cfg: Dict[str, Any]):
     l = cfg.get("llm", {})
     if l.get("provider", "sarvam") != "sarvam":
@@ -92,18 +67,6 @@ def build_agent(arch: str, *, call_id: str, cfg: Dict[str, Any], on_decision: Ca
         return HelplineAgent(call_id=call_id, config=cfg, on_decision=on_decision,
                              llm_impl=llm_impl if llm_impl is not None else build_llm(cfg))
     raise ValueError(f"unknown architecture {arch!r}; known: {ARCHITECTURES}")
-
-
-def build_session(cfg: Dict[str, Any], *, userdata: Optional[dict] = None) -> AgentSession:
-    stt, tts, vad = build_speech(cfg)
-    return AgentSession(
-        stt=stt,
-        tts=tts,
-        vad=vad,
-        turn_handling=turn_handling_from(cfg, vad_available=True),
-        aec_warmup_duration=float(cfg.get("turn", {}).get("aec_warmup_duration", 1.0)),
-        userdata=userdata or {},
-    )
 
 
 def provider_summary(cfg: Dict[str, Any]) -> Dict[str, Any]:

@@ -216,10 +216,6 @@ class LocalEntityGraphNLU(EntityResolverAdapter):
         scored.sort(key=lambda c: c.score, reverse=True)
         return scored
 
-    def resolve_relative_dates(self, text: str) -> Optional[str]:
-        iso_date, _ = parse_relative_date_ist(text)
-        return iso_date
-
     def resolve(self, transcript: TranscriptEvent, active_slot: Optional[str] = None) -> EntityResolution:
         raw = transcript.asr_final or transcript.asr_raw or ""
         # L43: Reject non-Tamil/non-Latin Indic scripts (Gujarati, Devanagari, etc.)

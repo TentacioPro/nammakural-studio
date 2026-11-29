@@ -11,7 +11,7 @@ Implements Pillar 6 (Concepts #45-#49):
 from __future__ import annotations
 
 import re
-from typing import Any, Dict, List, Tuple
+from typing import Any, Dict, List
 
 from civic_core.core.contracts import SpokenPlan
 

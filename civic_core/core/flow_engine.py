@@ -66,9 +66,6 @@ class DeclarativeFlowEngine:
         self.critical_readback_slots: Set[str] = set(conf.get("critical_readback_slots", []))
         self.locale_cfg: Dict[str, Any] = locale_cfg or {}
 
-    def update_locale(self, locale_cfg: Dict[str, Any]) -> None:
-        self.locale_cfg = locale_cfg or {}
-
     def required_slot_names(self) -> List[str]:
         return [name for name, cfg in self.slots_cfg.items() if cfg.get("required", False)]
 

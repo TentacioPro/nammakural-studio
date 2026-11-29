@@ -1,16 +1,9 @@
-"""Fully Interconnected Voice Pipeline Orchestrator.
+"""Civic turn loop: one caller turn in, one code-written reply out.
 
-Wires ALL 8 Pillars directly into the live turn loop:
-- Pillar 1-2: DSP -> VAD -> TurnCoordinator (epoch cancellation, barge-in, HUMAN_HANDOFF)
-- Pillar 3: Streaming ASR keyterms -> LocalEntityGraphNLU (phonetic repair + denylist + alias graph)
-- Pillar 4: DeclarativeFlowEngine (YAML slots, DAG rollback, digression stack, multi-intent, tool gating)
-- Pillar 5: DynamicToolEngine (live speculative prefetch on partials, parallel read-only lookups,
-            deduplication, >500ms progressive narration) + AgentToolsAndMCPManager (active subagent
-            prompt/voice_rate & emergency auto-transfer)
-- Pillar 6: LLM Fast Path (reasoning_effort="none") -> SpeechNormalizer -> StreamingTTSAdapter
-- Pillar 7: PrivacyFirewall (consent + pre-LLM/pre-log PII scrubbing) + SafetyGuard (P0/P1) +
-            CallerSentimentAnalyzer (live frustration de-escalation) + SQLite atomic Case+Outbox
-- Pillar 8: Low-cardinality Prometheus, PII-free OTel spans, and SQLite persisted turns + Working Memory
+LiveKit owns audio, voice detection, end of turn and barge-in (runtime/). This module owns what is said:
+privacy scrub and consent -> safety guard (P0/P1 hazards) -> NLU slot filling -> flow engine (slots, repair,
+read-back, two-confirmation seal) -> jurisdiction lookup -> template reply -> case + outbox in SQLite.
+No LLM decides state here (AGENTS.md I2).
 """
 
 from __future__ import annotations
@@ -20,7 +13,7 @@ import uuid
 from dataclasses import asdict, dataclass, field
 from typing import Any, Dict, List, Optional, Tuple
 
-from civic_core.adapters.llm import LocalTemplatePlannerLLM, generate_formal_petition  # noqa: F401 (kept for build 5 callers)
+from civic_core.adapters.llm import LocalTemplatePlannerLLM
 from civic_core.draft import render_petition
 from civic_core.adapters.nlu import LocalEntityGraphNLU
 from civic_core.adapters.store import SQLiteCaseStore
@@ -239,96 +232,6 @@ class VoiceOrchestrator:
             )
         )
         return {"wiped": True, "purged_drafts": purged, "epoch": new_epoch}
-
-    def patch_slots_mid_flight(self, session_id: str, patches: Dict[str, Any], actor_role: str = "caller_ui") -> Dict[str, Any]:
-        if not self.privacy.assert_consent(session_id):
-            raise PermissionError("Consent not granted for session")
-
-        st = self.get_flow_state(session_id)
-        tc = self.get_coordinator(session_id)
-
-        for k, new_val in patches.items():
-            slot_cfg = self.workflow_cfg.get("slots", {}).get(k, {})
-            if not session_id.startswith("qa-") and not slot_cfg.get("pii", False) and k in st.filled_slots:
-                old_val = st.filled_slots[k].value
-                if old_val != new_val:
-                    self._oov_diffs.append(
-                        {"slot": k, "asr_extracted": str(old_val), "user_corrected": str(new_val), "timestamp_utc": time.time()}
-                    )
-
-        updates = {k: (v, 1.0) for k, v in patches.items()}
-        diff = self.flow.apply_slot_patch(st, updates, source="ui_patch")
-        if diff["updated"] and tc.state in (TurnState.THINKING, TurnState.SPEAKING):
-            tc.bump_epoch("mid_flight_slot_patch")
-
-        case = self.get_or_create_case(session_id)
-        case.slots = {k: v.value for k, v in st.filled_slots.items()}
-        case.draft_revision = st.draft_revision
-        case.confirmation_count = st.confirmation_count
-        self.store.save_case_and_outbox(case)
-
-        self.store.append_audit(
-            AuditLog(
-                audit_id=f"AUD-{uuid.uuid4().hex[:8]}",
-                session_id=session_id,
-                actor_role=actor_role,
-                action="MID_FLIGHT_SLOT_PATCH",
-                details_redacted=self.privacy.scrub_dict({"updated": diff["updated"], "invalidated": diff["invalidated"]}),
-            )
-        )
-        return {
-            "updated": diff["updated"],
-            "invalidated": diff["invalidated"],
-            "draft_revision": st.draft_revision,
-            "confirmation_count": st.confirmation_count,
-            "epoch": tc.epoch,
-            "filled_slots": case.slots,
-            "missing_slots": self.flow.missing_slots(st),
-        }
-
-    def get_oov_diffs(self) -> List[Dict[str, Any]]:
-        return list(self._oov_diffs)
-
-    def hitl_takeover(self, session_id: str, operator_id: str) -> Dict[str, Any]:
-        tc = self.get_coordinator(session_id)
-        epoch = tc.enter_human_handoff()
-        self.store.append_audit(
-            AuditLog(
-                audit_id=f"AUD-{uuid.uuid4().hex[:8]}",
-                session_id=session_id,
-                actor_role=f"staff:{operator_id}",
-                action="HITL_TAKEOVER",
-                details_redacted={"state": tc.state.value, "epoch": epoch},
-            )
-        )
-        return {"state": tc.state.value, "epoch": epoch}
-
-    def hitl_handback(self, session_id: str, operator_id: str) -> Dict[str, Any]:
-        tc = self.get_coordinator(session_id)
-        epoch = tc.resume_from_handoff()
-        self.store.append_audit(
-            AuditLog(
-                audit_id=f"AUD-{uuid.uuid4().hex[:8]}",
-                session_id=session_id,
-                actor_role=f"staff:{operator_id}",
-                action="HITL_HANDBACK",
-                details_redacted={"state": tc.state.value, "epoch": epoch},
-            )
-        )
-        return {"state": tc.state.value, "epoch": epoch}
-
-    async def process_partial_prefetch(self, session_id: str, partial_text: str, conf: float) -> bool:
-        """Live Pillar 5 speculative prefetch hook invoked on high-conf (>= 0.85) ASR partials."""
-        if conf < 0.85 or not partial_text:
-            return False
-        tc = self.get_coordinator(session_id)
-        spec = ToolCallSpec(
-            name="lookup_jurisdiction",
-            arguments={"location_address": partial_text, "category": ""},
-            epoch=tc.epoch,
-            side_effect_class=SideEffectClass.READ_ONLY,
-        )
-        return await self.tool_engine.speculative_prefetch(spec, partial_confidence=conf)
 
     async def process_utterance(
         self,

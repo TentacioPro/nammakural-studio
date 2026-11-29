@@ -14,7 +14,7 @@ import uuid
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import Any, AsyncIterator, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 
 class SlotKind(str, Enum):
@@ -68,30 +68,6 @@ class AudioFrame:
     codec: str
     seq: int
     capture_monotonic_ns: int = field(default_factory=time.monotonic_ns)
-
-
-@dataclass(frozen=True)
-class NormalizedFrame:
-    """Canonical 16 kHz mono PCM16 frame preserving narrowband provenance."""
-    pcm_16k_mono: bytes
-    orig_rate_hz: int
-    narrowband: bool
-    noise_floor_db: float
-    seq: int
-    capture_monotonic_ns: int
-
-
-@dataclass(frozen=True)
-class TurnEvent:
-    """State transition or acoustic/semantic turn event."""
-    state: TurnState
-    epoch: int
-    slot_kind: SlotKind
-    speech_prob: float
-    semantic_eot_prob: float
-    action: str = "noop"  # noop | pause_hold | commit_barge_in | resume_playback | emit_listening_cue | end_of_turn
-    reason: str = ""
-    timestamp_ns: int = field(default_factory=time.monotonic_ns)
 
 
 @dataclass(frozen=True)
@@ -228,38 +204,6 @@ class AuditLog:
 # Pluggable Hexagonal Adapter Interfaces
 # ---------------------------------------------------------------------------
 
-class DSPProcessor(ABC):
-    @abstractmethod
-    def process(self, frame: AudioFrame, client_dsp_flags: Optional[Dict[str, bool]] = None) -> NormalizedFrame:
-        ...
-
-
-class VADAdapter(ABC):
-    @abstractmethod
-    def speech_probability(self, frame: NormalizedFrame) -> float:
-        ...
-
-
-class TurnDetector(ABC):
-    @abstractmethod
-    def semantic_eot_probability(self, partial_text: str, slot_kind: SlotKind) -> float:
-        ...
-
-
-class StreamingASRAdapter(ABC):
-    @abstractmethod
-    def set_keyterms(self, keyterms: List[str]) -> None:
-        ...
-
-    @abstractmethod
-    def transcribe_frame(self, frame: NormalizedFrame, epoch: int, hint_text: Optional[str] = None) -> Optional[TranscriptEvent]:
-        ...
-
-    @abstractmethod
-    def finalize(self, epoch: int, speech_end_ns: int, hint_text: Optional[str] = None) -> TranscriptEvent:
-        ...
-
-
 class EntityResolverAdapter(ABC):
     @abstractmethod
     def resolve(self, transcript: TranscriptEvent, active_slot: Optional[str] = None) -> EntityResolution:
@@ -276,12 +220,6 @@ class LLMAdapter(ABC):
         allowed_tools: List[str],
         epoch: int,
     ) -> AgentStep:
-        ...
-
-
-class StreamingTTSAdapter(ABC):
-    @abstractmethod
-    async def synthesize_stream(self, plan: SpokenPlan, epoch: int) -> AsyncIterator[AudioChunk]:
         ...
 
 

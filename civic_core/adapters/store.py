@@ -6,7 +6,6 @@ import json
 import sqlite3
 import threading
 import time
-from collections import Counter
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -217,27 +216,6 @@ class SQLiteCaseStore(CaseStoreAdapter):
                 for r in rows
             ]
 
-    def list_all_outbox(self, limit: int = 50) -> List[OutboxEvent]:
-        with self._lock:
-            rows = self._conn.execute(
-                "SELECT * FROM outbox ORDER BY created_at_utc DESC LIMIT ?", (limit,)
-            ).fetchall()
-            return [
-                OutboxEvent(
-                    event_id=r["event_id"],
-                    case_id=r["case_id"],
-                    draft_revision=r["draft_revision"],
-                    idempotency_key=r["idempotency_key"],
-                    event_type=r["event_type"],
-                    payload=json.loads(r["payload_json"] or "{}"),
-                    status=r["status"],
-                    attempts=r["attempts"],
-                    last_error=r["last_error"],
-                    created_at_utc=r["created_at_utc"],
-                )
-                for r in rows
-            ]
-
     def update_outbox(self, event: OutboxEvent) -> None:
         with self._lock, self._conn:
             self._conn.execute(
@@ -358,73 +336,6 @@ class SQLiteCaseStore(CaseStoreAdapter):
             }
             for r in rows
         ]
-
-    def list_recent_sessions(self, limit: int = 30) -> List[Dict[str, Any]]:
-        with self._lock:
-            rows = self._conn.execute(
-                """
-                SELECT session_id, COUNT(*) AS turn_count,
-                       MAX(frustration_score) AS max_frustration,
-                       MAX(safety_triggered) AS had_safety,
-                       MAX(created_at_utc) AS last_ts
-                FROM session_turns
-                GROUP BY session_id
-                ORDER BY last_ts DESC
-                LIMIT ?
-                """,
-                (limit,),
-            ).fetchall()
-        return [dict(r) for r in rows]
-
-    def compute_post_call_analytics(self, required_slots: List[str]) -> Dict[str, Any]:
-        """Aggregates Data Collection Funnel, Task Success Rate, Fallback Rate, Sentiment & Category stats."""
-        cases = self.list_cases(limit=500)
-        with self._lock:
-            turn_rows = self._conn.execute("SELECT * FROM session_turns").fetchall()
-
-        total_cases = len(cases)
-        sealed_statuses = {CaseStatus.APPROVED, CaseStatus.DISPATCHING, CaseStatus.CHANNEL_OPENED, CaseStatus.REPORTED_BY_USER, CaseStatus.VERIFIED}
-        sealed_cases = [c for c in cases if c.status in sealed_statuses]
-        tsr_pct = round((len(sealed_cases) / total_cases * 100.0), 1) if total_cases else 0.0
-
-        slot_fill_counts = {s: 0 for s in required_slots}
-        cat_counts: Counter = Counter()
-        jur_counts: Counter = Counter()
-        for c in cases:
-            for s in required_slots:
-                if c.slots.get(s):
-                    slot_fill_counts[s] += 1
-            if c.slots.get("category"):
-                cat_counts[str(c.slots["category"])] += 1
-            if c.slots.get("jurisdiction"):
-                jur_counts[str(c.slots["jurisdiction"])] += 1
-
-        slot_fill_rates_pct = {
-            s: round((cnt / total_cases * 100.0), 1) if total_cases else 0.0
-            for s, cnt in slot_fill_counts.items()
-        }
-
-        total_turns = len(turn_rows)
-        fallbacks = sum(1 for r in turn_rows if r["was_fallback"])
-        safety_events = sum(1 for r in turn_rows if r["safety_triggered"])
-        sentiment_dist = Counter(r["sentiment_label"] for r in turn_rows)
-        turns_per_session: Counter = Counter(r["session_id"] for r in turn_rows)
-        avg_turns = round(sum(turns_per_session.values()) / len(turns_per_session), 2) if turns_per_session else 0.0
-
-        return {
-            "total_sessions_recorded": len(turns_per_session),
-            "total_cases": total_cases,
-            "sealed_cases": len(sealed_cases),
-            "task_success_rate_pct": tsr_pct,
-            "total_turns": total_turns,
-            "avg_turns_per_session": avg_turns,
-            "fallback_rate_pct": round((fallbacks / total_turns * 100.0), 1) if total_turns else 0.0,
-            "safety_interrupts_count": safety_events,
-            "slot_fill_funnel_pct": slot_fill_rates_pct,
-            "category_distribution": dict(cat_counts),
-            "jurisdiction_distribution": dict(jur_counts),
-            "sentiment_distribution": dict(sentiment_dist),
-        }
 
     def purge_session_transient_data(self, session_id: str) -> int:
         with self._lock, self._conn:
