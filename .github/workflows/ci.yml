@@ -12,6 +12,11 @@ jobs:
           python-version: "3.11"
       - name: Install (hash-locked)
         run: pip install --require-hashes -r requirements-dev.lock
+      - name: Civic data packs are in the repo (a clean clone must route)
+        run: |
+          for f in geo/tn_38_districts.json geo/tn_chennai_wards_landmarks.json taxonomy/issue_department.json; do
+            test -s civic_core/assets/data/$f || { echo "missing civic_core/assets/data/$f"; exit 1; }
+          done
       - name: Unit, API, post-call and agent tests
         run: python -m pytest
       - name: Eval suites (scripted, same agent classes as calls)
