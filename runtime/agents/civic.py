@@ -119,8 +119,16 @@ class CivicAgent(Agent):
     async def llm_node(
         self, chat_ctx: llm.ChatContext, tools: list, model_settings: ModelSettings
     ) -> AsyncIterable[str]:
-        text = last_user_text(chat_ctx)
-        d = await self.handle_text(text)
+        # The flow mutates case state, so each user message must be applied exactly once. LiveKit can run
+        # llm_node more than once for the same message (preemptive generation, retries): replay the cached
+        # decision instead of applying the turn again (seen as an intermittent CI failure).
+        msg = next((i for i in reversed(chat_ctx.items) if getattr(i, "type", None) == "message" and i.role == "user"), None)
+        key = (getattr(msg, "id", None), msg.text_content if msg else "")
+        if getattr(self, "_last_key", None) == key and getattr(self, "_last_decision", None) is not None:
+            d = self._last_decision
+        else:
+            d = await self.handle_text(key[1] or "")
+            self._last_key, self._last_decision = key, d
         reply = d.get("tts_text") or ""
         if reply:
             yield reply

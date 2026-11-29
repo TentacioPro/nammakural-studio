@@ -55,7 +55,9 @@ def test_civic_agent_runs_inside_livekit_session_text_mode():
             return None
 
         agent.on_enter = _skip
-        async with AgentSession(llm=CodeOnlyLLM()) as s:
+        from runtime.factory import turn_handling_from
+
+        async with AgentSession(llm=CodeOnlyLLM(), turn_handling=turn_handling_from(cfg, vad_available=False)) as s:
             await s.start(agent)
             r1 = await s.run(user_input="ஆமா")
             r1.expect.next_event().is_message(role="assistant")
@@ -90,3 +92,25 @@ def test_recorder_accepts_decisions_with_kind_and_scrubs_pii():
     ev = asyncio.run(go())
     assert ev["kind"] == "decision" and ev["data"]["kind"] == "flow_turn"
     assert "9" * 10 not in ev["data"]["tts_text"] and "x" not in ev["data"]
+
+
+def test_civic_llm_node_applies_each_user_message_once():
+    """LiveKit may call llm_node twice for one message; the flow must not apply the turn twice."""
+    from livekit.agents import llm as lkllm
+
+    from civic_core.engine import CivicEngine
+    from runtime.agents.civic import CivicAgent
+
+    async def go():
+        seen = []
+        agent = CivicAgent(call_id="t2", config=SEED_AGENTS[0]["config"], engine=CivicEngine(), on_decision=seen.append)
+        ctx = lkllm.ChatContext()
+        ctx.add_message(role="user", content="aama")
+        outs = []
+        for _ in range(2):
+            outs.append([c async for c in agent.llm_node(ctx, [], None)])
+        return seen, outs
+
+    seen, outs = asyncio.run(go())
+    assert len(seen) == 1 and seen[0]["kind"] == "consent_granted"
+    assert outs[0] == outs[1]
