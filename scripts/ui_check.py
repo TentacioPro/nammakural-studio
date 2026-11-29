@@ -47,14 +47,22 @@ def main() -> int:
 
         out = Path(a.out)
         out.mkdir(parents=True, exist_ok=True)
-        req = urllib.request.Request("http://127.0.0.1:8010/v1/calls?limit=5", headers={"Authorization": f"Bearer {tok}"})
+        req = urllib.request.Request("http://127.0.0.1:8010/v1/calls?limit=40", headers={"Authorization": f"Bearer {tok}"})
         calls = json.loads(urllib.request.urlopen(req).read())["items"]
         req = urllib.request.Request("http://127.0.0.1:8010/v1/evals", headers={"Authorization": f"Bearer {tok}"})
         evals = json.loads(urllib.request.urlopen(req).read())["items"]
-        screens = ["#/signin", "#/overview", "#/agents", "#/agents/civic-grievance", "#/agents/civic-grievance?tab=test",
-                   "#/agents/helpline-guide", "#/calls", "#/evals", "#/postcall", "#/coverage", "#/coverage?layer=E"]
-        if calls:
-            screens.append(f"#/calls/{calls[0]['id']}")
+        req = urllib.request.Request("http://127.0.0.1:8010/v1/cases", headers={"Authorization": f"Bearer {tok}"})
+        cases = json.loads(urllib.request.urlopen(req).read())["items"]
+        screens = ["#/signin", "#/overview", "#/agents", "#/agents/civic-grievance", "#/agents/civic-grievance?tab=config",
+                   "#/agents/civic-grievance?tab=test", "#/agents/helpline-guide", "#/calls", "#/calls?status=live", "#/cases",
+                   "#/evals", "#/postcall", "#/coverage", "#/coverage?layer=E"]
+        with_turns = [c for c in calls if c.get("turns")]
+        if with_turns or calls:
+            pick = (with_turns or calls)[0]["id"]
+            for tab in ("conversation", "trace", "state", "events", "review"):
+                screens.append(f"#/calls/{pick}?tab={tab}")
+        if cases:
+            screens.append(f"#/cases/{cases[0]['id']}")
         if evals:
             screens.append(f"#/evals/{evals[0]['id']}")
         results = []
@@ -81,8 +89,8 @@ def main() -> int:
                         page.wait_for_selector(".content", timeout=10000)
                         page.wait_for_timeout(400)
                     overflow = page.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
-                    body = page.inner_text("body")
-                    for junk in ("[object", "undefined", "NaN"):
+                    body = "\n" + page.inner_text("body") + "\n"
+                    for junk in ("[object", "undefined", "NaN", "\nnull\n"):
                         if junk in body:
                             errs.append(f"rendered text contains {junk!r}")
                     name = s.strip("#/").replace("/", "_").replace("?", "_").replace("=", "-") or "root"
@@ -113,8 +121,13 @@ def main() -> int:
                     if not ok:
                         errs.append("sealed petition missing expected facts")
                     results.append({"screen": "civic text flow to sealed petition", "width": w, "overflow_px": overflow, "errors": list(errs)})
+                results += citizen_screens(page, errs, out, w, tok, cases)
                 ctx.close()
             b.close()
+        # the rendered HTML links /assets/*.css; keep copies beside it so `impeccable detect` reads the real styles
+        (out / "assets").mkdir(exist_ok=True)
+        for css in ("app.css", "citizen.css"):
+            (out / "assets" / css).write_bytes((ROOT / "studio" / "assets" / css).read_bytes())
         bad = [r for r in results if r["overflow_px"] > 0 or r["errors"]]
         summary = {"screens": len(screens), "widths": WIDTHS, "checks": len(results), "failures": bad}
         (out / "ui-check.json").write_text(json.dumps({"summary": summary, "results": results}, indent=1), encoding="utf-8")
@@ -122,6 +135,76 @@ def main() -> int:
         return 1 if bad else 0
     finally:
         srv.terminate()
+
+
+def _post(path: str, body: dict, tok: str) -> dict:
+    req = urllib.request.Request(f"http://127.0.0.1:8010{path}", data=json.dumps(body).encode(), method="POST",
+                                 headers={"Authorization": f"Bearer {tok}", "Content-Type": "application/json"})
+    return json.loads(urllib.request.urlopen(req).read())
+
+
+def citizen_screens(page, errs, out: Path, w: int, tok: str, cases: list) -> list:
+    """Citizen app (/call): welcome, history, receipt, and each live stage. Live stages render cards that the real
+    civic agent produced through the studio's text-test API (no LiveKit call: none can run without STT/TTS)."""
+    res = []
+
+    def shot(name: str, label: str) -> None:
+        page.wait_for_timeout(300)
+        overflow = page.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
+        body = page.inner_text("body")
+        for junk in ("[object", "undefined", "NaN", "\nnull\n"):
+            if junk in f"\n{body}\n":
+                errs.append(f"rendered text contains {junk!r}")
+        page.screenshot(path=str(out / f"call_{name}@{w}.png"), full_page=True)
+        if w == 1440:
+            (out / f"call_{name}.rendered.html").write_text(page.content(), encoding="utf-8")
+        res.append({"screen": f"/call {label}", "width": w, "overflow_px": overflow, "errors": list(errs)})
+        errs.clear()
+
+    errs.clear()
+    page.goto("http://127.0.0.1:8010/call?agent=civic-grievance")
+    page.wait_for_selector(".sheet")
+    shot("welcome", "welcome & consent")
+    page.goto("http://127.0.0.1:8010/call?agent=civic-grievance#/history")
+    page.reload()
+    page.wait_for_selector("h1.title")
+    shot("history-empty", "my requests (empty)")
+    if cases:
+        page.evaluate("(c) => localStorage.setItem('nk.cases', JSON.stringify([{case_id: c, subject_ta: 'தெருவிளக்கு புகார்', at: Date.now()/1000}]))", cases[0]["id"])
+        page.reload()
+        page.wait_for_selector(".list-item")
+        shot("history", "my requests")
+        page.goto(f"http://127.0.0.1:8010/call?agent=civic-grievance#/case/{cases[0]['id']}")
+        page.reload()
+        page.wait_for_selector(".timeline")
+        shot("receipt", "receipt & status")
+        page.evaluate("localStorage.removeItem('nk.cases')")
+    # live stages from real agent decisions (synthetic caller text)
+    sess = None
+    # the hazard runs in its own session: a hazard stays on the caller's card for the rest of the call
+    steps = [("consent", None, None), ("collecting", None, "consent"),
+             ("confirm", "அண்ணா நகர் டவர் பார்க் பின்னாடி தெருவிளக்கு ரெண்டு நாளா எரியல", None),
+             ("confirm-1", None, "confirm"), ("sealed", "உறுதி", None),
+             ("new-session", None, "consent"), ("hazard", "current wire தண்ணில விழுந்துருக்கு, shock அடிக்குது", None)]
+    page.goto("http://127.0.0.1:8010/call?agent=civic-grievance")
+    page.wait_for_selector(".sheet")
+    for name, text, action in steps:
+        if name == "consent":
+            card = {"stage": "consent", "facts": [], "missing": [], "can_confirm": False, "hazard": None}
+        else:
+            if name == "new-session":
+                sess = None
+                page.reload()
+                page.wait_for_selector(".sheet")
+            r = _post("/v1/agents/civic-grievance/test-text", {"text": text or "", "action": action, "session": sess}, tok)
+            sess, card = r["session"], r["card"]
+            if name == "new-session":
+                continue
+        page.evaluate("(c) => window.NKCitizenPreview(c)", card)
+        if name == "hazard" and not card.get("hazard"):
+            errs.append("hazard sentence produced no hazard on the card")
+        shot(f"live-{name}", f"live · {name}")
+    return res
 
 
 if __name__ == "__main__":

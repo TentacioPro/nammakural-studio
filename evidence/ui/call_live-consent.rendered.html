@@ -1,0 +1,19 @@
+<!DOCTYPE html><html lang="ta"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NammaKural Call</title>
+<meta name="description" content="Tell NammaKural about a civic problem in Tamil, Tanglish or English. It writes a petition draft you can submit.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Anek+Tamil:wdth,wght@75..125,500..800&amp;family=Mukta+Malar:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/app.css">
+<link rel="stylesheet" href="/assets/citizen.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23176b5c'/%3E%3Cpath d='M10 13v6M16 9v14M22 12v8' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+</head>
+<body class="citizen">
+<div id="app"><div class="c-wrap"><header class="ph-top"><a class="btn sm quiet" href="#/" aria-label="Leave the call"><svg viewBox="0 0 24 24" class="i " aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></a><span class="title" lang="ta">புகார் அழைப்பு</span><span class="spacer"></span><span class="mono muted" id="timer">00:00</span></header><main class="ph-body" id="main"><div class="voice"><div class="ring" id="ring" data-state="listening"><div class="core"><svg viewBox="0 0 24 24" class="i " aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3zM19 10v2a7 7 0 0 1-14 0v-2M12 19v3"></path></svg></div></div><div class="meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><div class="state-label" role="status" aria-live="polite"><span class="ta" id="st-ta" lang="ta">கேட்டுட்டு இருக்கேன்</span><span class="en" id="st-en">Listening · speak any time, even over me</span></div></div><div class="caption"><span class="who">நீங்க · You</span><span id="cap-you">…</span></div><div class="caption agent"><span class="who">நம்ம குரல்</span><span id="cap-them" lang="ta">…</span></div><section class="inline-sheet" aria-labelledby="cs-h"><b id="cs-h" lang="ta">உங்க விவரங்களை குறித்துக்கொள்ளலாமா?</b><p class="hint">Say ஆமா (yes) or வேண்டாம் (no), or tap below. Saying no erases everything and ends the call.</p><button class="btn primary block" type="button">ஆமா, சம்மதம் · I agree</button></section><section class="slip" aria-live="polite" aria-labelledby="slip-h"><div class="slip-head"><h2 id="slip-h" lang="ta">உங்க புகார் · Your complaint</h2><span class="stamp">திருத்தம் 0</span></div><dl><dt>பிரச்சனை<small>Issue</small></dt><dd class="pending">சம்மதத்துக்குப் பிறகு · after you agree</dd></dl></section><p class="hint" role="status">Preview of a card from the studio text test (no call).</p></main><footer class="ph-dock"><form><label class="sr" for="type-in">Type instead of speaking</label><input type="text" id="type-in" placeholder="இங்கே டைப் செய்யுங்க · type here" autocomplete="off" style=""><button class="btn" type="submit">Send</button></form><button class="btn danger" type="button"><svg viewBox="0 0 24 24" class="i " aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg><span lang="ta">முடி</span> · End</button></footer></div></div>
+<script src="/assets/vendor/livekit-client-2.15.8.umd.js"></script>
+<script src="/assets/citizen.js"></script>
+
+
+</body></html>

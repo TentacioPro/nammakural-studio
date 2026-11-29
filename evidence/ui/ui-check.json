@@ -1,12 +1,12 @@
 {
  "summary": {
-  "screens": 13,
+  "screens": 21,
   "widths": [
    1440,
    768,
    390
   ],
-  "checks": 40,
+  "checks": 94,
   "failures": []
  },
  "results": [
@@ -35,6 +35,12 @@
    "errors": []
   },
   {
+   "screen": "#/agents/civic-grievance?tab=config",
+   "width": 1440,
+   "overflow_px": 0,
+   "errors": []
+  },
+  {
    "screen": "#/agents/civic-grievance?tab=test",
    "width": 1440,
    "overflow_px": 0,
@@ -48,6 +54,18 @@
   },
   {
    "screen": "#/calls",
+   "width": 1440,
+   "overflow_px": 0,
+   "errors": []
+  },
+  {
+   "screen": "#/calls?status=live",
+   "width": 1440,
+   "overflow_px": 0,
+   "errors": []
+  },
+  {
+   "screen": "#/cases",
    "width": 1440,
    "overflow_px": 0,
    "errors": []
@@ -77,13 +95,43 @@
    "errors": []
   },
   {
-   "screen": "#/calls/call_a77c89a0900849f4",
+   "screen": "#/calls/call_ca425268ffd44cd3?tab=conversation",
    "width": 1440,
    "overflow_px": 0,
    "errors": []
   },
   {
-   "screen": "#/evals/evr_49870eef63",
+   "screen": "#/calls/call_ca425268ffd44cd3?tab=trace",
+   "width": 1440,
+   "overflow_px": 0,
+   "errors": []
+  },
+  {
+   "screen": "#/calls/call_ca425268ffd44cd3?tab=state",
+   "width": 1440,
+   "overflow_px": 0,
+   "errors": []
+  },
+  {
+   "screen": "#/calls/call_ca425268ffd44cd3?tab=events",
+   "width": 1440,
+   "overflow_px": 0,
+   "errors": []
+  },
+  {
+   "screen": "#/calls/call_ca425268ffd44cd3?tab=review",
+   "width": 1440,
+   "overflow_px": 0,
+   "errors": []
+  },
+  {
+   "screen": "#/cases/CASE-1880EA01DC",
+   "width": 1440,
+   "overflow_px": 0,
+   "errors": []
+  },
+  {
+   "screen": "#/evals/evr_5337d0c151",
    "width": 1440,
    "overflow_px": 0,
    "errors": []
@@ -95,6 +143,66 @@
    "errors": []
   },
   {
+   "screen": "/call welcome & consent",
+   "width": 1440,
+   "overflow_px": 0,
+   "errors": []
+  },
+  {
+   "screen": "/call my requests (empty)",
+   "width": 1440,
+   "overflow_px": 0,
+   "errors": []
+  },
+  {
+   "screen": "/call my requests",
+   "width": 1440,
+   "overflow_px": 0,
+   "errors": []
+  },
+  {
+   "screen": "/call receipt & status",
+   "width": 1440,
+   "overflow_px": 0,
+   "errors": []
+  },
+  {
+   "screen": "/call live \u00b7 consent",
+   "width": 1440,
+   "overflow_px": 0,
+   "errors": []
+  },
+  {
+   "screen": "/call live \u00b7 collecting",
+   "width": 1440,
+   "overflow_px": 0,
+   "errors": []
+  },
+  {
+   "screen": "/call live \u00b7 confirm",
+   "width": 1440,
+   "overflow_px": 0,
+   "errors": []
+  },
+  {
+   "screen": "/call live \u00b7 confirm-1",
+   "width": 1440,
+   "overflow_px": 0,
+   "errors": []
+  },
+  {
+   "screen": "/call live \u00b7 sealed",
+   "width": 1440,
+   "overflow_px": 0,
+   "errors": []
+  },
+  {
+   "screen": "/call live \u00b7 hazard",
+   "width": 1440,
+   "overflow_px": 0,
+   "errors": []
+  },
+  {
    "screen": "#/signin",
    "width": 768,
    "overflow_px": 0,
@@ -119,6 +227,12 @@
    "errors": []
   },
   {
+   "screen": "#/agents/civic-grievance?tab=config",
+   "width": 768,
+   "overflow_px": 0,
+   "errors": []
+  },
+  {
    "screen": "#/agents/civic-grievance?tab=test",
    "width": 768,
    "overflow_px": 0,
@@ -132,6 +246,18 @@
   },
   {
    "screen": "#/calls",
+   "width": 768,
+   "overflow_px": 0,
+   "errors": []
+  },
+  {
+   "screen": "#/calls?status=live",
+   "width": 768,
+   "overflow_px": 0,
+   "errors": []
+  },
+  {
+   "screen": "#/cases",
    "width": 768,
    "overflow_px": 0,
    "errors": []
@@ -161,13 +287,103 @@
    "errors": []
   },
   {
-   "screen": "#/calls/call_a77c89a0900849f4",
+   "screen": "#/calls/call_ca425268ffd44cd3?tab=conversation",
    "width": 768,
    "overflow_px": 0,
    "errors": []
   },
   {
-   "screen": "#/evals/evr_49870eef63",
+   "screen": "#/calls/call_ca425268ffd44cd3?tab=trace",
+   "width": 768,
+   "overflow_px": 0,
+   "errors": []
+  },
+  {
+   "screen": "#/calls/call_ca425268ffd44cd3?tab=state",
+   "width": 768,
+   "overflow_px": 0,
+   "errors": []
+  },
+  {
+   "screen": "#/calls/call_ca425268ffd44cd3?tab=events",
+   "width": 768,
+   "overflow_px": 0,
+   "errors": []
+  },
+  {
+   "screen": "#/calls/call_ca425268ffd44cd3?tab=review",
+   "width": 768,
+   "overflow_px": 0,
+   "errors": []
+  },
+  {
+   "screen": "#/cases/CASE-1880EA01DC",
+   "width": 768,
+   "overflow_px": 0,
+   "errors": []
+  },
+  {
+   "screen": "#/evals/evr_5337d0c151",
+   "width": 768,
+   "overflow_px": 0,
+   "errors": []
+  },
+  {
+   "screen": "/call welcome & consent",
+   "width": 768,
+   "overflow_px": 0,
+   "errors": []
+  },
+  {
+   "screen": "/call my requests (empty)",
+   "width": 768,
+   "overflow_px": 0,
+   "errors": []
+  },
+  {
+   "screen": "/call my requests",
+   "width": 768,
+   "overflow_px": 0,
+   "errors": []
+  },
+  {
+   "screen": "/call receipt & status",
+   "width": 768,
+   "overflow_px": 0,
+   "errors": []
+  },
+  {
+   "screen": "/call live \u00b7 consent",
+   "width": 768,
+   "overflow_px": 0,
+   "errors": []
+  },
+  {
+   "screen": "/call live \u00b7 collecting",
+   "width": 768,
+   "overflow_px": 0,
+   "errors": []
+  },
+  {
+   "screen": "/call live \u00b7 confirm",
+   "width": 768,
+   "overflow_px": 0,
+   "errors": []
+  },
+  {
+   "screen": "/call live \u00b7 confirm-1",
+   "width": 768,
+   "overflow_px": 0,
+   "errors": []
+  },
+  {
+   "screen": "/call live \u00b7 sealed",
+   "width": 768,
+   "overflow_px": 0,
+   "errors": []
+  },
+  {
+   "screen": "/call live \u00b7 hazard",
    "width": 768,
    "overflow_px": 0,
    "errors": []
@@ -197,6 +413,12 @@
    "errors": []
   },
   {
+   "screen": "#/agents/civic-grievance?tab=config",
+   "width": 390,
+   "overflow_px": 0,
+   "errors": []
+  },
+  {
    "screen": "#/agents/civic-grievance?tab=test",
    "width": 390,
    "overflow_px": 0,
@@ -210,6 +432,18 @@
   },
   {
    "screen": "#/calls",
+   "width": 390,
+   "overflow_px": 0,
+   "errors": []
+  },
+  {
+   "screen": "#/calls?status=live",
+   "width": 390,
+   "overflow_px": 0,
+   "errors": []
+  },
+  {
+   "screen": "#/cases",
    "width": 390,
    "overflow_px": 0,
    "errors": []
@@ -239,13 +473,103 @@
    "errors": []
   },
   {
-   "screen": "#/calls/call_a77c89a0900849f4",
+   "screen": "#/calls/call_ca425268ffd44cd3?tab=conversation",
    "width": 390,
    "overflow_px": 0,
    "errors": []
   },
   {
-   "screen": "#/evals/evr_49870eef63",
+   "screen": "#/calls/call_ca425268ffd44cd3?tab=trace",
+   "width": 390,
+   "overflow_px": 0,
+   "errors": []
+  },
+  {
+   "screen": "#/calls/call_ca425268ffd44cd3?tab=state",
+   "width": 390,
+   "overflow_px": 0,
+   "errors": []
+  },
+  {
+   "screen": "#/calls/call_ca425268ffd44cd3?tab=events",
+   "width": 390,
+   "overflow_px": 0,
+   "errors": []
+  },
+  {
+   "screen": "#/calls/call_ca425268ffd44cd3?tab=review",
+   "width": 390,
+   "overflow_px": 0,
+   "errors": []
+  },
+  {
+   "screen": "#/cases/CASE-1880EA01DC",
+   "width": 390,
+   "overflow_px": 0,
+   "errors": []
+  },
+  {
+   "screen": "#/evals/evr_5337d0c151",
+   "width": 390,
+   "overflow_px": 0,
+   "errors": []
+  },
+  {
+   "screen": "/call welcome & consent",
+   "width": 390,
+   "overflow_px": 0,
+   "errors": []
+  },
+  {
+   "screen": "/call my requests (empty)",
+   "width": 390,
+   "overflow_px": 0,
+   "errors": []
+  },
+  {
+   "screen": "/call my requests",
+   "width": 390,
+   "overflow_px": 0,
+   "errors": []
+  },
+  {
+   "screen": "/call receipt & status",
+   "width": 390,
+   "overflow_px": 0,
+   "errors": []
+  },
+  {
+   "screen": "/call live \u00b7 consent",
+   "width": 390,
+   "overflow_px": 0,
+   "errors": []
+  },
+  {
+   "screen": "/call live \u00b7 collecting",
+   "width": 390,
+   "overflow_px": 0,
+   "errors": []
+  },
+  {
+   "screen": "/call live \u00b7 confirm",
+   "width": 390,
+   "overflow_px": 0,
+   "errors": []
+  },
+  {
+   "screen": "/call live \u00b7 confirm-1",
+   "width": 390,
+   "overflow_px": 0,
+   "errors": []
+  },
+  {
+   "screen": "/call live \u00b7 sealed",
+   "width": 390,
+   "overflow_px": 0,
+   "errors": []
+  },
+  {
+   "screen": "/call live \u00b7 hazard",
    "width": 390,
    "overflow_px": 0,
    "errors": []

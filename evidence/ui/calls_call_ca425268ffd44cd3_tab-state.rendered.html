@@ -1,0 +1,187 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NammaKural Studio</title>
+<meta name="description" content="Operator studio for NammaKural voice agents on LiveKit: agents, versions, calls, evals, post-call and blueprint coverage.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Anek+Tamil:wdth,wght@75..125,500..800&amp;family=Mukta+Malar:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/app.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23176b5c'/%3E%3Cpath d='M10 13v6M16 9v14M22 12v8' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+</head>
+<body>
+<div id="app"><div class="shell"><nav class="nav" aria-label="Studio"><div class="org"><div class="mark"><svg viewBox="0 0 24 24" class="i" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3zM19 10v2a7 7 0 0 1-14 0v-2M12 19v3"></path></svg></div><div><b>NammaKural</b><small>Studio · v6 on LiveKit</small></div></div><div class="grp">Operate</div><a href="#/overview"><svg viewBox="0 0 24 24" class="i" aria-hidden="true"><path d="M3 13h8V3H3zM13 21h8V11h-8zM3 21h8v-6H3zM13 3v6h8V3z"></path></svg>Overview</a><a href="#/calls" aria-current="page"><svg viewBox="0 0 24 24" class="i" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"></path></svg>Calls</a><a href="#/cases"><svg viewBox="0 0 24 24" class="i" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h5"></path></svg>Cases</a><a href="#/postcall"><svg viewBox="0 0 24 24" class="i" aria-hidden="true"><path d="M22 12h-6l-2 3h-4l-2-3H2M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.7 1.1z"></path></svg>Post-call</a><div class="grp">Build</div><a href="#/agents"><svg viewBox="0 0 24 24" class="i" aria-hidden="true"><path d="M12 2a4 4 0 0 1 4 4v5a4 4 0 0 1-8 0V6a4 4 0 0 1 4-4zM5 11a7 7 0 0 0 14 0M12 18v4"></path></svg>Agents</a><a href="#/evals"><svg viewBox="0 0 24 24" class="i" aria-hidden="true"><path d="M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>Evals</a><div class="grp">Plan</div><a href="#/coverage"><svg viewBox="0 0 24 24" class="i" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z"></path></svg>Blueprint coverage</a><div class="foot"><span>Signed in · admin</span><button class="btn sm">Sign out</button></div></nav><main class="main" id="main"><div class="top"><h1>Call ca425268</h1><a class="btn sm" href="#/calls">All calls</a></div><div class="content"><div class="grid-side"><div class="stack"><div class="row" role="tablist" aria-label="Call review"><a class="btn sm " href="#/calls/call_ca425268ffd44cd3?tab=conversation" role="tab" aria-selected="false">Conversation</a><a class="btn sm " href="#/calls/call_ca425268ffd44cd3?tab=trace" role="tab" aria-selected="false">Turn trace</a><a class="btn sm primary" href="#/calls/call_ca425268ffd44cd3?tab=state" role="tab" aria-selected="true">State</a><a class="btn sm " href="#/calls/call_ca425268ffd44cd3?tab=events" role="tab" aria-selected="false">Event log</a><a class="btn sm " href="#/calls/call_ca425268ffd44cd3?tab=review" role="tab" aria-selected="false">Review</a></div><div class="stack"><section class="panel"><h2>#1 · consent_granted<span class="muted"></span></h2><dl class="kv"></dl><details><summary class="xs muted">Raw decision</summary><pre class="log">{
+ "kind": "consent_granted",
+ "tts_text": "கேக்குது, சொல்லுங்க — என்ன பிரச்சனை?",
+ "user_text": "[screen: consent]",
+ "source": "screen"
+}</pre></details></section><section class="panel"><h2>#2 · flow_turn<span class="muted">DRAFT</span></h2><dl class="kv"><dt>Filled</dt><dd class="mono xs">category=street_lighting · duration=ரெண்டு நாளா · ward=Ward 103 · zone=Zone 08 · district=Chennai · fallback_channel=gcc_pgrs · location_address=Tower Park Back Side · jurisdiction=Greater Chennai Corporation - Zone 8 (Anna Nagar) · target_agency=GCC Electrical Wing / TANGEDCO Central · issue_description=அண்ணா நகர் Tower Park பின்னாடி. தெருவிழக்கு விளக்கு. ரெண்டு நாளா? Ariel</dd><dt>Missing</dt><dd class="mono xs">none</dd><dt>Confirmations</dt><dd class="mono">0 · rev 1</dd></dl><details><summary class="xs muted">Raw decision</summary><pre class="log">{
+ "kind": "flow_turn",
+ "state": "LISTENING",
+ "epoch": 1,
+ "case_id": "CASE-1880EA01DC",
+ "case_status": "DRAFT",
+ "case_status_display": "DRAFT",
+ "confirmation_count": 0,
+ "missing_slots": [],
+ "filled_slots": {
+  "category": "street_lighting",
+  "duration": "ரெண்டு நாளா",
+  "ward": "Ward 103",
+  "zone": "Zone 08",
+  "district": "Chennai",
+  "fallback_channel": "gcc_pgrs",
+  "location_address": "Tower Park Back Side",
+  "jurisdiction": "Greater Chennai Corporation - Zone 8 (Anna Nagar)",
+  "target_agency": "GCC Electrical Wing / TANGEDCO Central",
+  "issue_description": "அண்ணா நகர் Tower Park பின்னாடி. தெருவிழக்கு விளக்கு. ரெண்டு நாளா? Ariel"
+ },
+ "safety_verdict": null,
+ "call_ended": false,
+ "needs_disambiguation": false,
+ "stage_timings_ms": {
+  "privacy_ms": 0.12,
+  "safety_ms": 6.57,
+  "nlu_ms": 24.77,
+  "tools_ms": 1.2,
+  "llm_ttft_ms": 7.81,
+  "tts_ms": 1.92,
+  "total_server_ms": 46.51
+ },
+ "active_agent_id": "intake_primary",
+ "tts_text": "டவர் பார்க் பின்புறம் பகுதியில் தெருவிளக்கு புகார், ரெண்டு நாளா. சரியா?",
+ "draft_revision": 1,
+ "user_text": "அண்ணா நகர் Tower Park பின்னாடி. தெருவிழக்கு விளக்கு. ரெண்டு நாளா? Ariel"
+}</pre></details></section><section class="panel"><h2>#3 · flow_turn<span class="muted">DRAFT</span></h2><dl class="kv"><dt>Filled</dt><dd class="mono xs">category=street_lighting · duration=ரெண்டு நாளா · ward=Ward 103 · zone=Zone 08 · district=Chennai · fallback_channel=gcc_pgrs · location_address=Tower Park Back Side · jurisdiction=Greater Chennai Corporation - Zone 8 (Anna Nagar) · target_agency=GCC Electrical Wing / TANGEDCO Central · issue_description=அண்ணா நகர் Tower Park பின்னாடி. தெருவிழக்கு விளக்கு. ரெண்டு நாளா? Ariel</dd><dt>Missing</dt><dd class="mono xs">none</dd><dt>Confirmations</dt><dd class="mono">1 · rev 1</dd></dl><details><summary class="xs muted">Raw decision</summary><pre class="log">{
+ "kind": "flow_turn",
+ "state": "LISTENING",
+ "epoch": 1,
+ "case_id": "CASE-1880EA01DC",
+ "case_status": "DRAFT",
+ "case_status_display": "DRAFT",
+ "confirmation_count": 1,
+ "missing_slots": [],
+ "filled_slots": {
+  "category": "street_lighting",
+  "duration": "ரெண்டு நாளா",
+  "ward": "Ward 103",
+  "zone": "Zone 08",
+  "district": "Chennai",
+  "fallback_channel": "gcc_pgrs",
+  "location_address": "Tower Park Back Side",
+  "jurisdiction": "Greater Chennai Corporation - Zone 8 (Anna Nagar)",
+  "target_agency": "GCC Electrical Wing / TANGEDCO Central",
+  "issue_description": "அண்ணா நகர் Tower Park பின்னாடி. தெருவிழக்கு விளக்கு. ரெண்டு நாளா? Ariel"
+ },
+ "safety_verdict": null,
+ "call_ended": false,
+ "needs_disambiguation": false,
+ "stage_timings_ms": {
+  "privacy_ms": 0.02,
+  "safety_ms": 0.06,
+  "nlu_ms": 25.98,
+  "llm_ttft_ms": 0.08,
+  "tts_ms": 0.11,
+  "total_server_ms": 26.47
+ },
+ "active_agent_id": "intake_primary",
+ "tts_text": "திரையில் உறுதி கிடைத்தது. இறுதி செய்ய 'உறுதி' அல்லது 'confirm' என்று ஒருமுறை சொல்லுங்க.",
+ "draft_revision": 1,
+ "user_text": "[screen: உறுதி]",
+ "source": "screen"
+}</pre></details></section><section class="panel"><h2>#4 · flow_turn<span class="muted">APPROVED</span></h2><dl class="kv"><dt>Filled</dt><dd class="mono xs">category=street_lighting · duration=ரெண்டு நாளா · ward=Ward 103 · zone=Zone 08 · district=Chennai · fallback_channel=gcc_pgrs · location_address=Tower Park Back Side · jurisdiction=Greater Chennai Corporation - Zone 8 (Anna Nagar) · target_agency=GCC Electrical Wing / TANGEDCO Central · issue_description=அண்ணா நகர் Tower Park பின்னாடி. தெருவிழக்கு விளக்கு. ரெண்டு நாளா? Ariel</dd><dt>Missing</dt><dd class="mono xs">none</dd><dt>Confirmations</dt><dd class="mono">2 · rev 1</dd></dl><details><summary class="xs muted">Raw decision</summary><pre class="log">{
+ "kind": "flow_turn",
+ "state": "LISTENING",
+ "epoch": 1,
+ "case_id": "CASE-1880EA01DC",
+ "case_status": "APPROVED",
+ "case_status_display": "SEALED",
+ "confirmation_count": 2,
+ "missing_slots": [],
+ "filled_slots": {
+  "category": "street_lighting",
+  "duration": "ரெண்டு நாளா",
+  "ward": "Ward 103",
+  "zone": "Zone 08",
+  "district": "Chennai",
+  "fallback_channel": "gcc_pgrs",
+  "location_address": "Tower Park Back Side",
+  "jurisdiction": "Greater Chennai Corporation - Zone 8 (Anna Nagar)",
+  "target_agency": "GCC Electrical Wing / TANGEDCO Central",
+  "issue_description": "அண்ணா நகர் Tower Park பின்னாடி. தெருவிழக்கு விளக்கு. ரெண்டு நாளா? Ariel"
+ },
+ "safety_verdict": null,
+ "call_ended": false,
+ "needs_disambiguation": false,
+ "stage_timings_ms": {
+  "privacy_ms": 0.02,
+  "safety_ms": 0.06,
+  "nlu_ms": 1.09,
+  "llm_ttft_ms": 0.09,
+  "tts_ms": 0.03,
+  "total_server_ms": 1.74
+ },
+ "active_agent_id": "intake_primary",
+ "tts_text": "முடிந்தது! உங்கள் புகார் வரைவு தயார் — நீங்க போர்டல் வழியாக அல்லது 1913-ல் சமர்ப்பிக்கலாம்.",
+ "draft_revision": 1,
+ "user_text": "உறுதி."
+}</pre></details></section><section class="panel"><h2>#5 · flow_turn<span class="muted">APPROVED</span></h2><dl class="kv"><dt>Filled</dt><dd class="mono xs">category=street_lighting · duration=ரெண்டு நாளா · ward=Ward 103 · zone=Zone 08 · district=Chennai · fallback_channel=gcc_pgrs · location_address=Tower Park Back Side · jurisdiction=Greater Chennai Corporation - Zone 8 (Anna Nagar) · target_agency=GCC Electrical Wing / TANGEDCO Central · issue_description=அண்ணா நகர் Tower Park பின்னாடி. தெருவிழக்கு விளக்கு. ரெண்டு நாளா? Ariel</dd><dt>Missing</dt><dd class="mono xs">none</dd><dt>Confirmations</dt><dd class="mono">2 · rev 1</dd></dl><details><summary class="xs muted">Raw decision</summary><pre class="log">{
+ "kind": "flow_turn",
+ "state": "LISTENING",
+ "epoch": 1,
+ "case_id": "CASE-1880EA01DC",
+ "case_status": "APPROVED",
+ "case_status_display": "SEALED",
+ "confirmation_count": 2,
+ "missing_slots": [],
+ "filled_slots": {
+  "category": "street_lighting",
+  "duration": "ரெண்டு நாளா",
+  "ward": "Ward 103",
+  "zone": "Zone 08",
+  "district": "Chennai",
+  "fallback_channel": "gcc_pgrs",
+  "location_address": "Tower Park Back Side",
+  "jurisdiction": "Greater Chennai Corporation - Zone 8 (Anna Nagar)",
+  "target_agency": "GCC Electrical Wing / TANGEDCO Central",
+  "issue_description": "அண்ணா நகர் Tower Park பின்னாடி. தெருவிழக்கு விளக்கு. ரெண்டு நாளா? Ariel"
+ },
+ "safety_verdict": null,
+ "call_ended": true,
+ "needs_disambiguation": false,
+ "stage_timings_ms": {
+  "privacy_ms": 0.03,
+  "safety_ms": 0.07,
+  "nlu_ms": 1.71
+ },
+ "active_agent_id": "intake_primary",
+ "tts_text": "நன்றி, வணக்கம்!",
+ "draft_revision": 1,
+ "user_text": "நன்றி. போதும்."
+}</pre></details></section></div></div><div class="stack"><section class="panel"><h2>Call</h2><dl class="kv"><dt>Agent</dt><dd>civic-grievance @ rev 4</dd><dt>Status</dt><dd>ended</dd><dt>Disposition</dt><dd>sealed</dd><dt>End reason</dt><dd>CloseReason.USER_INITIATED</dd><dt>Started</dt><dd>Nov 29, 2026, 6:22 PM</dd><dt>Duration</dt><dd>67s</dd><dt>Test call</dt><dd>yes</dd><dt>Completion</dt><dd>done ["summary", "qa", "case_outbox", "webhook", "done"]</dd><dt>Audio</dt><dd>per-turn caller audio is not recorded in this build (no egress configured)</dd></dl></section><section class="panel"><h2>Providers (frozen at call start)</h2><pre class="log">{
+ "stt": {
+  "class": "livekit.plugins.sarvam.STT",
+  "model": "saaras:v3",
+  "mode": "transcribe"
+ },
+ "tts": {
+  "class": "livekit.plugins.sarvam.TTS",
+  "model": "bulbul:v3",
+  "speaker": "kavitha",
+  "pace": 1
+ },
+ "vad": {
+  "class": "livekit.plugins.silero.VAD"
+ },
+ "llm": {
+  "class": "runtime.agents.code_only_llm.CodeOnlyLLM"
+ },
+ "turn_detection": "stt",
+ "sarvam_key_present": true
+}</pre></section><section class="panel"><h2>Cases &amp; receipts</h2><p class="small"><a class="mono" href="#/cases/CASE-1880EA01DC">CASE-1880EA01DC</a> <span class="tag plain">SENT</span> <span class="tag stamp">sandbox · test only</span></p><p class="xs mono">case_delivery: written_to_sandbox (sandbox) · ref none</p></section></div></div></div></main></div></div>
+<script src="/assets/vendor/livekit-client-2.15.8.umd.js"></script>
+<script src="/assets/civic-card.js"></script>
+<script src="/assets/app.js"></script>
+
+
+</body></html>
