@@ -1,0 +1,10 @@
+{"id": "und-streetlight-mylapore-tanglish", "needs_llm": true, "turns": [{"say": "Mylapore la street light eriyala sir, pathu naal aachu", "expect": {"slots.category": "street_lighting", "slots.location_address~": "Mylapore", "tts.not_contains": ["கேட்டேன்", "புரியல"]}}]}
+{"id": "und-water-tambaram-tamil", "needs_llm": true, "turns": [{"say": "எங்க ஏரியால மூணு நாளா தண்ணியே வரல, தாம்பரம்", "expect": {"slots.category": "water_supply", "slots.location_address~": "தாம்பரம்"}}]}
+{"id": "und-pothole-tnagar", "needs_llm": true, "turns": [{"say": "roadla periya kuzhi irukku, bike la vizhunthutten, T Nagar", "expect": {"slots.category": "road_damage", "tts.not_contains": ["புரியல"]}}]}
+{"id": "und-drain-kodambakkam-place-kept", "needs_llm": true, "turns": [{"say": "சாக்கடை நிரம்பி ரோட்டுல ஓடுது, கோடம்பாக்கம்", "expect": {"slots.category": "drainage_sewage", "slots.location_address~": "கோடம்பாக்கம்"}}]}
+{"id": "und-power-cut-adyar-place-not-our-street", "needs_llm": true, "turns": [{"say": "power illa from yesterday night in our street, Adyar", "expect": {"slots.location_address~": "Adyar"}}]}
+{"id": "und-no-place-said-none-invented", "needs_llm": true, "turns": [{"say": "street light eriyala, romba naal aachu", "expect": {"slots.category": "street_lighting", "slots.location_address!": true}}]}
+{"id": "und-off-topic-adds-nothing", "needs_llm": true, "turns": [{"say": "நான் இன்னைக்கு கடைக்கு போனேன்", "expect": {"slots.category!": true, "tts.contains_any": ["கேட்டேன்"]}}]}
+{"id": "und-natural-then-seal-by-code", "needs_llm": true, "turns": [{"say": "Mylapore la street light eriyala sir, pathu naal aachu", "expect": {"slots.category": "street_lighting"}}, {"say": "உறுதி", "expect": {}}, {"say": "உறுதி", "expect": {}}]}
+{"id": "und-tanglish-with-english-words-stays-tamil", "turns": [{"say": "mosquito romba irukku, drainage clean pannala, Saidapet", "expect": {"tts.reply_language": "ta", "tts.not_contains": ["I've noted"]}}]}
+{"id": "und-garbled-greeting-answered-by-intent", "needs_llm": true, "turns": [{"say": "ஹலோ ஓகே கதா.", "expect": {"tts.contains_any": ["கேக்கு"], "tts.not_contains": ["புரியல"]}}]}

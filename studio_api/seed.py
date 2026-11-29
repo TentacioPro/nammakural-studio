@@ -37,7 +37,9 @@ SEED_AGENTS = [
                 "nudge": "கேக்குதா? ஆமா அல்லது வேண்டாம், இல்ல உங்க பிரச்சனையை சொல்லுங்க.",
                 "goodbye_silent": "சத்தம் கேட்கவில்லை. மீண்டும் அழையுங்கள். நன்றி.",
             },
-            "eval_suites": ["civic_golden", "civic_consent", "civic_e2e", "civic_repair"],
+            # LLM reads free speech into checked slot hints; code still decides (runtime/agents/civic_understand.py)
+            "understanding": {"llm": True, "model": "sarvam-105b", "timeout_s": 3.0},
+            "eval_suites": ["civic_golden", "civic_consent", "civic_e2e", "civic_repair", "civic_understanding"],
             "publish_gate": {"min_pass_rate": 0.9},
             "delivery": {"mode": "sandbox"},
         },

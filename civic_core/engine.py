@@ -60,7 +60,7 @@ class CivicEngine:
     def consent_given(self, session_id: str) -> bool:
         return self.orch.privacy.assert_consent(session_id)
 
-    async def turn(self, session_id: str, text: str, confidence: float = 0.9) -> Dict[str, Any]:
+    async def turn(self, session_id: str, text: str, confidence: float = 0.9, hints: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
         ev = TranscriptEvent(
             asr_raw=text,
             asr_final=text,
@@ -69,7 +69,7 @@ class CivicEngine:
             speech_end_ns=time.monotonic_ns(),
             epoch=self.orch.get_coordinator(session_id).epoch,
         )
-        res = await self.orch.process_utterance(session_id=session_id, transcript=ev)
+        res = await self.orch.process_utterance(session_id=session_id, transcript=ev, slot_hints=hints)
         out = asdict(res)
         out["case_status_display"] = STATUS_ALIASES.get(out.get("case_status") or "", out.get("case_status"))
         return out

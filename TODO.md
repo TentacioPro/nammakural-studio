@@ -21,6 +21,9 @@ Legend: `[ ]` open, `[x]` done (`- [x] ~~task~~ (YYYY-MM-DD, agent)`), `[~]` wai
 - [ ] Endpoints the new panels name as missing: pronunciation lexicon, retention policy, integrations/approvals; per-revision hazard rules
 - [ ] Mockup screens not ported yet: pipeline, conversation flow graph, knowledge, quality & cost, releases, ops; citizen phone sign-in
 - [x] ~~Sarvam top-up (₹500) and voice probes rerun: civic sealed by voice+screen, helpline 1913/1916 with barge-in~~ (2026-11-29, claude)
+- [x] ~~LLM understanding layer for the civic flow (rev 5): checked slot hints, meta intent on garbled STT, Latin place names kept in read-backs, Tanglish no longer flips to English~~ (2026-11-29, claude)
+- [ ] உறுதி still misheard by STT on the synthetic voice (உரிழி/ஒரு தி); seal leans on screen + 'confirm'
+- [ ] Silence nudge after consent still mentions consent ("ஆமா அல்லது வேண்டாம்")
 - [ ] Helpline: a closing "சரி நன்றி" gets "no verified number… call 1100" instead of a goodbye
 - [ ] Civic help reply is long (~12 s of speech); a caller tapping consent interrupts it
 - [~] Owner: second voice call on civic-grievance after the repair fix (help/hello/"kekkudha"/"connect" should now be answered)

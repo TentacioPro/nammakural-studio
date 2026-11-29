@@ -35,7 +35,7 @@ def _format_grouped_phone(digits: str) -> str:
     return clean
 
 
-def _to_tamil_spoken(text: str, landmark_map: Dict[str, str], agency_map: Dict[str, str]) -> str:
+def _to_tamil_spoken(text: str, landmark_map: Dict[str, str], agency_map: Dict[str, str], keep: Optional[set] = None) -> str:
     """Replaces known Latin agency/landmark names with Tamil script for clean Tamil TTS (E5)."""
     out = text or ""
     for eng, ta in sorted(agency_map.items(), key=lambda kv: len(kv[0]), reverse=True):
@@ -44,7 +44,9 @@ def _to_tamil_spoken(text: str, landmark_map: Dict[str, str], agency_map: Dict[s
     for eng, ta in sorted(landmark_map.items(), key=lambda kv: len(kv[0]), reverse=True):
         out = re.sub(re.escape(eng), ta, out, flags=re.IGNORECASE)
     # Strip leftover stray Latin words of 3+ chars in Tamil TTS (except numbers)
-    out = re.sub(r"\b[A-Za-z]{3,}\b", "", out)
+    # v6: except the caller's own place words ("Mylapore"): stripping them left read-backs with no place at all
+    keep_l = {w.lower() for w in (keep or set())}
+    out = re.sub(r"\b[A-Za-z]{3,}\b", lambda m: m.group(0) if m.group(0).lower() in keep_l else "", out)
     out = re.sub(r"\s{2,}", " ", out).strip()
     return out
 
@@ -124,7 +126,8 @@ class LocalTemplatePlannerLLM(LLMAdapter):
         else:
             display = prompt_hint
 
-        tts = _to_tamil_spoken(display, landmark_map, agency_map) if is_tamil else display
+        place_words = set(re.findall(r"[A-Za-z]{3,}", str(filled.get("location_address") or "")))
+        tts = _to_tamil_spoken(display, landmark_map, agency_map, keep=place_words) if is_tamil else display
         return AgentStep(
             display_text=display,
             tts_text=tts,

@@ -54,6 +54,9 @@ _TANGLISH_CUES = {
     "la", "kitta", "pakkathula", "pakkam", "eriyala", "naala", "saakkadai", "kuppai",
     "pallam", "aama", "seri", "illa", "urudhi", "uruthi", "thanni", "kudineer",
     "nandri", "en", "number", "onbathu", "ettu", "naalu", "rendu", "moonu", "vizhunthu", "kidakku",
+    # v6: common Tanglish verbs/fillers; without them "mosquito romba irukku, drainage clean pannala" read as English
+    "romba", "irukku", "iruku", "irukkudhu", "pannala", "pannunga", "panna", "aachu", "achu", "illai", "vandhu",
+    "varala", "edukkala", "keela", "mela", "enga", "unga", "naal", "vizhunthuduchu", "odanju", "kuzhi", "thollai",
 }
 
 

@@ -25,7 +25,7 @@ Studio: http://localhost:8000. Sign in with the token in `data/admin-token.txt` 
 | Agents | `civic-grievance`, published rev 4: code-only flow, live draft card, screen consent/confirm, bilingual petition. `helpline-guide`, published rev 2: LLM with retrieval and a number check. |
 | Verified | Civic sealed by voice + screen over LiveKit and SENT (sandbox). Barge-in 859 / 828 ms; reply p50 707 ms (server clock). Golden 22/22, consent 6/6, e2e 6/6, helpline 13/13, all ×2. 24 pytest; UI gates incl. the civic flow; CI green. |
 | UI | Citizen `/call`: welcome/consent, live call with slip, hazard alert, read-back ticks, receipt + status timeline, My requests. Studio: Overview (tiles, funnel, latency, alerts, providers), Calls (live refresh) + call review tabs, Agents (Configure panels, JSON & versions, Test), Cases + case view, Evals, Post-call, Coverage. |
-| Blocked | Sarvam credits ran out on 29 Nov (402 `insufficient_quota_error`): STT, TTS and the voice probe fail until topped up. |
+| Understanding | Civic rev 5: LLM reads free speech into checked slot hints; code writes replies and owns consent/seal (AGENTS.md I2). Sarvam credits topped up 29 Nov. |
 | Coverage | `coverage/assess.py`: civic 52 V, helpline 42 V of 253; the other ~160 not assessed. |
 | Weak | Sarvam misreads short Tamil words on the synthetic caller (உறுதி → உன்னோடி/உனதி), so the seal leans on screen + one spoken word, with 'confirm' as fallback. No human call yet. |
 | Missing | Audio recording (egress), browser playback clock, TURN/TLS, Postgres, public deploy, iteration 6 F–K, WER. |

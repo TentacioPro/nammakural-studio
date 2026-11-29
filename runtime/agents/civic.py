@@ -24,7 +24,9 @@ from livekit.agents.voice import ModelSettings
 
 from civic_core.draft import SLOT_LABELS, build_draft
 from civic_core.engine import CivicEngine
+from civic_core.core.contracts import TranscriptEvent
 from runtime.agents import civic_repair as rp
+from runtime.agents import civic_understand as cu
 from runtime.agents.code_only_llm import CodeOnlyLLM
 
 log = logging.getLogger("civic-agent")
@@ -97,6 +99,7 @@ class CivicAgent(Agent):
         self.on_card: Callable[[Dict[str, Any]], None] = lambda c: None
         self.last_spoken: str = ""
         self.hazard: Optional[Dict[str, Any]] = None
+        self.last_reading: Optional[Dict[str, Any]] = None
         self.meta_counts: Dict[str, int] = {}
         self.no_progress = 0
         aliases = (engine.orch.vocab_pack.get("entity_aliases") or {}).get("categories") or []
@@ -141,6 +144,24 @@ class CivicAgent(Agent):
             d["handoff_available"] = False  # no human queue exists in this build; never claim a transfer
         return d
 
+    async def _understand(self, text: str) -> Optional[Dict[str, Any]]:
+        """LLM reading -> checked slot hints, only while collecting and only when the keyword NLU misses."""
+        self.last_reading = None
+        if not cu.enabled(self.cfg) or len(rp.norm(text).split()) < 2:
+            return None
+        st = self.engine.orch.get_flow_state(self.call_id)
+        flow = self.engine.orch.flow
+        goal, _, _ = flow.compute_next_goal(st)
+        if st.sealed or goal in ("confirm_draft", "seal_draft"):
+            return None  # read-back and seal turns are code only (I2)
+        known = {k: v.value for k, v in st.filled_slots.items()}
+        ev = TranscriptEvent(asr_raw=text, asr_final=text, is_final=True, conf=0.9, speech_end_ns=0, epoch=0)
+        known.update(self.engine.orch.nlu.resolve(ev, active_slot=goal).validated_slots)  # dry run, no state change
+        if known.get("category") and known.get("location_address") and not cu.generic_place(known.get("location_address")):
+            return None
+        self.last_reading = await cu.read(text, self.cfg)
+        return cu.hints_from(self.last_reading, text, known)
+
     def _repair(self, res: Dict[str, Any], text: str, confidence: Optional[float]) -> None:
         """Replace the flow's generic fallback with wording that follows the cause, escalating per attempt."""
         if not res.get("was_fallback"):
@@ -159,7 +180,10 @@ class CivicAgent(Agent):
             alts = rp.CONSENT_REASK_TA
         else:
             st = self.engine.orch.get_flow_state(self.call_id)
-            alts = rp.CONFIRM_REPAIR_TA if st.active_goal == "confirm_draft" else rp.TYPE_TA + rp.STILL_LISTENING_TA
+            if st.active_goal == "confirm_draft":
+                alts = rp.CONFIRM_REPAIR_TA
+            else:  # offer typing only after a failed repair; otherwise just show we're listening
+                alts = rp.TYPE_TA + rp.STILL_LISTENING_TA if d.get("repair") else rp.STILL_LISTENING_TA + rp.TYPE_TA
         for alt in alts:
             if not rp.same_reply(alt, self.last_spoken):
                 d["tts_text"], d["repeat_avoided"] = alt, True
@@ -201,10 +225,24 @@ class CivicAgent(Agent):
             d = {"kind": "seal_unclear", "user_text": text, "confirmation_count": st.confirmation_count,
                  "tts_text": self.prompts.get("seal_unclear", "சரியா கேட்கல. 'உறுதி' அல்லது 'confirm' என்று சொல்லுங்க.")}
             return self._emit(d)
-        res = await self.engine.turn(self.call_id, text, confidence=0.9 if confidence is None else max(confidence, 0.0))
+        hints = await self._understand(text)
+        res = await self.engine.turn(self.call_id, text, confidence=0.9 if confidence is None else max(confidence, 0.0), hints=hints)
+        if self.last_reading is not None:
+            res["understanding"] = {"intent": self.last_reading.get("intent"), "ms": self.last_reading.get("ms"),
+                                    "hints": sorted(k for k in (hints or {}) if not k.startswith("_"))}
         res["user_text"] = text
         res["kind"] = "flow_turn"
-        self._repair(res, text, confidence)
+        li = (self.last_reading or {}).get("intent")
+        if res.get("was_fallback") and li in ("help", "greeting", "hear_check", "human"):
+            # STT garbles short meta turns ("ஹலோ கேக்குதா" -> "ஹலோ ஓகே கதா") past the regexes; the LLM's reading
+            # still names the intent. Only the reply wording changes; no state comes from it.
+            n = self.meta_counts.get(li, 0)
+            self.meta_counts[li] = n + 1
+            res["tts_text"], res["meta_from_llm"] = f"{rp.meta_reply(li, n)} {self._bridge()}", li
+            if li == "human":
+                res["handoff_available"] = False
+        else:
+            self._repair(res, text, confidence)
         if res.get("case_status") == "APPROVED" and res.get("case_id") and not getattr(self, "_sealed_sent", False):
             # hand the sealed case to the studio API exactly once; the post-call worker takes it from there
             self._sealed_sent = True

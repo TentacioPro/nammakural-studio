@@ -140,6 +140,9 @@ async def run_civic_case(spec: Dict[str, Any], cfg: Dict[str, Any]) -> Dict[str,
     from civic_core.engine import CivicEngine
     from runtime.agents.civic import CivicAgent
 
+    if spec.get("needs_llm") and not os.environ.get("SARVAM_API_KEY"):
+        # needs the live LLM reading; without a key it is skipped, never counted as passed (I7)
+        return {"id": spec["id"], "passed": None, "skipped": "SARVAM_API_KEY not set", "failures": [], "turns": []}
     engine = CivicEngine()
     sid = f"eval-{spec['id']}-{uuid.uuid4().hex[:6]}"
     agent = CivicAgent(call_id=sid, config=cfg, engine=engine)

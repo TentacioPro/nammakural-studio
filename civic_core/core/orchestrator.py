@@ -335,6 +335,7 @@ class VoiceOrchestrator:
         session_id: str,
         transcript: TranscriptEvent,
         injected_text_turn: bool = False,
+        slot_hints: Optional[Dict[str, Any]] = None,
     ) -> TurnResult:
         t_start = time.monotonic()
         tc = self.get_coordinator(session_id)
@@ -456,6 +457,17 @@ class VoiceOrchestrator:
         current_goal, current_kind, in_confirm = self.flow.compute_next_goal(st)
         tc.set_slot_context(current_kind, in_critical_confirmation=in_confirm)
         resolution = self.nlu.resolve(transcript, active_slot=current_goal)
+        if slot_hints:
+            # v6: an LLM's reading of the same words (runtime/agents/civic_understand.py), already checked by the
+            # agent (closed category list, place grounded in what was said). It only fills what the keyword NLU
+            # missed, or replaces a generic place it marked; everything after this is the same validated path.
+            override = set(slot_hints.get("_override", ()))
+            for k, v in slot_hints.items():
+                if k.startswith("_") or v in (None, ""):
+                    continue
+                if k not in resolution.validated_slots or k in override:
+                    resolution.validated_slots[k] = v
+            resolution.provenance["llm_hints"] = sorted(k for k in slot_hints if not k.startswith("_"))
         multi = self.flow.decompose_compound_intents(
             resolution.normalized, self.vocab_pack.get("entity_aliases", {}).get("categories", [])
         )

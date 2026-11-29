@@ -133,7 +133,10 @@ CIVIC_ANSWERS = {
 }
 
 
-async def adaptive_civic(report, ear, mouth, control, control_text, cards, http, max_steps: int = 14) -> None:
+DEFAULT_DESCRIBE = "அண்ணா நகர் டவர் பார்க் பின்னாடி தெருவிளக்கு ரெண்டு நாளா எரியல"
+
+
+async def adaptive_civic(report, ear, mouth, control, control_text, cards, http, max_steps: int = 14, describe: str = DEFAULT_DESCRIBE) -> None:
     """A caller with a goal: consent on screen, describe the problem, answer what the card says is missing,
     confirm once on screen and once by voice. After 2 failed spoken tries on the same field it types instead
     (the page's type box), as a real caller would when speech isn't understood."""
@@ -158,7 +161,7 @@ async def adaptive_civic(report, ear, mouth, control, control_text, cards, http,
     await say("நீங்க என்ன செய்ய முடியும்?", "meta: help at consent")
     await act("consent", "consent on screen")
     await say("ஹலோ, கேக்குதா?", "meta: line check")
-    await say("அண்ணா நகர் டவர் பார்க் பின்னாடி தெருவிளக்கு ரெண்டு நாளா எரியல", "describe the problem")
+    await say(describe, "describe the problem")
     tries: Dict[str, int] = {}
     for _ in range(max_steps):
         await asyncio.sleep(0.3)
@@ -202,7 +205,7 @@ async def tts_pcm(text: str, session: aiohttp.ClientSession) -> np.ndarray:
     return np.concatenate([pcm, np.zeros(SR // 5, dtype=np.int16)])
 
 
-async def run(agent: str, api: str, token: str, out_dir: Path) -> Dict[str, Any]:
+async def run(agent: str, api: str, token: str, out_dir: Path, describe: str = DEFAULT_DESCRIBE) -> Dict[str, Any]:
     H = {"Authorization": f"Bearer {token}"}
     async with httpx.AsyncClient(timeout=15) as c:
         call = (await c.post(f"{api}/v1/calls", json={"agent_id": agent.replace("-bargein", ""), "test": True}, headers=H)).raise_for_status().json()
@@ -250,7 +253,7 @@ async def run(agent: str, api: str, token: str, out_dir: Path) -> Dict[str, Any]
             barge_mark = len(ear.segments)
             if agent == "civic-grievance":
                 script = []  # goal-directed caller below instead of a fixed script
-                await adaptive_civic(report, ear, mouth, control, control_text, cards, http)
+                await adaptive_civic(report, ear, mouth, control, control_text, cards, http, describe=describe)
             for step in script:
                 if step.get("action"):
                     n_before = len(ear.segments)
@@ -318,11 +321,12 @@ def main() -> None:
     ap.add_argument("--api", default="http://localhost:8000")
     ap.add_argument("--token-file", default="data/admin-token.txt")
     ap.add_argument("--out", default="evidence/voice")
+    ap.add_argument("--describe", default=DEFAULT_DESCRIBE, help="the caller's first complaint sentence (civic)")
     a = ap.parse_args()
     if not os.environ.get("SARVAM_API_KEY"):
         raise SystemExit("SARVAM_API_KEY is needed for the probe's own caller voice")
     tok = Path(a.token_file).read_text(encoding="utf-8").strip()
-    rep = asyncio.run(run(a.agent, a.api.rstrip("/"), tok, Path(a.out)))
+    rep = asyncio.run(run(a.agent, a.api.rstrip("/"), tok, Path(a.out), a.describe))
     print(json.dumps(rep, ensure_ascii=False, indent=1))
 
 

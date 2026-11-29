@@ -27,7 +27,8 @@ Both share one runtime, call log, eval runner, publish gate and post-call engine
 - **I2 Seal in code.**
   - A case is sealed only by two confirmations of the same draft revision, counted by the flow engine. The screen உறுதி counts at most once per revision; the other must be spoken.
   - Casual yes-words never seal, and near-misses of உறுதி are never counted.
-  - No LLM decides civic state: the civic agent's `CodeOnlyLLM` raises if called.
+  - No LLM decides civic state: the civic agent's `CodeOnlyLLM` raises if called, and every reply is written by code.
+  - Since rev 5 an LLM may *read* a collecting-stage turn into slot hints (`runtime/agents/civic_understand.py`). Code keeps a category only from the closed list and only when the caller's words carry a problem cue. It keeps a place only if it is grounded in the caller's words, and the resolver still derives ward and office. Hints never apply at consent, read-back or seal.
 - **I3 Ask only what's needed:** no form walls. Ask for a missing field or a disambiguation only.
 - **I4 No secrets or personal data in git.**
   - Never commit `.env`, `data/`, keys, tokens, caller audio, real transcripts or personal phone numbers or emails.
