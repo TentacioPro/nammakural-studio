@@ -20,7 +20,8 @@ import uuid
 from dataclasses import asdict, dataclass, field
 from typing import Any, Dict, List, Optional, Tuple
 
-from civic_core.adapters.llm import LocalTemplatePlannerLLM, generate_formal_petition
+from civic_core.adapters.llm import LocalTemplatePlannerLLM, generate_formal_petition  # noqa: F401 (kept for build 5 callers)
+from civic_core.draft import render_petition
 from civic_core.adapters.nlu import LocalEntityGraphNLU
 from civic_core.adapters.store import SQLiteCaseStore
 from civic_core.core.contracts import (
@@ -778,7 +779,7 @@ class VoiceOrchestrator:
             ok, _reason = self.flow.authorize_tool_execution(st, "seal_grievance_draft")
             if ok:
                 case.status = CaseStatus.APPROVED
-                case.formal_petition = generate_formal_petition(case.slots, case.case_id, case.draft_revision)
+                case.formal_petition = render_petition(case.slots, case.case_id, case.draft_revision)
                 outbox = OutboxEvent(
                     case_id=case.case_id,
                     draft_revision=case.draft_revision,

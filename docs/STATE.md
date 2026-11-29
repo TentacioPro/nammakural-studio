@@ -12,7 +12,7 @@ python scripts/init_env.py        # once; copies SARVAM_API_KEY from your shell 
 docker compose up --build
 ```
 Studio: http://localhost:8000. Sign in with the token in `data/admin-token.txt` (git-ignored; never paste it into chat or commits).
-- **Voice test:** Agents → *NammaKural civic grievance* → Test → Start voice call. Use real Chrome; the mic is needed.
+- **Voice test:** Agents → *NammaKural civic grievance* → Test → Start voice call. Use real Chrome; the mic is needed. The live draft card under the call has the consent and உறுதி buttons and a type box.
 - **Citizen page:** http://localhost:8000/call?agent=civic-grievance.
 - **Synthetic caller through the whole stack:** `python -m scripts.voice_probe --agent civic-grievance` (or `helpline-guide`). Results land in `evidence/voice/`.
 
@@ -20,18 +20,15 @@ Studio: http://localhost:8000. Sign in with the token in `data/admin-token.txt` 
 | Area | State |
 |---|---|
 | Runtime | LiveKit Agents 1.9 worker `studio-runtime`. Sarvam `saaras:v3` streaming STT (high VAD sensitivity), `bulbul:v3` TTS, Silero VAD. VAD barge-in with `min_words: 0`, false-interruption resume, 2 silence nudges. |
-| Agents | `civic-grievance`, published rev 3: code-only flow. `helpline-guide`, published rev 2: LLM with retrieval and a number check. |
-| Verified | Barge-in 859 / 828 ms; reply p50 707 ms (server clock); golden 21/21, consent 6/6, helpline 13/13, all ×2; 23 pytest; UI gates; CI green. |
-| Coverage | `coverage/assess.py`: civic 47 V, helpline 42 V of 253; the other ~160 not assessed. |
-| Broken | **Civic seal by voice** fails: STT hears "உறுதி" as "உன்னோடி". No human call yet. |
+| Agents | `civic-grievance`, published rev 4: code-only flow, live draft card, screen consent/confirm, bilingual petition. `helpline-guide`, published rev 2: LLM with retrieval and a number check. |
+| Verified | Civic sealed by voice + screen over LiveKit and SENT (sandbox). Barge-in 859 / 828 ms; reply p50 707 ms (server clock). Golden 22/22, consent 6/6, e2e 6/6, helpline 13/13, all ×2. 24 pytest; UI gates incl. the civic flow; CI green. |
+| Coverage | `coverage/assess.py`: civic 52 V, helpline 42 V of 253; the other ~160 not assessed. |
+| Weak | Sarvam misreads short Tamil words on the synthetic caller (உறுதி → உன்னோடி/உனதி), so the seal leans on screen + one spoken word, with 'confirm' as fallback. No human call yet. |
 | Missing | Audio recording (egress), browser playback clock, TURN/TLS, Postgres, public deploy, iteration 6 F–K, WER. |
 
 ## Next, in order
 1. Owner voice call on each agent, then review it in Calls (turn timings, interruptions, decisions).
-2. Seal by voice:
-   - measure STT on short Tamil answers;
-   - consider a screen Confirm plus one spoken உறுதி (AGENTS.md I2);
-   - key terms need `saaras:v4`, which dropped a lone "ஆமா" in our probe.
+2. Measure STT on short Tamil answers (WER, Q6). Key terms need `saaras:v4`, which dropped a lone "ஆமா" in our probe.
 3. Deploy: a public IP in `livekit.yaml` (`node_ip`) or TURN, plus TLS in front of 7880 and 8000.
 4. Round 2 demo video from the studio voice test.
 5. Iteration 6 F–K on this runtime; WER (Q6); egress recording with consent; Postgres.

@@ -114,3 +114,21 @@ def test_civic_llm_node_applies_each_user_message_once():
     seen, outs = asyncio.run(go())
     assert len(seen) == 1 and seen[0]["kind"] == "consent_granted"
     assert outs[0] == outs[1]
+
+
+def test_seal_near_miss_and_duration_and_draft():
+    from civic_core.draft import build_draft, normalise_duration
+    from runtime.agents.civic import seal_near_miss
+
+    for heard in ("உன்னோடி", "உனதி", "உருத்தி"):
+        assert seal_near_miss(heard), heard
+    for other in ("உறுதி", "ஆமா", "சரி", "நன்றி", "இல்ல இல்ல மூணு நாளா எரியல"):
+        assert not seal_near_miss(other), other
+    assert not seal_near_miss("முறுதி", {"முறுதி"})  # an accepted variant from a real call (build 5 L20)
+    assert normalise_duration("ரெண்டு நாளா")["en"] == "2 days"
+    assert normalise_duration("3 நாளாய்")["days"] == 3
+    assert normalise_duration("ரொம்ப நாளா") is None
+    d = build_draft({"category": "street_lighting", "location_address": "Tower Park Back Side",
+                     "jurisdiction": "Greater Chennai Corporation - Zone 8 (Anna Nagar)", "duration": "ரெண்டு நாளா"}, "CASE-X", 1, sealed=True)
+    assert "Anna Nagar" in d["subject_en"] and "2 days" in d["text"] and "NOT SENT" in d["text"]
+    assert "Ward" not in d["body_en"]  # no ward given -> none invented

@@ -16,14 +16,16 @@
     <div><b>நம்ம குரல்</b><small>NammaKural · AI voice helper</small></div></div>
   <section class="panel callbox">
     <h1 style="font-size:var(--t-xl)">பேசுங்க, நாங்க கேக்குறோம்</h1>
-    <p class="small muted">You are talking to an AI, not a government officer. Nothing is recorded until you say yes to its first question. This is a test service: complaints are not sent to any office.</p>
+    <p class="small muted">You are talking to an AI, not a government officer. Nothing is noted until you agree (say ஆமா or tap the button). No audio is recorded. This is a test service: complaints are not sent to any office.</p>
     <div class="row"><div class="orb" id="orb" data-state="idle" aria-hidden="true"></div><span class="tag plain" id="state" aria-live="polite">idle</span></div>
     <div class="row"><button class="btn primary" id="start">Start call</button><button class="btn danger" id="end" disabled>End call</button></div>
+    <div id="card" aria-live="polite"></div>
     <div class="captions" id="caps" aria-live="polite"></div>
     <p class="xs muted" id="msg"></p>
   </section>
 </main>
 <script src="/assets/vendor/livekit-client-2.15.8.umd.js"></script>
+<script src="/assets/civic-card.js"></script>
 <script>
 (() => {
   const agent = new URLSearchParams(location.search).get("agent") || "civic-grievance";
@@ -40,6 +42,17 @@
       room.on(LK.RoomEvent.TrackSubscribed, (t) => { if (t.kind === "audio") document.body.append(t.attach()); });
       room.on(LK.RoomEvent.ParticipantAttributesChanged, (ch) => { const s = ch["lk.agent.state"]; if (s) { $("orb").dataset.state = s; $("state").textContent = s; } });
       room.on(LK.RoomEvent.Disconnected, () => { $("state").textContent = "ended"; $("orb").dataset.state = "idle"; $("end").disabled = true; $("start").disabled = false; });
+      const agentId = () => { for (const p of room.remoteParticipants.values()) if (p.kind === LK.ParticipantKind.AGENT || p.attributes["lk.agent.state"]) return p.identity; return null; };
+      const control = async (payload) => {
+        const id = agentId(); if (!id) { $("msg").textContent = "Helper not connected yet."; return; }
+        try { await room.localParticipant.performRpc({ destinationIdentity: id, method: "nk.control", payload: JSON.stringify(payload) }); }
+        catch (e) { $("msg").textContent = `Could not send: ${e.message}`; }
+      };
+      const handlers = { onConsent: () => control({ action: "consent" }), onConfirm: () => control({ action: "confirm" }), onType: (t) => control({ action: "text", text: t }) };
+      room.on(LK.RoomEvent.DataReceived, (payload, _p, _k, topic) => {
+        if (topic !== "nk.card") return;
+        try { window.NKCard.render($("card"), JSON.parse(new TextDecoder().decode(payload)), handlers); } catch (_) { /* ignore a bad packet */ }
+      });
       room.registerTextStreamHandler("lk.transcription", async (reader, info) => {
         const p = document.createElement("p"); const b = document.createElement("b");
         b.textContent = info.identity === room.localParticipant.identity ? "நீங்க" : "NammaKural"; p.append(b, document.createTextNode(""));

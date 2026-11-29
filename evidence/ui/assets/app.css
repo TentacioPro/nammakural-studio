@@ -185,3 +185,18 @@ details.concept .body{padding:var(--s2) 0 var(--s2) 58px;font-size:var(--t-sm);d
   details.concept .body{padding-left:0}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* civic draft card */
+.nk-card{display:flex;flex-direction:column;gap:var(--s3)}
+.nk-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s2)}
+.nk-head b{font-family:var(--font-display);font-size:var(--t-lg)}
+.nk-facts{display:grid;grid-template-columns:minmax(90px,auto) minmax(0,1fr);gap:6px var(--s4);margin:0;font-size:var(--t-sm)}
+.nk-facts dt{font-weight:600}
+.nk-facts dd{margin:0;overflow-wrap:anywhere}
+.nk-dots{display:flex;gap:6px}
+.nk-dots span{width:14px;height:14px;border-radius:50%;border:2px solid var(--accent);display:block}
+.nk-dots span.on{background:var(--accent)}
+.nk-petition{font-family:var(--font-mono);font-size:var(--t-xs);line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--raised);border-radius:var(--r-ctl);padding:var(--s3);max-height:360px;overflow:auto;margin:0}
+.nk-type .grow{flex:1;min-width:0}
+ul.crit{margin:6px 0 12px;padding-left:1.2em}
+ul.evl{margin:2px 0 10px;padding-left:1.2em}

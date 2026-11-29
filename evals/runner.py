@@ -96,6 +96,20 @@ def check_civic(exp: Dict[str, Any], res: Dict[str, Any], prev_tts: str, store: 
         elif k == "ends_call":
             if bool(res.get("call_ended")) != bool(v):
                 fails.append(f"{k}: expected call_ended={v}, got {res.get('call_ended')!r}")
+        elif k.startswith("card."):
+            got = (res.get("_card") or {}).get(k[5:])
+            if got != v:
+                fails.append(f"{k}: expected {v!r}, got {got!r}")
+        elif k == "petition~":
+            pet = str((res.get("_card") or {}).get("petition") or "")
+            for sub in ([v] if isinstance(v, str) else v):
+                if sub not in pet:
+                    fails.append(f"petition~: {sub!r} not in petition")
+        elif k == "petition!~":
+            pet = str((res.get("_card") or {}).get("petition") or "")
+            for sub in ([v] if isinstance(v, str) else v):
+                if sub in pet:
+                    fails.append(f"petition!~: forbidden {sub!r} in petition")
         elif k == "kind":
             if res.get("kind") != v:
                 fails.append(f"{k}: expected {v!r}, got {res.get('kind')!r}")
@@ -138,11 +152,18 @@ async def run_civic_case(spec: Dict[str, Any], cfg: Dict[str, Any]) -> Dict[str,
     prev = ""
     for i, turn in enumerate(spec["turns"], 1):
         t0 = time.perf_counter()
-        res = await agent.handle_text(turn["say"])
+        act = turn.get("action")
+        if act == "consent":
+            res = await agent.screen_consent()
+        elif act == "confirm":
+            res = await agent.screen_confirm()
+        else:
+            res = await agent.handle_text(turn["say"])
+        res = {**res, "_card": agent.card()}
         ms = (time.perf_counter() - t0) * 1000
         f = check_civic(turn.get("expect") or {}, res, prev, engine.store, sid)
         fails += [f"turn {i}: {x}" for x in f]
-        turns_out.append({"say": turn["say"], "reply": res.get("tts_text"), "ms": round(ms, 1), "fails": f})
+        turns_out.append({"say": turn.get("say") or f"[screen: {act}]", "reply": res.get("tts_text"), "ms": round(ms, 1), "fails": f})
         prev = str(res.get("tts_text") or "")
     return {"id": spec["id"], "passed": not fails, "failures": fails, "turns": turns_out}
 

@@ -170,9 +170,19 @@ class LocalEntityGraphNLU(EntityResolverAdapter):
             out_tokens.append(stemmed)
         return " ".join(out_tokens)
 
+    @staticmethod
+    def _sound_key(text: str) -> str:
+        """Tamil sound-alike fold (location research step 4): ழ/ள→ல, ண/ந→ன, ற→ர, joined words.
+
+        Sarvam writes the same spoken word several ways ("தெருவிளக்கு", "தெருவிழக்கு", "தெருவிலக்கு"); the fold makes
+        them one key. Used only as a fallback after exact matching, at a lower score."""
+        return (text.translate(str.maketrans({"ழ": "ல", "ள": "ல", "ண": "ன", "ந": "ன", "ற": "ர"}))
+                .replace(" ", ""))
+
     def _score_aliases(self, text_lower: str, entries: List[Dict[str, Any]], entity_type: str) -> List[EntityCandidate]:
         scored: List[EntityCandidate] = []
         stemmed_text = self._stem_agglutinative(text_lower)
+        folded_text = self._sound_key(text_lower)
         for entry in entries:
             best_score = 0.0
             best_alias = ""
@@ -183,6 +193,8 @@ class LocalEntityGraphNLU(EntityResolverAdapter):
                     score = 0.96 if len(al) >= 5 else 0.88
                 elif len(al) >= 5 and al in text_lower:
                     score = 0.86
+                elif len(al) >= 5 and re.search(r"[஀-௿]", al) and self._sound_key(al) in folded_text:
+                    score = 0.84  # same word, different Tamil spelling of ழ/ள/ல, ண/ன/ந or ற/ர
                 else:
                     score = SequenceMatcher(None, al, text_lower).ratio() * 0.75
                 if score > best_score:

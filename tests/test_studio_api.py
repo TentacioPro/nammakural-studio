@@ -89,7 +89,7 @@ def test_publish_gate_blocks_without_eval_and_versions_diff(client):
 def test_publish_after_passing_eval(client):
     c, appmod = client
     rep = {"scored": 4, "skipped": 0, "pass_rate": 1.0}
-    for suite in ("civic_golden", "civic_consent"):
+    for suite in ("civic_golden", "civic_consent", "civic_e2e"):
         appmod.db.x("INSERT INTO eval_runs(id, agent_id, revision, suite, repeat, status, pass_rate, report, created_at, finished_at) VALUES (?,?,?,?,?,?,?,?,?,?)",
                     (f"e-{suite}", "civic-grievance", 1, suite, 1, "done", 1.0, json.dumps(rep), 1, 2))
     r = c.post("/v1/agents/civic-grievance/publish", json={"revision": 1}, headers=H(ADMIN))

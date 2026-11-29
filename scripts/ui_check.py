@@ -90,6 +90,29 @@ def main() -> int:
                     if w == 1440:
                         (out / f"{name}.rendered.html").write_text(page.content(), encoding="utf-8")
                     results.append({"screen": s, "width": w, "overflow_px": overflow, "errors": list(errs)})
+                if w == 1440:
+                    # full civic flow through the UI: screen consent, typed complaint, screen confirm, typed seal word
+                    errs.clear()
+                    page.goto("http://127.0.0.1:8010/#/agents/civic-grievance?tab=test")
+                    page.reload()
+                    page.wait_for_selector("text=I agree")
+                    page.click("text=I agree")
+                    page.wait_for_selector("text=விவரங்கள் சேகரிக்கப்படுகிறது")
+                    page.fill("#say", "அண்ணா நகர் டவர் பார்க் பின்னாடி தெருவிளக்கு ரெண்டு நாளா எரியல")
+                    page.click("form button[type=submit]")
+                    page.wait_for_selector("text=Confirm")
+                    page.click("button:has-text('Confirm')")
+                    page.wait_for_selector("text=உறுதி 1/2")
+                    page.fill("#say", "உறுதி")
+                    page.click("form button[type=submit]")
+                    page.wait_for_selector(".nk-petition", timeout=10000)
+                    pet = page.inner_text(".nk-petition")
+                    ok = all(x in pet for x in ("Anna Nagar", "2 days", "NOT SENT", "gccservices.in"))
+                    overflow = page.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
+                    page.screenshot(path=str(out / "civic-flow-sealed@1440.png"), full_page=True)
+                    if not ok:
+                        errs.append("sealed petition missing expected facts")
+                    results.append({"screen": "civic text flow to sealed petition", "width": w, "overflow_px": overflow, "errors": list(errs)})
                 ctx.close()
             b.close()
         bad = [r for r in results if r["overflow_px"] > 0 or r["errors"]]

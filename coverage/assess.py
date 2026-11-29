@@ -22,6 +22,8 @@ P_HELP_MW1 = "evidence/voice/voice-probe-helpline-guide-20261129-170306.json"
 T_API = "tests/test_studio_api.py"
 T_AG = "tests/test_agents.py"
 UI = "evidence/ui/ui-check.json"
+P_SEAL = "evidence/voice/voice-probe-civic-grievance-20261129-182337.json"
+E2E = "evals/suites/civic_e2e.jsonl"
 
 
 def ev(*items):
@@ -124,7 +126,12 @@ CIVIC = {
     "Z1": ("P", "Build 5's statewide resolver (Chennai wards, district fallback); verified on the golden set only.", ev("evals/suites/civic_golden.jsonl")),
     "Z5": ("V", "Case states DRAFT -> SEALED -> QUEUED -> SENT(sandbox); ACKNOWLEDGED requires an office reference; no VERIFIED.", ev(T_API + "::test_acknowledged_needs_office_reference")),
     "Z9": ("P", "Vocab pack extended with spellings Sarvam actually produced (தெருவிளக்கு, நாளாய், ஆமாம்).", ev("evals/suites/civic_golden.jsonl v6-live-stt-joined-streetlight", "evals/suites/civic_consent.jsonl v6-formal-aamam-grants")),
-    "Z11": ("P", "Double confirmation counted in code (golden live-01, live-10, live-11) in text. Not achieved by voice: Sarvam heard the synthetic caller's 'உறுதி' as 'உன்னோடி'.", ev("evals/suites/civic_golden.jsonl", P_CIVIC)),
+    "Z11": ("V", "Double confirmation in code: screen உறுதி counts at most once per draft revision, the other must be spoken (I2). Sealed by voice over LiveKit: screen consent -> spoken complaint -> read-back -> screen confirm -> spoken உறுதி -> SEALED -> SENT (sandbox). Misheard near-misses (உன்னோடி, உனதி) are never counted; 'confirm' (Sarvam: கன்ஃபார்ம்) is an accepted second word; casual yes-words never seal.", ev(P_SEAL, E2E, T_AG + "::test_seal_near_miss_and_duration_and_draft")),
+    "Z8": ("V", "Two registers: the citizen's words are kept as transcribed; the petition is a deterministic bilingual template filled only from collected or derived facts (no LLM, nothing invented: no ward unless resolved).", ev("civic_core/draft.py", E2E, T_AG + "::test_seal_near_miss_and_duration_and_draft")),
+    "A8": ("B", "Caller page has a type-instead box and consent/confirm buttons (LiveKit RPC nk.control -> same llm_node path); the goal-directed probe types after 2 failed spoken tries. Typed path verified in text only so far.", ev("studio/assets/civic-card.js", "runtime/worker.py _control", "scripts/voice_probe.py adaptive_civic")),
+    "B6": ("V", "Live draft card on the caller's page (nk.card data messages): collected facts, what's missing, confirmations, the sealed petition with portal/helpline/copy. 6-9 card updates per probe call; UI test drives it to a sealed petition.", ev(P_SEAL, UI)),
+    "G6": ("V", "Place disambiguation live: Sarvam's 'Davar பவர் பார்க்' led the agent to ask for the exact place; the caller's answer resolved Ward 103.", ev("evidence/voice/voice-probe-civic-grievance-20261129-182125.json")),
+    "A5": ("V", "Confirmation by risk: read-back before seal, double confirmation for filing, single tap/word for consent.", ev(E2E)),
     "H2": ("N", "Replies come from code, not an LLM.", []),
     "J1": ("N", "No knowledge base in this agent.", []),
 }

@@ -31,6 +31,13 @@ SCRIPTS = {
     # wait: "agent_done" = wait for the agent's reply to start and finish; "none" = go straight to the next step
     # barge_in: wait until the agent is replying, then talk over it after `after_s`
     "civic-grievance": [
+        {"action": "consent", "wait": "agent_done"},
+        {"say": "அண்ணா நகர் டவர் பார்க் பின்னாடி தெருவிளக்கு ரெண்டு நாளா எரியல", "wait": "agent_done"},
+        {"action": "confirm", "wait": "agent_done"},
+        {"say": "உறுதி", "wait": "agent_done"},
+        {"say": "நன்றி, போதும்", "wait": "agent_done"},
+    ],
+    "civic-grievance-bargein": [
         {"say": "ஆமா", "wait": "agent_done"},
         {"say": "அண்ணா நகர் டவர் பார்க் பின்னாடி தெருவிளக்கு ரெண்டு நாளா எரியல", "wait": "none"},
         {"say": "இல்ல இல்ல, மூணு நாளா எரியல", "barge_in": True, "after_s": 1.5},
@@ -119,6 +126,68 @@ class Mouth:
         return start
 
 
+CIVIC_ANSWERS = {
+    "category": "தெருவிளக்கு எரியல",
+    "location_address": "அண்ணா நகர் டவர் பார்க் பின்னாடி",
+    "issue_description": "தெருவிளக்கு ரெண்டு நாளா எரியல",
+}
+
+
+async def adaptive_civic(report, ear, mouth, control, control_text, cards, http, max_steps: int = 14) -> None:
+    """A caller with a goal: consent on screen, describe the problem, answer what the card says is missing,
+    confirm once on screen and once by voice. After 2 failed spoken tries on the same field it types instead
+    (the page's type box), as a real caller would when speech isn't understood."""
+
+    async def say(text: str, label: str) -> None:
+        n0 = len(ear.segments)
+        pcm = await tts_pcm(text, http)
+        start = await mouth.say(pcm)
+        await asyncio.sleep(len(pcm) / SR)
+        ok = await ear.wait_done(n0, timeout=25)
+        new = ear.segments[n0:]
+        report["steps"].append({"say": text, "why": label, "reply_heard": ok and bool(new),
+                                "reply_start_after_speech_end_ms": round((new[0][0] - (start + len(pcm) / SR - 0.2)) * 1000) if new else None})
+
+    async def act(action: str, label: str, text: str = "") -> None:
+        n0 = len(ear.segments)
+        resp = await control(action) if not text else await control_text(text)
+        ok = await ear.wait_done(n0, timeout=25)
+        report["steps"].append({"action": action, "why": label, "rpc": resp, "reply_heard": ok, **({"typed": text} if text else {})})
+
+    await act("consent", "consent on screen")
+    await say("அண்ணா நகர் டவர் பார்க் பின்னாடி தெருவிளக்கு ரெண்டு நாளா எரியல", "describe the problem")
+    tries: Dict[str, int] = {}
+    for _ in range(max_steps):
+        await asyncio.sleep(0.3)
+        card = cards[-1] if cards else {}
+        stage = card.get("stage")
+        if stage == "sealed":
+            report["sealed_by"] = "voice+screen"
+            await say("நன்றி, போதும்", "goodbye")
+            return
+        if stage == "confirm":
+            if not card.get("screen_confirm_used"):
+                await act("confirm", "screen confirm (1 of 2)")
+            else:
+                k = "seal"
+                tries[k] = tries.get(k, 0) + 1
+                word = "உறுதி" if tries[k] <= 2 else "confirm"
+                await say(word, f"spoken confirm (2 of 2), try {tries[k]}")
+                if tries[k] >= 4:
+                    report["gave_up"] = "seal word not understood 4 times"
+                    return
+            continue
+        missing = [m["key"] for m in card.get("missing", [])]
+        field = missing[0] if missing else "location_address"  # disambiguation asks for the place again
+        tries[field] = tries.get(field, 0) + 1
+        answer = CIVIC_ANSWERS.get(field, "அண்ணா நகர் டவர் பார்க்")
+        if tries[field] > 2:
+            await act("text", f"typed {field} after {tries[field]-1} spoken tries", text=answer)
+        else:
+            await say(answer, f"answer {field}")
+    report["gave_up"] = "step limit"
+
+
 async def tts_pcm(text: str, session: aiohttp.ClientSession) -> np.ndarray:
     from livekit.plugins import sarvam
 
@@ -133,11 +202,13 @@ async def tts_pcm(text: str, session: aiohttp.ClientSession) -> np.ndarray:
 async def run(agent: str, api: str, token: str, out_dir: Path) -> Dict[str, Any]:
     H = {"Authorization": f"Bearer {token}"}
     async with httpx.AsyncClient(timeout=15) as c:
-        call = (await c.post(f"{api}/v1/calls", json={"agent_id": agent, "test": True}, headers=H)).raise_for_status().json()
+        call = (await c.post(f"{api}/v1/calls", json={"agent_id": agent.replace("-bargein", ""), "test": True}, headers=H)).raise_for_status().json()
     report: Dict[str, Any] = {"agent": agent, "call_id": call["call_id"], "revision": call["revision"], "steps": [],
                               "clock": "probe client monotonic", "started_at": time.time()}
     async with aiohttp.ClientSession() as http:
-        pcms = {s["say"]: await tts_pcm(s["say"], http) for s in SCRIPTS[agent]}
+        script = SCRIPTS[agent]
+        pcms = {s["say"]: await tts_pcm(s["say"], http) for s in script if s.get("say") and agent != "civic-grievance"}
+        cards: List[Dict[str, Any]] = []
         room = rtc.Room()
         ear = AgentEar()
 
@@ -145,6 +216,22 @@ async def run(agent: str, api: str, token: str, out_dir: Path) -> Dict[str, Any]
         def _sub(track, pub, participant):
             if track.kind == rtc.TrackKind.KIND_AUDIO:
                 asyncio.ensure_future(ear.listen(track))
+
+        @room.on("data_received")
+        def _data(pkt):
+            if pkt.topic == "nk.card":
+                try:
+                    cards.append(json.loads(pkt.data.decode()))
+                except ValueError:
+                    pass
+
+        async def control_text(text: str) -> str:
+            agent_id = next((p.identity for p in room.remote_participants.values() if "lk.agent.state" in p.attributes), None)
+            return await room.local_participant.perform_rpc(destination_identity=agent_id, method="nk.control", payload=json.dumps({"action": "text", "text": text}, ensure_ascii=False))
+
+        async def control(action: str) -> str:
+            agent_id = next((p.identity for p in room.remote_participants.values() if (p.kind == rtc.ParticipantKind.Value("PARTICIPANT_KIND_AGENT") or "lk.agent.state" in p.attributes)), None)
+            return await room.local_participant.perform_rpc(destination_identity=agent_id, method="nk.control", payload=json.dumps({"action": action}))
 
         t_connect = time.monotonic()
         await room.connect(call["livekit_url"], call["token"])
@@ -158,7 +245,16 @@ async def run(agent: str, api: str, token: str, out_dir: Path) -> Dict[str, Any]
             greeted = await ear.wait_done(0, timeout=30)
             report["greeting"] = {"heard": greeted, "first_audio_after_connect_s": round(ear.segments[0][0] - t_connect, 2) if ear.segments else None}
             barge_mark = len(ear.segments)
-            for step in SCRIPTS[agent]:
+            if agent == "civic-grievance":
+                script = []  # goal-directed caller below instead of a fixed script
+                await adaptive_civic(report, ear, mouth, control, control_text, cards, http)
+            for step in script:
+                if step.get("action"):
+                    n_before = len(ear.segments)
+                    resp = await control(step["action"])
+                    ok = await ear.wait_done(n_before, timeout=25)
+                    report["steps"].append({"action": step["action"], "rpc": resp, "reply_heard": ok})
+                    continue
                 rec: Dict[str, Any] = {"say": step["say"], "barge_in": bool(step.get("barge_in"))}
                 if step.get("barge_in"):
                     rec["agent_was_speaking"] = await ear.wait_speaking(step.get("after_s", 1.0), since=barge_mark)
@@ -189,6 +285,8 @@ async def run(agent: str, api: str, token: str, out_dir: Path) -> Dict[str, Any]
             pump.cancel()
             await room.disconnect()
     report["ended_at"] = time.time()
+    report["cards_received"] = len(cards)
+    report["last_card"] = cards[-1] if cards else None
     # let the worker and post-call worker finish
     async with httpx.AsyncClient(timeout=15) as c:
         for _ in range(40):

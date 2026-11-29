@@ -6,7 +6,7 @@
    768,
    390
   ],
-  "checks": 39,
+  "checks": 40,
   "failures": []
  },
  "results": [
@@ -84,6 +84,12 @@
   },
   {
    "screen": "#/evals/evr_49870eef63",
+   "width": 1440,
+   "overflow_px": 0,
+   "errors": []
+  },
+  {
+   "screen": "civic text flow to sealed petition",
    "width": 1440,
    "overflow_px": 0,
    "errors": []

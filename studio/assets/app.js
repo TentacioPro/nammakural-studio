@@ -249,27 +249,36 @@
     const log = h("div", { class: "captions", "aria-live": "polite" });
     let session = null;
     const inp = h("input", { type: "text", id: "say", placeholder: a.architecture === "civic_flow" ? "e.g. aama, then: Anna Nagar Tower Park streetlight eriyala" : "e.g. Chennai la kuppai edukkala", autocomplete: "off" });
+    const textCard = h("div");
+    const isCivic = a.architecture === "civic_flow";
+    const textTurn = async (body, label) => {
+      log.append(h("p", {}, h("b", {}, "You"), label));
+      try {
+        const r = await api(`/v1/agents/${a.id}/test-text`, { method: "POST", body: { ...body, session, revision: rev } });
+        session = r.session;
+        log.append(h("p", {}, h("b", {}, `Agent · ${r.ms} ms`), r.reply || "(no reply)"));
+        if (r.decision) log.append(h("p", { class: "xs mono muted" }, JSON.stringify(r.decision).slice(0, 300)));
+        if (r.card && window.NKCard) window.NKCard.render(textCard, r.card, textHandlers);
+      } catch (e) { log.append(errorBox(e)); }
+      log.scrollTop = log.scrollHeight;
+    };
+    const textHandlers = { onConsent: () => textTurn({ action: "consent" }, "[screen: consent]"), onConfirm: () => textTurn({ action: "confirm" }, "[screen: உறுதி]") };
+    if (isCivic && window.NKCard) window.NKCard.render(textCard, { stage: "consent", facts: [], missing: [] }, textHandlers);
     const send = async (ev) => {
       ev.preventDefault();
       const text = inp.value.trim();
       if (!text) return;
       inp.value = "";
-      log.append(h("p", {}, h("b", {}, "You"), text));
-      try {
-        const r = await api(`/v1/agents/${a.id}/test-text`, { method: "POST", body: { text, session, revision: rev } });
-        session = r.session;
-        log.append(h("p", {}, h("b", {}, `Agent · ${r.ms} ms`), r.reply || "(no reply)"));
-        if (r.decision) log.append(h("p", { class: "xs mono muted" }, JSON.stringify(r.decision).slice(0, 400)));
-      } catch (e) { log.append(errorBox(e)); }
-      log.scrollTop = log.scrollHeight;
+      await textTurn({ text }, text);
     };
     const textBox = h("section", { class: "panel stack" }, h("h2", {}, "Text test ", h("span", { class: "muted" }, `rev ${rev} · same agent code as calls, no audio`)),
-      log, h("form", { class: "row", onsubmit: send }, h("label", { class: "sr", for: "say" }, "Message"), h("div", { style: "flex:1;min-width:0" }, inp), h("button", { class: "btn primary", type: "submit" }, "Send")));
+      log, h("form", { class: "row", onsubmit: send }, h("label", { class: "sr", for: "say" }, "Message"), h("div", { style: "flex:1;min-width:0" }, inp), h("button", { class: "btn primary", type: "submit" }, "Send")), textCard);
     // voice
     const orb = h("div", { class: "orb", "data-state": "idle", "aria-hidden": "true" }, icon("mic"));
     const state = h("span", { class: "tag plain", "aria-live": "polite" }, "idle");
     const caps = h("div", { class: "captions", "aria-live": "polite" });
     const vlog = h("div", { class: "log" });
+    const voiceCard = h("div");
     let room = null;
     let callId = null;
     const L = (s) => { vlog.append(`${new Date().toLocaleTimeString()} ${s}\n`); vlog.scrollTop = vlog.scrollHeight; };
@@ -293,6 +302,18 @@
           if (s) { orb.dataset.state = s; state.textContent = s; }
         });
         room.on(LK.RoomEvent.Disconnected, (reason) => { L(`disconnected (${reason})`); orb.dataset.state = "idle"; state.textContent = "ended"; endBtn.disabled = true; startBtn.disabled = false; });
+        const agentId = () => { for (const p of room.remoteParticipants.values()) if (p.kind === LK.ParticipantKind.AGENT || p.attributes["lk.agent.state"]) return p.identity; return null; };
+        const control = async (payload) => {
+          const id = agentId();
+          if (!id) { L("agent not in the room yet"); return; }
+          try { const res = await room.localParticipant.performRpc({ destinationIdentity: id, method: "nk.control", payload: JSON.stringify(payload) }); L(`${payload.action}: ${res}`); }
+          catch (e) { L(`rpc failed: ${e.message || e}`); }
+        };
+        const vh = { onConsent: () => control({ action: "consent" }), onConfirm: () => control({ action: "confirm" }), onType: (t) => control({ action: "text", text: t }) };
+        room.on(LK.RoomEvent.DataReceived, (payload, _p, _k, topic) => {
+          if (topic !== "nk.card" || !window.NKCard) return;
+          try { window.NKCard.render(voiceCard, JSON.parse(new TextDecoder().decode(payload)), vh); } catch (_) { L("bad card packet"); }
+        });
         room.registerTextStreamHandler("lk.transcription", async (reader, info) => {
           const who = info.identity === room.localParticipant.identity ? "You" : "Agent";
           const p = h("p", {}, h("b", {}, who), "");
@@ -310,7 +331,7 @@
     const voiceBox = h("section", { class: "panel callbox" }, h("h2", {}, "Voice test ", h("span", { class: "muted" }, "browser → LiveKit → worker · barge-in by talking over the agent")),
       h("div", { class: "row" }, orb, h("div", { class: "stack" }, state, h("div", { class: "row" }, startBtn, endBtn), reviewLink)),
       h("p", { class: "xs muted" }, "Test calls are labelled is_test and use this draft revision. Caller audio is not recorded; transcripts are PII-scrubbed before they are stored."),
-      caps, vlog);
+      voiceCard, caps, vlog);
     return h("div", { class: "grid2" }, voiceBox, textBox);
   }
 
@@ -496,9 +517,9 @@
           h("summary", {}, h("span", { class: "mono xs" }, c.id), h("span", { class: "small" }, c.title),
             h("span", { class: "row" }, agentIds.map((a) => h("span", { class: `st ${c.per_agent[a].status}`, title: `${a}: ${d.status_codes[c.per_agent[a].status]}` }, c.per_agent[a].status)), h("span", { class: "st U", title: "build 5" }, `b5:${c.build5 || "?"}`))),
           h("div", { class: "body" },
-            h("div", {}, h("b", { class: "xs" }, "Criteria"), h("ul", { style: "margin:4px 0;padding-left:1.1em" }, c.criteria.map((x) => h("li", { class: "small" }, x)))),
+            h("div", {}, h("b", { class: "xs" }, "Criteria"), h("ul", { class: "crit" }, c.criteria.map((x) => h("li", { class: "small" }, x)))),
             agentIds.map((a) => { const e = c.per_agent[a]; return h("div", { class: "ev" }, h("b", { class: "xs" }, `${a}: ${d.status_codes[e.status]}`), e.note ? h("p", { class: "small" }, e.note) : null,
-              e.evidence && e.evidence.length ? h("ul", { style: "margin:4px 0;padding-left:1.1em" }, e.evidence.map((x) => h("li", { class: "xs" }, x.href ? h("a", { href: x.href, target: x.href.startsWith("#") ? null : "_blank", rel: "noopener" }, x.label) : x.label))) : null); }),
+              e.evidence && e.evidence.length ? h("ul", { class: "evl" }, e.evidence.map((x) => h("li", { class: "xs" }, x.href ? h("a", { href: x.href, target: x.href.startsWith("#") ? null : "_blank", rel: "noopener" }, x.label) : x.label))) : null); }),
             c.references.length ? h("p", { class: "xs muted" }, "References: ", c.references.map((r) => typeof r === "string" ? r : `${r.repo || ""} ${r.path || ""}`.trim()).join(" · ")) : null))]));
       shell("coverage", "Blueprint coverage", null, h("div", { class: "stack" },
         h("p", { class: "why" }, `Reads docs/blueprint/BLUEPRINT.json (${d.concepts.length} concepts) and coverage/coverage.json (assessed ${d.coverage_generated || "never"}). "Verified" needs a test id, eval run or recorded call as evidence; everything else is a claim. Unassessed concepts show as U.`),

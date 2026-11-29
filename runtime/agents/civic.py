@@ -13,6 +13,7 @@ Honesty rules kept from build 5 and tightened here:
 
 from __future__ import annotations
 
+import difflib
 import logging
 import re
 import unicodedata
@@ -21,6 +22,7 @@ from typing import Any, AsyncIterable, Callable, Dict, Optional
 from livekit.agents import Agent, llm
 from livekit.agents.voice import ModelSettings
 
+from civic_core.draft import SLOT_LABELS, build_draft
 from civic_core.engine import CivicEngine
 from runtime.agents.code_only_llm import CodeOnlyLLM
 
@@ -48,6 +50,24 @@ def consent_answer(text: str) -> Optional[bool]:
     return None
 
 
+SEAL_EXACT = {"உறுதி", "urudhi", "uruthi", "urudi", "confirm", "confirmed", "கன்ஃபார்ம்", "கன்பார்ம்"}
+
+
+def seal_near_miss(text: str, exact: Optional[set] = None) -> bool:
+    """A short reply that sounds like உறுதி but isn't one. Never counted; the caller is asked again.
+
+    Thresholds from what Sarvam produced for a synthetic "உறுதி" in v6 probes: உன்னோடி (0.33, starts with உ),
+    உனதி (0.67), உருத்தி (0.67). Unrelated words stay below: நன்றி 0.40 (no உ), சரி 0.25, ஆமா 0.0.
+    """
+    toks = _norm(text).split()
+    exact = (exact or set()) | SEAL_EXACT
+    if not toks or len(toks) > 2 or any(t in exact for t in toks):
+        return False
+    w = max(toks, key=len)
+    r = difflib.SequenceMatcher(None, w, "உறுதி").ratio()
+    return r >= 0.5 or (w.startswith("உ") and r >= 0.3)
+
+
 def last_user_text(chat_ctx: llm.ChatContext) -> str:
     for item in reversed(chat_ctx.items):
         if getattr(item, "type", None) == "message" and item.role == "user":
@@ -71,6 +91,9 @@ class CivicAgent(Agent):
         self.on_decision = on_decision or (lambda d: None)
         self.consent_tries = 0
         self.ended = False
+        self.screen_confirm_revision: Optional[int] = None
+        self.last_decision: Dict[str, Any] = {}
+        self.on_card: Callable[[Dict[str, Any]], None] = lambda c: None
 
     @property
     def prompts(self) -> Dict[str, str]:
@@ -102,8 +125,12 @@ class CivicAgent(Agent):
                 else:
                     d = {"kind": "consent_reask", "tts_text": self.prompts.get("consent_reask", "ஆமா அல்லது வேண்டாம் என்று சொல்லுங்க.")}
             d["user_text"] = text
-            self.on_decision(d)
-            return d
+            return self._emit(d)
+        st = self.engine.orch.get_flow_state(self.call_id)
+        if st.active_goal == "confirm_draft" and not st.sealed and seal_near_miss(text, set(self.engine.orch.seal_phrases)):
+            d = {"kind": "seal_unclear", "user_text": text, "confirmation_count": st.confirmation_count,
+                 "tts_text": self.prompts.get("seal_unclear", "சரியா கேட்கல. 'உறுதி' அல்லது 'confirm' என்று சொல்லுங்க.")}
+            return self._emit(d)
         res = await self.engine.turn(self.call_id, text)
         res["user_text"] = text
         res["kind"] = "flow_turn"
@@ -113,8 +140,64 @@ class CivicAgent(Agent):
             res["sealed_case"] = self.engine.case(res["case_id"])
         if res.get("call_ended"):
             self.ended = True
-        self.on_decision(res)
-        return res
+        return self._emit(res)
+
+    def _emit(self, d: Dict[str, Any]) -> Dict[str, Any]:
+        self.last_decision = d
+        self.on_decision(d)
+        self.on_card(self.card())
+        return d
+
+    # ---- screen controls (sent by the caller's page over LiveKit RPC) ----
+
+    async def screen_consent(self) -> Dict[str, Any]:
+        """Tapping "ஆமா, சம்மதம்" is the same consent as saying it (the opening says what is recorded)."""
+        if self.engine.consent_given(self.call_id) or self.ended:
+            return {"kind": "noop", "tts_text": ""}
+        self.engine.grant_consent(self.call_id)
+        return self._emit({"kind": "consent_granted", "source": "screen", "user_text": "[screen: consent]",
+                           "tts_text": self.prompts.get("after_consent", "கேக்குது, சொல்லுங்க — என்ன பிரச்சனை?")})
+
+    async def screen_confirm(self) -> Dict[str, Any]:
+        """One screen confirmation per draft revision; the other must be spoken (AGENTS.md I2)."""
+        if self.ended or not self.engine.consent_given(self.call_id):
+            return {"kind": "noop", "tts_text": ""}
+        st = self.engine.orch.get_flow_state(self.call_id)
+        if st.sealed or st.active_goal != "confirm_draft":
+            return self._emit({"kind": "screen_confirm_refused", "source": "screen", "user_text": "[screen: உறுதி]", "reason": "not at the confirm step",
+                               "tts_text": self.prompts.get("confirm_too_early", "இன்னும் விவரங்கள் முழுமையாகவில்லை. முதலில் பிரச்சனையும் இடமும் சொல்லுங்க.")})
+        if self.screen_confirm_revision == st.draft_revision:
+            return self._emit({"kind": "screen_confirm_refused", "source": "screen", "user_text": "[screen: உறுதி]", "reason": "screen confirm already used for this revision",
+                               "tts_text": self.prompts.get("say_seal_once", "திரையில் ஒருமுறை உறுதி செய்தீர்கள். இப்போது 'உறுதி' என்று ஒருமுறை சொல்லுங்க.")})
+        self.screen_confirm_revision = st.draft_revision
+        res = await self.engine.turn(self.call_id, "உறுதி")
+        res.update(kind="flow_turn", source="screen", user_text="[screen: உறுதி]")
+        if res.get("case_status") == "APPROVED" and res.get("case_id") and not getattr(self, "_sealed_sent", False):
+            self._sealed_sent = True
+            res["sealed_case"] = self.engine.case(res["case_id"])
+        elif res.get("confirmation_count") == 1:
+            res["tts_text"] = self.prompts.get("screen_confirm_then_say", "திரையில் உறுதி கிடைத்தது. இறுதி செய்ய 'உறுதி' அல்லது 'confirm' என்று ஒருமுறை சொல்லுங்க.")
+        return self._emit(res)
+
+    def card(self) -> Dict[str, Any]:
+        """What the caller sees: collected facts, what's missing, the step, the draft or the sealed petition."""
+        if not self.engine.consent_given(self.call_id):
+            return {"stage": "ended" if self.ended else "consent", "facts": [], "missing": [], "can_confirm": False}
+        st = self.engine.orch.get_flow_state(self.call_id)
+        slots = {k: v.value for k, v in st.filled_slots.items()}
+        flow = self.engine.orch.flow
+        missing = [{"key": k, "label_ta": SLOT_LABELS.get(k, (k, k))[1], "label_en": SLOT_LABELS.get(k, (k, k))[0]}
+                   for k in flow.missing_slots(st) if not flow.slots_cfg.get(k, {}).get("derived")]
+        case = self.engine.case(self.last_decision.get("case_id")) if self.last_decision.get("case_id") else None
+        draft = build_draft(slots, case["case_id"] if case else None, st.draft_revision, sealed=bool(st.sealed))
+        stage = "sealed" if st.sealed else ("confirm" if st.active_goal == "confirm_draft" else "collecting")
+        return {"stage": stage, "facts": draft["facts"], "missing": missing, "revision": st.draft_revision,
+                "confirmations": st.confirmation_count, "required": flow.required_confirmations,
+                "can_confirm": stage == "confirm" and self.screen_confirm_revision != st.draft_revision,
+                "screen_confirm_used": self.screen_confirm_revision == st.draft_revision,
+                "subject_ta": draft["subject_ta"] if slots.get("category") else None,
+                "petition": draft["text"] if st.sealed else None, "submission": draft["submission"] if st.sealed else None,
+                "case_id": case["case_id"] if (case and st.sealed) else None}
 
     async def llm_node(
         self, chat_ctx: llm.ChatContext, tools: list, model_settings: ModelSettings

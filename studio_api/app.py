@@ -424,7 +424,7 @@ def qa(call_id: str, body: QA, p: Principal = Depends(require("operator"))):
 _text_sessions: Dict[str, Any] = {}
 
 
-async def _text_turn(cfg: Dict[str, Any], key: str, text: str) -> Dict[str, Any]:
+async def _text_turn(cfg: Dict[str, Any], key: str, text: str, action: Optional[str] = None) -> Dict[str, Any]:
     if cfg["architecture"] == "civic_flow":
         from civic_core.engine import CivicEngine
         from runtime.agents.civic import CivicAgent
@@ -433,9 +433,16 @@ async def _text_turn(cfg: Dict[str, Any], key: str, text: str) -> Dict[str, Any]
         if ag is None:
             ag = _text_sessions[key] = CivicAgent(call_id=key, config=cfg, engine=CivicEngine())
         t0 = time.perf_counter()
-        d = await ag.handle_text(text)
-        return {"reply": d.get("tts_text", ""), "decision": {k: d.get(k) for k in ("kind", "case_status", "confirmation_count", "missing_slots", "filled_slots", "call_ended", "safety_verdict") if k in d},
-                "ms": round((time.perf_counter() - t0) * 1000, 1)}
+        if action == "consent":
+            d = await ag.screen_consent()
+        elif action == "confirm":
+            d = await ag.screen_confirm()
+        else:
+            d = await ag.handle_text(text)
+        return {"reply": d.get("tts_text", ""), "decision": {k: d.get(k) for k in ("kind", "source", "case_status", "confirmation_count", "missing_slots", "call_ended", "safety_verdict") if k in d},
+                "card": ag.card(), "ms": round((time.perf_counter() - t0) * 1000, 1)}
+    if action:
+        raise err(422, "unsupported_action", "screen actions exist only for civic_flow agents")
     if not os.environ.get("SARVAM_API_KEY"):
         raise err(503, "llm_unavailable", "SARVAM_API_KEY is not set on the API; the helpline agent's LLM cannot run")
     from evals.runner import _run_helpline_llm
@@ -446,7 +453,8 @@ async def _text_turn(cfg: Dict[str, Any], key: str, text: str) -> Dict[str, Any]
 
 
 class TextTurn(BaseModel):
-    text: str = Field(min_length=1, max_length=500)
+    text: str = Field(default="", max_length=500)
+    action: Optional[str] = Field(default=None, pattern="^(consent|confirm)$")
     session: Optional[str] = None
     revision: Optional[int] = None
 
@@ -454,8 +462,10 @@ class TextTurn(BaseModel):
 @app.post("/v1/agents/{agent_id}/test-text")
 async def test_text(agent_id: str, body: TextTurn, p: Principal = Depends(require("operator"))):
     v = version(agent_id, body.revision)
+    if not body.action and not body.text.strip():
+        raise err(422, "empty", "text or action required")
     sess = body.session or f"txt_{uuid.uuid4().hex[:10]}"
-    out = await _text_turn(v["config"], f"{agent_id}@{v['revision']}:{sess}", body.text)
+    out = await _text_turn(v["config"], f"{agent_id}@{v['revision']}:{sess}", body.text, body.action)
     return {"session": sess, "revision": v["revision"], **out}
 
 
@@ -726,7 +736,12 @@ def _ingest(call_id: str, ev: Dict[str, Any]) -> None:
     elif kind == "decision":
         sealed = data.pop("sealed_case", None)
         t = db.one("SELECT user_text, agent_text, decision FROM turns WHERE call_id=? AND n=?", (call_id, cur)) if cur is not None else None
-        if t and t["user_text"] is not None and not t["agent_text"] and not t["decision"]:
+        if data.get("source") == "screen" or data.get("kind") == "screen_confirm_refused":
+            # a button press is its own turn; no spoken user message will follow it
+            n = 1 if cur is None else cur + 1
+            db.x("INSERT INTO turns(call_id, n, user_text, decision, metrics, at) VALUES (?,?,?,?,?,?)",
+                 (call_id, n, data.get("user_text") or "[screen]", json.dumps(data, ensure_ascii=False), "{}", at))
+        elif t and t["user_text"] is not None and not t["agent_text"] and not t["decision"]:
             n = cur  # decision after the user message (LLM agents decide at the end of llm_node)
             db.x("UPDATE turns SET decision=? WHERE call_id=? AND n=?", (json.dumps(data, ensure_ascii=False), call_id, n))
         else:

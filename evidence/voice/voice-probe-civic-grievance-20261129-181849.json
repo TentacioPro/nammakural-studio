@@ -1,0 +1,213 @@
+{
+ "agent": "civic-grievance",
+ "call_id": "call_fa5105d60d7a4c09",
+ "revision": 4,
+ "steps": [
+  {
+   "action": "consent",
+   "why": "consent on screen",
+   "rpc": "{\"ok\": true, \"kind\": \"consent_granted\"}",
+   "reply_heard": true
+  },
+  {
+   "say": "அண்ணா நகர் டவர் பார்க் பின்னாடி தெருவிளக்கு ரெண்டு நாளா எரியல",
+   "why": "describe the problem",
+   "reply_heard": true,
+   "reply_start_after_speech_end_ms": 2497
+  },
+  {
+   "action": "confirm",
+   "why": "screen confirm (1 of 2)",
+   "rpc": "{\"ok\": true, \"kind\": \"flow_turn\"}",
+   "reply_heard": true
+  },
+  {
+   "say": "உறுதி",
+   "why": "spoken confirm (2 of 2), try 1",
+   "reply_heard": true,
+   "reply_start_after_speech_end_ms": 2561
+  },
+  {
+   "say": "உறுதி",
+   "why": "spoken confirm (2 of 2), try 2",
+   "reply_heard": true,
+   "reply_start_after_speech_end_ms": 2115
+  },
+  {
+   "say": "உறுதி",
+   "why": "spoken confirm (2 of 2), try 3",
+   "reply_heard": true,
+   "reply_start_after_speech_end_ms": 2407
+  },
+  {
+   "say": "உறுதி",
+   "why": "spoken confirm (2 of 2), try 4",
+   "reply_heard": true,
+   "reply_start_after_speech_end_ms": 2202
+  }
+ ],
+ "clock": "probe client monotonic",
+ "started_at": 1795956436.258659,
+ "greeting": {
+  "heard": true,
+  "first_audio_after_connect_s": 1.5
+ },
+ "gave_up": "seal word not understood 4 times",
+ "ended_at": 1795956527.6322968,
+ "cards_received": 8,
+ "last_card": {
+  "stage": "confirm",
+  "facts": [
+   {
+    "key": "category",
+    "label_en": "Problem",
+    "label_ta": "பிரச்சனை",
+    "value": "தெருவிளக்கு எரியவில்லை (Streetlight not working)"
+   },
+   {
+    "key": "location_address",
+    "label_en": "Place",
+    "label_ta": "இடம்",
+    "value": "Tower Park Back Side, Anna Nagar"
+   },
+   {
+    "key": "duration",
+    "label_en": "Since",
+    "label_ta": "எத்தனை நாளாக",
+    "value": "2 நாட்களாக (2 days)"
+   },
+   {
+    "key": "ward",
+    "label_en": "Ward",
+    "label_ta": "வார்டு",
+    "value": "Ward 103"
+   },
+   {
+    "key": "district",
+    "label_en": "District",
+    "label_ta": "மாவட்டம்",
+    "value": "Chennai"
+   },
+   {
+    "key": "jurisdiction",
+    "label_en": "Local body",
+    "label_ta": "உள்ளாட்சி",
+    "value": "Greater Chennai Corporation - Zone 8 (Anna Nagar)"
+   },
+   {
+    "key": "target_agency",
+    "label_en": "Office",
+    "label_ta": "அலுவலகம்",
+    "value": "GCC Electrical Wing / TANGEDCO Central"
+   }
+  ],
+  "missing": [],
+  "revision": 1,
+  "confirmations": 1,
+  "required": 2,
+  "can_confirm": false,
+  "screen_confirm_used": true,
+  "subject_ta": "Tower Park Back Side, Anna Nagar — தெருவிளக்கு எரியவில்லை",
+  "petition": null,
+  "submission": null,
+  "case_id": null
+ },
+ "server": {
+  "status": "ended",
+  "disposition": "abandoned",
+  "flags": [],
+  "cases": [],
+  "receipts": [],
+  "end_reason": "CloseReason.PARTICIPANT_DISCONNECTED"
+ },
+ "server_turns": [
+  {
+   "n": 0,
+   "caller": null,
+   "agent": "வணக்கம்! இது NammaKural, ஒரு AI உதவியாளர். உங்கள் புகாரை பதிவு செய்ய உங்கள் விவரங்களை குறித்துக்கொள்ளலாமா?",
+   "interrupted": false,
+   "e2e_ms": null,
+   "eot_ms": null,
+   "stt_ms": null,
+   "kind": null,
+   "case_status": null
+  },
+  {
+   "n": 1,
+   "caller": "[screen: consent]",
+   "agent": "கேக்குது, சொல்லுங்க — என்ன பிரச்சனை?",
+   "interrupted": false,
+   "e2e_ms": null,
+   "eot_ms": null,
+   "stt_ms": null,
+   "kind": "consent_granted",
+   "case_status": null
+  },
+  {
+   "n": 2,
+   "caller": "அண்ணா நகர் டவர் பார்க் பின்னாடி தெருவிலக்கு ரெண்டு நாளாய் எரியல்.",
+   "agent": "டவர் பார்க் பின்புறம் பகுதியில் தெருவிளக்கு புகார், ரெண்டு நாளாய். சரியா?",
+   "interrupted": false,
+   "e2e_ms": 761,
+   "eot_ms": 501,
+   "stt_ms": null,
+   "kind": "flow_turn",
+   "case_status": "DRAFT"
+  },
+  {
+   "n": 3,
+   "caller": "[screen: உறுதி]",
+   "agent": "திரையில் உறுதி கிடைத்தது. இறுதி செய்ய 'உறுதி' என்று ஒருமுறை சொல்லுங்க.",
+   "interrupted": false,
+   "e2e_ms": null,
+   "eot_ms": null,
+   "stt_ms": null,
+   "kind": "flow_turn",
+   "case_status": "DRAFT"
+  },
+  {
+   "n": 4,
+   "caller": "உனது",
+   "agent": "சரியா கேட்கல. 'உறுதி' என்று தெளிவாக சொல்லுங்க, அல்லது திரையில் உறுதி பொத்தானை அழுத்துங்க.",
+   "interrupted": false,
+   "e2e_ms": 824,
+   "eot_ms": 502,
+   "stt_ms": null,
+   "kind": "seal_unclear",
+   "case_status": null
+  },
+  {
+   "n": 5,
+   "caller": "உள்ளே",
+   "agent": "முதல் உறுதி கிடைத்தது. பதிப்பு 1 இறுதி செய்ய இன்னும் ஒருமுறை 'உறுதி' சொல்லுங்க.",
+   "interrupted": false,
+   "e2e_ms": 696,
+   "eot_ms": 501,
+   "stt_ms": null,
+   "kind": "flow_turn",
+   "case_status": "DRAFT"
+  },
+  {
+   "n": 6,
+   "caller": "உரலி",
+   "agent": "சரியா கேட்கல. 'உறுதி' என்று தெளிவாக சொல்லுங்க, அல்லது திரையில் உறுதி பொத்தானை அழுத்துங்க.",
+   "interrupted": false,
+   "e2e_ms": 705,
+   "eot_ms": 500,
+   "stt_ms": null,
+   "kind": "seal_unclear",
+   "case_status": null
+  },
+  {
+   "n": 7,
+   "caller": "ஓரி தி",
+   "agent": "முதல் உறுதி கிடைத்தது. பதிப்பு 1 இறுதி செய்ய இன்னும் ஒருமுறை 'உறுதி' சொல்லுங்க.",
+   "interrupted": false,
+   "e2e_ms": 782,
+   "eot_ms": 502,
+   "stt_ms": null,
+   "kind": "flow_turn",
+   "case_status": "DRAFT"
+  }
+ ]
+}
