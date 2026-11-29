@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+data/
+evidence/private/
+*.db
+*.db-wal
+*.db-shm
+*.wav
+*.ogg
+*.mp3
+node_modules/

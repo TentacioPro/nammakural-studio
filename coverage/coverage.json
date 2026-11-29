@@ -1,0 +1,1019 @@
+{
+ "generated": "2026-11-29",
+ "method": "Blueprint coverage for v6, written as code so every claim sits next to its evidence.",
+ "shared": {
+  "B6": {
+   "status": "P",
+   "note": "Live captions from LiveKit's lk.transcription text stream in the studio test panel and /call; the caller can't correct them.",
+   "evidence": [
+    {
+     "label": "studio/assets/app.js testPanel"
+    },
+    {
+     "label": "studio/call.html"
+    }
+   ]
+  },
+  "B9": {
+   "status": "B",
+   "note": "Audio is Opus over WebRTC via livekit-client; no base64 PCM in JSON.",
+   "evidence": [
+    {
+     "label": "studio/assets/vendor/livekit-client-2.15.8.umd.js"
+    }
+   ]
+  },
+  "B1": {
+   "status": "B",
+   "note": "Browser capture by livekit-client (AudioWorklet/WebRTC), echo cancellation, noise suppression and AGC requested.",
+   "evidence": [
+    {
+     "label": "studio/assets/app.js audioCaptureDefaults"
+    }
+   ]
+  },
+  "B4": {
+   "status": "M",
+   "note": "No reconnect-and-resume: LiveKit closes the session on participant disconnect (close_on_disconnect=True).",
+   "evidence": []
+  },
+  "C1": {
+   "status": "V",
+   "note": "WebRTC through a self-hosted LiveKit SFU (UDP 50000-50060, TCP 7881 fallback). Every probe call ran over it.",
+   "evidence": [
+    {
+     "label": "evidence/voice/voice-probe-civic-grievance-20261129-170159.json"
+    },
+    {
+     "label": "evidence/voice/voice-probe-helpline-guide-20261129-170453.json"
+    },
+    {
+     "label": "docker-compose.yml"
+    },
+    {
+     "label": "livekit.yaml"
+    }
+   ]
+  },
+  "C2": {
+   "status": "M",
+   "note": "No TURN server configured; node_ip is 127.0.0.1, so only same-machine browsers connect. A deploy needs a public IP or TURN.",
+   "evidence": [
+    {
+     "label": "livekit.yaml"
+    }
+   ]
+  },
+  "C5": {
+   "status": "M",
+   "note": "No SIP trunk. livekit/sip exists upstream but isn't wired.",
+   "evidence": []
+  },
+  "C12": {
+   "status": "P",
+   "note": "WebRTC media is DTLS-SRTP by default; signalling is plain ws:// locally (no TLS in compose).",
+   "evidence": [
+    {
+     "label": "livekit.yaml"
+    }
+   ]
+  },
+  "D1": {
+   "status": "V",
+   "note": "LiveKit resamples per plugin (Sarvam STT 16 kHz, TTS 22.05 kHz); probe audio at 24 kHz was transcribed.",
+   "evidence": [
+    {
+     "label": "evidence/voice/voice-probe-civic-grievance-20261129-170159.json"
+    }
+   ]
+  },
+  "D3": {
+   "status": "V",
+   "note": "Silero VAD (LiveKit plugin) replaces build 5's RMS/zero-crossing detector, which was deleted from civic_core.",
+   "evidence": [
+    {
+     "label": "runtime/worker.py prewarm"
+    },
+    {
+     "label": "civic_core/core/orchestrator.py KeytermSink note"
+    },
+    {
+     "label": "evidence/voice/voice-probe-civic-grievance-20261129-170159.json"
+    }
+   ]
+  },
+  "D9": {
+   "status": "B",
+   "note": "aec_warmup_duration=1.0 s per agent config (LiveKit default 3.0).",
+   "evidence": [
+    {
+     "label": "studio_api/seed.py"
+    }
+   ]
+  },
+  "E1": {
+   "status": "P",
+   "note": "Sarvam streaming endpointing (turn_detection=stt) with LiveKit endpointing min 0.5 s / max 3.0 s; measured end-of-turn delay ~500 ms in every probe turn. No semantic model for Tamil.",
+   "evidence": [
+    {
+     "label": "evidence/voice/voice-probe-civic-grievance-20261129-170159.json"
+    }
+   ]
+  },
+  "E2": {
+   "status": "M",
+   "note": "No learned turn model for Tamil: LiveKit's multilingual detector v0.4.1-intl and Smart Turn v3 both lack Tamil (checked 29 Nov). Config validation rejects it for ta-IN.",
+   "evidence": [
+    {
+     "label": "studio_api/app.py validate_config"
+    }
+   ]
+  },
+  "E3": {
+   "status": "V",
+   "note": "Server-side barge-in by LiveKit VAD interruption (min_duration 0.5 s, min_words 0). Probe: agent audio stopped 859 ms (civic rev 3) and 828 ms (helpline rev 2) after the caller started talking over it; 1828 / 3390 ms with min_words 1.",
+   "evidence": [
+    {
+     "label": "evidence/voice/voice-probe-civic-grievance-20261129-170159.json"
+    },
+    {
+     "label": "evidence/voice/voice-probe-helpline-guide-20261129-170453.json"
+    },
+    {
+     "label": "evidence/voice/voice-probe-civic-grievance-20261129-150303.json"
+    },
+    {
+     "label": "evidence/voice/voice-probe-helpline-guide-20261129-170306.json"
+    }
+   ]
+  },
+  "E4": {
+   "status": "B",
+   "note": "resume_false_interruption=True, false_interruption_timeout=2.0 s; false_interruption events are recorded. Not provoked in a probe yet.",
+   "evidence": [
+    {
+     "label": "runtime/factory.py turn_handling_from"
+    },
+    {
+     "label": "runtime/recorder.py"
+    }
+   ]
+  },
+  "E5": {
+   "status": "B",
+   "note": "backchannel_boundary (1.0, 1.0) set, but LiveKit only applies it with the adaptive (cloud) detector; self-hosted uses vad mode, so backchannels can still interrupt.",
+   "evidence": [
+    {
+     "label": "runtime/factory.py"
+    }
+   ]
+  },
+  "E8": {
+   "status": "V",
+   "note": "LiveKit marks the caller away after 15 s; the worker re-prompts twice, then ends politely. Seen live: the nudge played after Sarvam dropped a lone 'ஆமா'.",
+   "evidence": [
+    {
+     "label": "runtime/worker.py _away"
+    },
+    {
+     "label": "evidence/voice/voice-probe-civic-grievance-20261129-165556.json"
+    }
+   ]
+  },
+  "E9": {
+   "status": "V",
+   "note": "Turn settings are per-revision config; rev 2 changed min_words 1 -> 0 through the studio API and the next calls used it.",
+   "evidence": [
+    {
+     "label": "evidence/voice/voice-probe-civic-grievance-20261129-150303.json"
+    },
+    {
+     "label": "evidence/voice/voice-probe-civic-grievance-20261129-165556.json"
+    }
+   ]
+  },
+  "E10": {
+   "status": "V",
+   "note": "Full duplex: STT keeps listening while TTS plays (that is how barge-in fired).",
+   "evidence": [
+    {
+     "label": "evidence/voice/voice-probe-civic-grievance-20261129-170159.json"
+    }
+   ]
+  },
+  "E13": {
+   "status": "B",
+   "note": "LiveKit SpeechHandle allow_interruptions per utterance is available; not used per prompt yet.",
+   "evidence": []
+  },
+  "E15": {
+   "status": "M",
+   "note": "No user-mute policy configured.",
+   "evidence": []
+  },
+  "F1": {
+   "status": "V",
+   "note": "Sarvam saaras streaming WebSocket STT (livekit-plugins-sarvam) with interim and final results; build 5's buffered batch POST is gone.",
+   "evidence": [
+    {
+     "label": "runtime/worker.py"
+    },
+    {
+     "label": "evidence/voice/voice-probe-civic-grievance-20261129-170159.json"
+    }
+   ]
+  },
+  "F4": {
+   "status": "P",
+   "note": "Key terms reach Sarvam only on saaras:v4; v4 dropped a lone 'ஆமா' in the probe, so rev 3 is back on v3 without key terms. The flow's per-state key terms are collected (KeytermSink) but not sent.",
+   "evidence": [
+    {
+     "label": "evidence/voice/voice-probe-civic-grievance-20261129-165556.json"
+    },
+    {
+     "label": "civic_core/core/orchestrator.py"
+    }
+   ]
+  },
+  "F6": {
+   "status": "P",
+   "note": "high_vad_sensitivity=True made Sarvam transcribe a lone 'ஆமா' (rev 1 run missed it). No silence-hallucination test.",
+   "evidence": [
+    {
+     "label": "evidence/voice/voice-probe-civic-grievance-20261129-170159.json"
+    },
+    {
+     "label": "evidence/voice/voice-probe-civic-grievance-20261129-150303.json"
+    }
+   ]
+  },
+  "F10": {
+   "status": "M",
+   "note": "One STT provider, no FallbackAdapter configured, no accuracy tracking.",
+   "evidence": []
+  },
+  "H2": {
+   "status": "V",
+   "note": "helpline: Sarvam LLM streamed into TTS sentence by sentence (llm_node yields per sentence after the number check). civic: not applicable, replies come from code.",
+   "evidence": [
+    {
+     "label": "runtime/agents/helpline.py"
+    },
+    {
+     "label": "evidence/voice/voice-probe-helpline-guide-20261129-170453.json"
+    }
+   ]
+  },
+  "H3": {
+   "status": "V",
+   "note": "Agent config (prompts, turn settings, models) is a versioned revision with diffs, frozen per call, gated by eval runs.",
+   "evidence": [
+    {
+     "label": "tests/test_studio_api.py::test_publish_gate_blocks_without_eval_and_versions_diff"
+    },
+    {
+     "label": "tests/test_studio_api.py::test_call_token_is_server_minted_with_dispatch_and_snapshot"
+    }
+   ]
+  },
+  "H6": {
+   "status": "B",
+   "note": "LiveKit plugins keep pooled WebSocket/HTTP sessions per worker process (Sarvam TTS keepalive); build 5 opened a client per request.",
+   "evidence": [
+    {
+     "label": "livekit-plugins-sarvam tts.py keepalive"
+    }
+   ]
+  },
+  "I8": {
+   "status": "V",
+   "note": "Webhook outbox: persisted before send, Idempotency-Key, HMAC signature when a secret is set, retry on 408/425/429/5xx with exponential backoff, dead letter on exhaustion or permanent 4xx, admin retry.",
+   "evidence": [
+    {
+     "label": "tests/test_studio_api.py::test_webhook_backoff_dead_letter_and_retry"
+    }
+   ]
+  },
+  "I9": {
+   "status": "V",
+   "note": "Side effects run in a separate post-call process; nothing in the call path delivers anything.",
+   "evidence": [
+    {
+     "label": "postcall/worker.py"
+    },
+    {
+     "label": "tests/test_studio_api.py::test_ingest_builds_turns_seals_case_and_postcall_sends_sandbox_only"
+    }
+   ]
+  },
+  "I3": {
+   "status": "V",
+   "note": "Outbox rows are unique on an idempotency key (case:revision:channel); a duplicate enqueue is a no-op.",
+   "evidence": [
+    {
+     "label": "tests/test_studio_api.py::test_webhook_backoff_dead_letter_and_retry"
+    }
+   ]
+  },
+  "I10": {
+   "status": "V",
+   "note": "Sandbox delivery writes a file marked TEST, records a receipt with sandbox=1 and no reference, and stops at SENT; live delivery without an adapter is refused, never faked. No VERIFIED state exists.",
+   "evidence": [
+    {
+     "label": "tests/test_studio_api.py::test_ingest_builds_turns_seals_case_and_postcall_sends_sandbox_only"
+    },
+    {
+     "label": "tests/test_studio_api.py::test_live_delivery_refuses_without_adapter"
+    },
+    {
+     "label": "tests/test_studio_api.py::test_no_code_path_sets_verified_or_invents_a_reference"
+    }
+   ]
+  },
+  "K1": {
+   "status": "V",
+   "note": "Sarvam bulbul:v3 streaming TTS via LiveKit; TTS first audio 243-255 ms in the helpline probe (server metric).",
+   "evidence": [
+    {
+     "label": "evidence/voice/voice-probe-helpline-guide-20261129-170453.json"
+    }
+   ]
+  },
+  "K5": {
+   "status": "P",
+   "note": "LiveKit marks interrupted assistant messages (interrupted=True, recorded per turn), but the civic flow state does not yet trim what wasn't heard.",
+   "evidence": [
+    {
+     "label": "evidence/voice/voice-probe-civic-grievance-20261129-170159.json"
+    }
+   ]
+  },
+  "L1": {
+   "status": "V",
+   "note": "LiveKit AgentSession runs input, reasoning and output concurrently; listening continued during speech (barge-in).",
+   "evidence": [
+    {
+     "label": "evidence/voice/voice-probe-civic-grievance-20261129-170159.json"
+    },
+    {
+     "label": "evidence/voice/voice-probe-helpline-guide-20261129-170453.json"
+    }
+   ]
+  },
+  "L2": {
+   "status": "V",
+   "note": "Interruption cancels the agent's SpeechHandle (TTS stops, the message is marked interrupted).",
+   "evidence": [
+    {
+     "label": "evidence/voice/voice-probe-civic-grievance-20261129-170159.json"
+    }
+   ]
+  },
+  "L3": {
+   "status": "M",
+   "note": "Session state lives in the job process; a worker crash drops the call.",
+   "evidence": []
+  },
+  "L5": {
+   "status": "V",
+   "note": "The API freezes the revision's config into the call row when it mints the token; the worker reads only that snapshot.",
+   "evidence": [
+    {
+     "label": "tests/test_studio_api.py::test_call_token_is_server_minted_with_dispatch_and_snapshot"
+    }
+   ]
+  },
+  "L7": {
+   "status": "B",
+   "note": "LiveKit worker drain on SIGTERM (drain_timeout) and compose stop_grace_period 40 s; not tested.",
+   "evidence": [
+    {
+     "label": "docker-compose.yml"
+    }
+   ]
+  },
+  "L9": {
+   "status": "P",
+   "note": "Every session event is stored per call (call_events) and replayable as text (prompt replay); no audio.",
+   "evidence": [
+    {
+     "label": "studio_api/app.py replay"
+    }
+   ]
+  },
+  "L10": {
+   "status": "V",
+   "note": "Durable completion: a lease token per call, a checkpoint after each step, expired leases taken over by another worker that resumes only unfinished steps; the old worker can't checkpoint after losing its lease.",
+   "evidence": [
+    {
+     "label": "tests/test_studio_api.py::test_completion_resumes_after_crash_and_lease_loss"
+    }
+   ]
+  },
+  "M1": {
+   "status": "P",
+   "note": "Per-turn stage timings recorded (STT final, end of turn, first token, TTS first audio, total) and shown per turn and as p50/p90.",
+   "evidence": [
+    {
+     "label": "studio_api/app.py overview"
+    },
+    {
+     "label": "evidence/ui/ui-check.json"
+    }
+   ]
+  },
+  "M2": {
+   "status": "M",
+   "note": "Latency is the server clock (LiveKit ChatMessage.metrics); the probe measures on its own client clock (1.1-1.8 s reply start incl. its 1.2 s silence detector), the browser doesn't report playback.",
+   "evidence": [
+    {
+     "label": "evidence/voice/voice-probe-civic-grievance-20261129-170159.json"
+    }
+   ]
+  },
+  "M3": {
+   "status": "V",
+   "note": "p50/p90 per stage over real calls on the Overview (e.g. reply p50 707 ms, p90 1359 ms over 28 agent turns).",
+   "evidence": [
+    {
+     "label": "evidence/ui/ui-check.json"
+    }
+   ]
+  },
+  "M4": {
+   "status": "B",
+   "note": "Worker prewarms one idle process (Silero model, civic packs loaded once).",
+   "evidence": [
+    {
+     "label": "runtime/worker.py prewarm"
+    }
+   ]
+  },
+  "M5": {
+   "status": "P",
+   "note": "Preemptive LLM generation on for the helpline agent; off for civic (its turns mutate state; validation refuses it).",
+   "evidence": [
+    {
+     "label": "studio_api/app.py validate_config"
+    }
+   ]
+  },
+  "N3": {
+   "status": "V",
+   "note": "helpline: every sentence is checked before TTS; numbers not in the retrieved entries are dropped (live: the model invented 14422 for water before retrieval was fixed; the guard dropped it).",
+   "evidence": [
+    {
+     "label": "evals/suites/helpline.jsonl guard-*"
+    },
+    {
+     "label": "tests/test_agents.py::test_number_guard"
+    }
+   ]
+  },
+  "N4": {
+   "status": "P",
+   "note": "Public call endpoint rate-limited per IP (5 per 10 min, in memory); no per-phone limits.",
+   "evidence": [
+    {
+     "label": "studio_api/app.py public_call"
+    }
+   ]
+  },
+  "O1": {
+   "status": "V",
+   "note": "Callers get a server-minted LiveKit token (10 min TTL) bound to a server-chosen room with explicit agent dispatch; clients can't pick a session.",
+   "evidence": [
+    {
+     "label": "tests/test_studio_api.py::test_call_token_is_server_minted_with_dispatch_and_snapshot"
+    }
+   ]
+  },
+  "O2": {
+   "status": "V",
+   "note": "Operator roles viewer/operator/admin from hashed bearer tokens; with none configured every operator route answers 503; worker routes need a separate service token.",
+   "evidence": [
+    {
+     "label": "tests/test_studio_api.py::test_operator_routes_fail_closed_without_tokens"
+    },
+    {
+     "label": "tests/test_studio_api.py::test_roles_enforced"
+    },
+    {
+     "label": "tests/test_studio_api.py::test_internal_routes_need_service_token"
+    }
+   ]
+  },
+  "O3": {
+   "status": "V",
+   "note": "No default secrets: scripts/init_env.py generates LiveKit keys, service token and an admin token into git-ignored files; .env holds only token hashes.",
+   "evidence": [
+    {
+     "label": "scripts/init_env.py"
+    },
+    {
+     "label": ".gitignore"
+    }
+   ]
+  },
+  "O5": {
+   "status": "V",
+   "note": "Transcripts and decisions pass build 5's PII firewall in the worker before they leave it; case slots are redacted for non-admins and in sandbox files.",
+   "evidence": [
+    {
+     "label": "tests/test_agents.py::test_recorder_accepts_decisions_with_kind_and_scrubs_pii"
+    },
+    {
+     "label": "tests/test_studio_api.py::test_ingest_builds_turns_seals_case_and_postcall_sends_sandbox_only"
+    }
+   ]
+  },
+  "O8": {
+   "status": "B",
+   "note": "Audit rows for version create, publish (and blocked publish), rollback, call create, outbox retry.",
+   "evidence": [
+    {
+     "label": "studio_api/db.py audit"
+    }
+   ]
+  },
+  "O11": {
+   "status": "B",
+   "note": "Same-origin studio (no CORS), nosniff, no-referrer, frame DENY, DOM built without innerHTML.",
+   "evidence": [
+    {
+     "label": "studio_api/app.py _security_headers"
+    },
+    {
+     "label": "studio/assets/app.js h()"
+    }
+   ]
+  },
+  "O12": {
+   "status": "B",
+   "note": "Pinned, hash-locked Python deps (pip --require-hashes), digest-pinned base and LiveKit images, vendored livekit-client 2.15.8, non-root read-only containers.",
+   "evidence": [
+    {
+     "label": "requirements.lock"
+    },
+    {
+     "label": "Dockerfile"
+    },
+    {
+     "label": "docker-compose.yml"
+    }
+   ]
+  },
+  "O15": {
+   "status": "B",
+   "note": "Fail-closed checks are written down in studio_api/auth.py and README 'Security baseline'.",
+   "evidence": [
+    {
+     "label": "studio_api/auth.py"
+    }
+   ]
+  },
+  "P1": {
+   "status": "B",
+   "note": "One event schema for calls/turns (call_events -> turns).",
+   "evidence": [
+    {
+     "label": "studio_api/db.py"
+    }
+   ]
+  },
+  "P2": {
+   "status": "P",
+   "note": "SQLite (WAL) with plain SQL; no Postgres and no migrations yet.",
+   "evidence": [
+    {
+     "label": "studio_api/db.py"
+    }
+   ]
+  },
+  "P8": {
+   "status": "V",
+   "note": "Call status (ended/failed) is kept apart from disposition (sealed, info_given, consent_refused, handed_off, no_input, abandoned).",
+   "evidence": [
+    {
+     "label": "tests/test_studio_api.py::test_ingest_builds_turns_seals_case_and_postcall_sends_sandbox_only"
+    },
+    {
+     "label": "evidence/voice/voice-probe-helpline-guide-20261129-170453.json"
+    }
+   ]
+  },
+  "Q1": {
+   "status": "V",
+   "note": "pytest in CI: API, auth, post-call, agents in a LiveKit AgentSession (text mode).",
+   "evidence": [
+    {
+     "label": "tests/"
+    },
+    {
+     "label": ".github/workflows/ci.yml"
+    }
+   ]
+  },
+  "Q2": {
+   "status": "V",
+   "note": "Scripted multi-turn suites through the same agent classes as calls, with repeat N.",
+   "evidence": [
+    {
+     "label": "evals/runner.py"
+    },
+    {
+     "label": "evals/suites/"
+    }
+   ]
+  },
+  "Q4": {
+   "status": "P",
+   "note": "Synthetic voice caller through the full LiveKit path (scripts/voice_probe.py); one TTS voice, no personas.",
+   "evidence": [
+    {
+     "label": "scripts/voice_probe.py"
+    },
+    {
+     "label": "evidence/voice/voice-probe-civic-grievance-20261129-170159.json"
+    }
+   ]
+  },
+  "Q5": {
+   "status": "P",
+   "note": "The voice probe measures barge-in stop time; no full turn-taking suite.",
+   "evidence": [
+    {
+     "label": "evidence/voice/voice-probe-civic-grievance-20261129-170159.json"
+    },
+    {
+     "label": "evidence/voice/voice-probe-helpline-guide-20261129-170453.json"
+    }
+   ]
+  },
+  "Q6": {
+   "status": "M",
+   "note": "No WER/CER yet. The probe shows what's needed: 'உறுதி' heard as 'உன்னோடி', 'தெருவிளக்கு' as 'தெருவளப்பு' (synthetic voice).",
+   "evidence": [
+    {
+     "label": "evidence/voice/voice-probe-civic-grievance-20261129-170159.json"
+    }
+   ]
+  },
+  "Q11": {
+   "status": "V",
+   "note": "Publish gate: a revision can be published only with a finished eval run per suite at or above its pass-rate bar; a fully skipped run doesn't count.",
+   "evidence": [
+    {
+     "label": "tests/test_studio_api.py::test_publish_gate_blocks_without_eval_and_versions_diff"
+    },
+    {
+     "label": "tests/test_studio_api.py::test_publish_after_passing_eval"
+    }
+   ]
+  },
+  "Q14": {
+   "status": "V",
+   "note": "Gate refuses runs where every case was skipped (e.g. no key).",
+   "evidence": [
+    {
+     "label": "studio_api/app.py gate_for"
+    }
+   ]
+  },
+  "Q16": {
+   "status": "B",
+   "note": "repeat=N on every suite; pass shown as k/N per case.",
+   "evidence": [
+    {
+     "label": "evals/runner.py"
+    }
+   ]
+  },
+  "R3": {
+   "status": "B",
+   "note": "Overview tiles and per-stage bars from recorded calls.",
+   "evidence": [
+    {
+     "label": "evidence/ui/ui-check.json"
+    }
+   ]
+  },
+  "R5": {
+   "status": "V",
+   "note": "Per-call review: turn cards with transcript, timings, interruption, decision JSON, providers frozen at start, receipts, QA tags, replay.",
+   "evidence": [
+    {
+     "label": "evidence/ui/ui-check.json"
+    }
+   ]
+  },
+  "R11": {
+   "status": "V",
+   "note": "Post-call QA: fixed tag list, automatic tags (interrupted, slow turn, false interruption, guard drop, safety, consent refused), deterministic sampling.",
+   "evidence": [
+    {
+     "label": "tests/test_studio_api.py::test_ingest_builds_turns_seals_case_and_postcall_sends_sandbox_only"
+    }
+   ]
+  },
+  "S1": {
+   "status": "V",
+   "note": "Config editor with server-side validation (architecture fixed, endpointing ranges, suites exist, Tamil turn-model check, civic preemption refused).",
+   "evidence": [
+    {
+     "label": "tests/test_studio_api.py::test_publish_gate_blocks_without_eval_and_versions_diff"
+    }
+   ]
+  },
+  "S2": {
+   "status": "V",
+   "note": "Revisions with diffs; no environments.",
+   "evidence": [
+    {
+     "label": "tests/test_studio_api.py::test_publish_gate_blocks_without_eval_and_versions_diff"
+    }
+   ]
+  },
+  "S3": {
+   "status": "P",
+   "note": "Gate, publish and rollback (only to a revision that once passed); no canary.",
+   "evidence": [
+    {
+     "label": "tests/test_studio_api.py::test_publish_after_passing_eval"
+    }
+   ]
+  },
+  "S4": {
+   "status": "V",
+   "note": "Test panel: text (same agent class) and voice (browser WebRTC call to the selected revision).",
+   "evidence": [
+    {
+     "label": "studio/assets/app.js testPanel"
+    },
+    {
+     "label": "evidence/ui/ui-check.json"
+    }
+   ]
+  },
+  "S7": {
+   "status": "B",
+   "note": "Prompt replay: a past call's caller turns re-run on another revision with a per-turn diff.",
+   "evidence": [
+    {
+     "label": "studio_api/app.py replay"
+    }
+   ]
+  },
+  "U1": {
+   "status": "V",
+   "note": "Hash-locked requirements, digest-pinned images, one Dockerfile; `docker compose up --build` brought up LiveKit, API, worker and post-call worker.",
+   "evidence": [
+    {
+     "label": "requirements.lock"
+    },
+    {
+     "label": "Dockerfile"
+    }
+   ]
+  },
+  "U2": {
+   "status": "B",
+   "note": "GitHub Actions workflow runs tests and eval suites; not yet run on GitHub (repo not pushed).",
+   "evidence": [
+    {
+     "label": ".github/workflows/ci.yml"
+    }
+   ]
+  },
+  "U10": {
+   "status": "V",
+   "note": "LiveKit explicit dispatch to agent_name studio-runtime with a prewarmed process pool; every probe call was dispatched this way.",
+   "evidence": [
+    {
+     "label": "runtime/worker.py"
+    },
+    {
+     "label": "evidence/voice/voice-probe-civic-grievance-20261129-170159.json"
+    }
+   ]
+  },
+  "V4": {
+   "status": "V",
+   "note": "/healthz and /readyz (DB, operator auth, service token, LiveKit keys) used by compose health checks.",
+   "evidence": [
+    {
+     "label": "tests/test_studio_api.py::test_operator_routes_fail_closed_without_tokens"
+    }
+   ]
+  },
+  "W2": {
+   "status": "V",
+   "note": "One command: `python scripts/init_env.py` then `docker compose up --build`.",
+   "evidence": [
+    {
+     "label": "README.md"
+    }
+   ]
+  },
+  "W7": {
+   "status": "V",
+   "note": "Adopted LiveKit Agents, Sarvam plugin, Silero, livekit-client; Dograh patterns credited in NOTICE.",
+   "evidence": [
+    {
+     "label": "NOTICE"
+    }
+   ]
+  }
+ },
+ "agents": {
+  "civic-grievance": {
+   "A6": {
+    "status": "V",
+    "note": "Opening states it's an AI and asks consent before anything is recorded.",
+    "evidence": [
+     {
+      "label": "evals/suites/civic_consent.jsonl"
+     },
+     {
+      "label": "evidence/voice/voice-probe-civic-grievance-20261129-170159.json"
+     }
+    ]
+   },
+   "G1": {
+    "status": "V",
+    "note": "Build 5's declarative flow graph drives every civic reply (code, not a model).",
+    "evidence": [
+     {
+      "label": "evals/suites/civic_golden.jsonl (21/21 x2 on rev 3)"
+     }
+    ]
+   },
+   "G2": {
+    "status": "V",
+    "note": "Over-answering fills several slots in one turn (golden live-01).",
+    "evidence": [
+     {
+      "label": "evals/suites/civic_golden.jsonl"
+     }
+    ]
+   },
+   "G9": {
+    "status": "V",
+    "note": "questions_max 1 asserted in golden cases.",
+    "evidence": [
+     {
+      "label": "evals/suites/civic_golden.jsonl"
+     }
+    ]
+   },
+   "H10": {
+    "status": "V",
+    "note": "CodeOnlyLLM: the civic agent can't fall back to a model; it raises if called.",
+    "evidence": [
+     {
+      "label": "tests/test_agents.py::test_code_only_llm_refuses"
+     },
+     {
+      "label": "tests/test_agents.py::test_civic_agent_runs_inside_livekit_session_text_mode"
+     }
+    ]
+   },
+   "N1": {
+    "status": "V",
+    "note": "Deterministic P0 safety table (golden live-18).",
+    "evidence": [
+     {
+      "label": "evals/suites/civic_golden.jsonl"
+     }
+    ]
+   },
+   "O6": {
+    "status": "V",
+    "note": "Spoken consent gate in code; a short 'no' wipes and ends; unclear answers re-ask up to 3 times; long complaints with 'இல்ல' are not refusals (found live).",
+    "evidence": [
+     {
+      "label": "evals/suites/civic_consent.jsonl (6 cases)"
+     },
+     {
+      "label": "evidence/voice/voice-probe-civic-grievance-20261129-165556.json"
+     }
+    ]
+   },
+   "Z1": {
+    "status": "P",
+    "note": "Build 5's statewide resolver (Chennai wards, district fallback); verified on the golden set only.",
+    "evidence": [
+     {
+      "label": "evals/suites/civic_golden.jsonl"
+     }
+    ]
+   },
+   "Z5": {
+    "status": "V",
+    "note": "Case states DRAFT -> SEALED -> QUEUED -> SENT(sandbox); ACKNOWLEDGED requires an office reference; no VERIFIED.",
+    "evidence": [
+     {
+      "label": "tests/test_studio_api.py::test_acknowledged_needs_office_reference"
+     }
+    ]
+   },
+   "Z9": {
+    "status": "P",
+    "note": "Vocab pack extended with spellings Sarvam actually produced (தெருவிளக்கு, நாளாய், ஆமாம்).",
+    "evidence": [
+     {
+      "label": "evals/suites/civic_golden.jsonl v6-live-stt-joined-streetlight"
+     },
+     {
+      "label": "evals/suites/civic_consent.jsonl v6-formal-aamam-grants"
+     }
+    ]
+   },
+   "Z11": {
+    "status": "P",
+    "note": "Double confirmation counted in code (golden live-01, live-10, live-11) in text. Not achieved by voice: Sarvam heard the synthetic caller's 'உறுதி' as 'உன்னோடி'.",
+    "evidence": [
+     {
+      "label": "evals/suites/civic_golden.jsonl"
+     },
+     {
+      "label": "evidence/voice/voice-probe-civic-grievance-20261129-170159.json"
+     }
+    ]
+   },
+   "H2": {
+    "status": "N",
+    "note": "Replies come from code, not an LLM.",
+    "evidence": []
+   },
+   "J1": {
+    "status": "N",
+    "note": "No knowledge base in this agent.",
+    "evidence": []
+   }
+  },
+  "helpline-guide": {
+   "J1": {
+    "status": "V",
+    "note": "Knowledge base with source and checked_on date; retrieval in code before every reply.",
+    "evidence": [
+     {
+      "label": "runtime/knowledge/helplines.json"
+     },
+     {
+      "label": "evals/suites/helpline.jsonl ret-*"
+     }
+    ]
+   },
+   "H9": {
+    "status": "V",
+    "note": "Grounding: only retrieved numbers may be spoken; live LLM cases pass 13/13 x2 on rev 2.",
+    "evidence": [
+     {
+      "label": "evals/suites/helpline.jsonl"
+     },
+     {
+      "label": "evidence/voice/voice-probe-helpline-guide-20261129-170453.json"
+     }
+    ]
+   },
+   "A6": {
+    "status": "P",
+    "note": "Greets and states purpose; doesn't say it's an AI.",
+    "evidence": [
+     {
+      "label": "studio_api/seed.py"
+     }
+    ]
+   },
+   "A10": {
+    "status": "B",
+    "note": "Replies in the caller's language by instruction (seen Tamil in the probe); not tested for English callers.",
+    "evidence": [
+     {
+      "label": "evidence/voice/voice-probe-helpline-guide-20261129-170453.json"
+     }
+    ]
+   },
+   "H10": {
+    "status": "P",
+    "note": "Retrieval and the number check are code; wording is the model's.",
+    "evidence": [
+     {
+      "label": "runtime/agents/helpline.py"
+     }
+    ]
+   },
+   "Z11": {
+    "status": "N",
+    "note": "Doesn't file anything.",
+    "evidence": []
+   },
+   "Z5": {
+    "status": "N",
+    "note": "No cases.",
+    "evidence": []
+   }
+  }
+ }
+}

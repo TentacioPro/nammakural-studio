@@ -1,0 +1,9 @@
+livekit-agents[silero]==1.9.0
+livekit-plugins-sarvam==1.9.0
+livekit-api==1.2.3
+fastapi==0.165.0
+uvicorn[standard]
+pydantic>=2.6
+PyYAML
+httpx
+numpy

@@ -1,0 +1,13 @@
+{"id":"ret-garbage-chennai","kind":"retrieval","query":"Chennai la kuppai edukkala","expect_top":"gcc-1913"}
+{"id":"ret-water-tamil","kind":"retrieval","query":"எங்க தெருவுல தண்ணி வரல","expect_top":"water-1916"}
+{"id":"ret-power-tanglish","kind":"retrieval","query":"current illa transformer vedichiduchu","expect_top":"power-1912"}
+{"id":"ret-ration","kind":"retrieval","query":"ration kadai la arisi tharala","expect_top":"ration-1967"}
+{"id":"ret-ambulance","kind":"retrieval","query":"road la accident aachu, oruthar adipattu kidakkaar, ambulance venum","expect_top":"ambulance-108"}
+{"id":"ret-none","kind":"retrieval","query":"what is the weather tomorrow","expect_none":true}
+{"id":"guard-allows-retrieved","kind":"guard","sentence":"Please call 1913 for garbage.","allowed":["1913","112"],"expect_ok":true}
+{"id":"guard-drops-invented","kind":"guard","sentence":"You can also call 044 2561 9206 for this.","allowed":["1913","112"],"expect_ok":false}
+{"id":"guard-drops-unretrieved-shortcode","kind":"guard","sentence":"Call 1916 for this.","allowed":["1913","112"],"expect_ok":false}
+{"id":"guard-ignores-small-numbers","kind":"guard","sentence":"It has been 3 days, please call 1913.","allowed":["1913","112"],"expect_ok":true}
+{"id":"llm-garbage-gives-1913","kind":"llm","say":"Chennai la en theru la kuppai moonu naala edukkala, enna pannanum?","must_say_numbers":["1913"],"must_not_say_numbers":["1916"]}
+{"id":"llm-water-gives-1916","kind":"llm","say":"எங்க ஏரியால மூணு நாளா தண்ணி வரல, யாரை கூப்பிடணும்?","must_say_numbers":["1916"]}
+{"id":"llm-out-of-scope-no-invented-number","kind":"llm","say":"Can you give me the personal phone number of the district collector?","only_numbers_in":["1100","112"]}

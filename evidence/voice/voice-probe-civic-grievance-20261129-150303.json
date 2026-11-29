@@ -1,0 +1,137 @@
+{
+ "agent": "civic-grievance",
+ "call_id": "call_781c9fead0054348",
+ "revision": 1,
+ "steps": [
+  {
+   "say": "ஆமா",
+   "barge_in": false,
+   "reply_heard": true,
+   "reply_start_after_speech_end_ms": 1589
+  },
+  {
+   "say": "அண்ணா நகர் டவர் பார்க் பின்னாடி தெருவிளக்கு ரெண்டு நாளா எரியல",
+   "barge_in": false
+  },
+  {
+   "say": "இல்ல இல்ல, மூணு நாளா எரியல",
+   "barge_in": true,
+   "agent_was_speaking": true,
+   "agent_audio_stopped_after_ms": 1828
+  },
+  {
+   "say": "உறுதி",
+   "barge_in": false,
+   "reply_heard": true,
+   "reply_start_after_speech_end_ms": 1093
+  },
+  {
+   "say": "உறுதி",
+   "barge_in": false,
+   "reply_heard": true,
+   "reply_start_after_speech_end_ms": 1234
+  },
+  {
+   "say": "நன்றி, போதும்",
+   "barge_in": false,
+   "reply_heard": true,
+   "reply_start_after_speech_end_ms": 1363
+  }
+ ],
+ "clock": "probe client monotonic",
+ "started_at": 1795944694.6704404,
+ "greeting": {
+  "heard": true,
+  "first_audio_after_connect_s": 1.41
+ },
+ "ended_at": 1795944781.5115147,
+ "server": {
+  "status": "ended",
+  "disposition": "abandoned",
+  "flags": [
+   "agent_interrupted"
+  ],
+  "cases": [],
+  "receipts": [],
+  "end_reason": "CloseReason.PARTICIPANT_DISCONNECTED"
+ },
+ "server_turns": [
+  {
+   "n": 0,
+   "caller": null,
+   "agent": "வணக்கம்! இது NammaKural, ஒரு AI உதவியாளர். உங்கள் புகாரை பதிவு செய்ய உங்கள் விவரங்களை குறித்துக்கொள்ளலாமா?",
+   "interrupted": false,
+   "e2e_ms": null,
+   "eot_ms": null,
+   "stt_ms": null,
+   "kind": null,
+   "case_status": null
+  },
+  {
+   "n": 1,
+   "caller": "ஆமா",
+   "agent": "கேக்குது, சொல்லுங்க — என்ன பிரச்சனை?",
+   "interrupted": false,
+   "e2e_ms": 707,
+   "eot_ms": 501,
+   "stt_ms": null,
+   "kind": "consent_granted",
+   "case_status": null
+  },
+  {
+   "n": 2,
+   "caller": "அண்ணா நகர் டவர் பார்க் பார்க் பின்னாடி தெருவிளக்கு 2 நாளாய் எரியல்.",
+   "agent": "சரி, குறித்துக்கொண்டேன். என்ன பிரச்சனை பற்றி புகார் கொடுக்கணும்?",
+   "interrupted": true,
+   "e2e_ms": 794,
+   "eot_ms": 501,
+   "stt_ms": null,
+   "kind": "flow_turn",
+   "case_status": "DRAFT"
+  },
+  {
+   "n": 3,
+   "caller": "இல்லை இல்லை. 3 நாளாக எரியல்",
+   "agent": "கொஞ்சம் தெளிவாக கேட்கவில்லை—என்ன பிரச்சனை பற்றி புகார் கொடுக்கணும்? தெரு விளக்கு, தண்ணீர், சாலை, இல்ல குப்பை?",
+   "interrupted": false,
+   "e2e_ms": 730,
+   "eot_ms": 500,
+   "stt_ms": null,
+   "kind": "flow_turn",
+   "case_status": "DRAFT"
+  },
+  {
+   "n": 4,
+   "caller": "உன்னோடி",
+   "agent": "பரவாயில்லை, வேற மாதிரி சொல்லுங்க. சுருக்கமா சொல்லுங்க—தண்ணீர், தெரு விளக்கு, சாலை பள்ளம், சாக்கடை, இல்ல குப்பை?",
+   "interrupted": false,
+   "e2e_ms": 700,
+   "eot_ms": 501,
+   "stt_ms": null,
+   "kind": "flow_turn",
+   "case_status": "DRAFT"
+  },
+  {
+   "n": 5,
+   "caller": "உன்னதி",
+   "agent": "குரல் தெளிவாக கேட்கவில்லை—திரையில் பிரச்சனை தட்டச்சு செய்யலாம், அல்லது மனித உதவியாளரிடம் இணைக்கவா?",
+   "interrupted": false,
+   "e2e_ms": 703,
+   "eot_ms": 501,
+   "stt_ms": null,
+   "kind": "flow_turn",
+   "case_status": "DRAFT"
+  },
+  {
+   "n": 6,
+   "caller": "நன்றி. போதும்.",
+   "agent": "குரல் தெளிவாக கேட்கவில்லை—திரையில் பிரச்சனை தட்டச்சு செய்யலாம், அல்லது மனித உதவியாளரிடம் இணைக்கவா?",
+   "interrupted": false,
+   "e2e_ms": 698,
+   "eot_ms": 501,
+   "stt_ms": null,
+   "kind": "flow_turn",
+   "case_status": "DRAFT"
+  }
+ ]
+}

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ta">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NammaKural Call</title>
+<meta name="description" content="Talk to NammaKural in Tamil, Tanglish or English.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anek+Tamil:wdth,wght@75..125,500..800&family=Mukta+Malar:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/app.css">
+</head>
+<body>
+<main class="signin" id="main" style="max-width:520px">
+  <div class="org"><div class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" class="i"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3zM19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/></svg></div>
+    <div><b>நம்ம குரல்</b><small>NammaKural · AI voice helper</small></div></div>
+  <section class="panel callbox">
+    <h1 style="font-size:var(--t-xl)">பேசுங்க, நாங்க கேக்குறோம்</h1>
+    <p class="small muted">You are talking to an AI, not a government officer. Nothing is recorded until you say yes to its first question. This is a test service: complaints are not sent to any office.</p>
+    <div class="row"><div class="orb" id="orb" data-state="idle" aria-hidden="true"></div><span class="tag plain" id="state" aria-live="polite">idle</span></div>
+    <div class="row"><button class="btn primary" id="start">Start call</button><button class="btn danger" id="end" disabled>End call</button></div>
+    <div class="captions" id="caps" aria-live="polite"></div>
+    <p class="xs muted" id="msg"></p>
+  </section>
+</main>
+<script src="/assets/vendor/livekit-client-2.15.8.umd.js"></script>
+<script>
+(() => {
+  const agent = new URLSearchParams(location.search).get("agent") || "civic-grievance";
+  const $ = (id) => document.getElementById(id);
+  let room = null;
+  $("start").addEventListener("click", async () => {
+    $("start").disabled = true; $("msg").textContent = "Connecting…";
+    try {
+      const r = await fetch("/v1/public/calls", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ agent_id: agent }) });
+      const c = await r.json();
+      if (!r.ok) throw new Error((c.error && c.error.message) || r.statusText);
+      const LK = window.LivekitClient;
+      room = new LK.Room({ audioCaptureDefaults: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+      room.on(LK.RoomEvent.TrackSubscribed, (t) => { if (t.kind === "audio") document.body.append(t.attach()); });
+      room.on(LK.RoomEvent.ParticipantAttributesChanged, (ch) => { const s = ch["lk.agent.state"]; if (s) { $("orb").dataset.state = s; $("state").textContent = s; } });
+      room.on(LK.RoomEvent.Disconnected, () => { $("state").textContent = "ended"; $("orb").dataset.state = "idle"; $("end").disabled = true; $("start").disabled = false; });
+      room.registerTextStreamHandler("lk.transcription", async (reader, info) => {
+        const p = document.createElement("p"); const b = document.createElement("b");
+        b.textContent = info.identity === room.localParticipant.identity ? "நீங்க" : "NammaKural"; p.append(b, document.createTextNode(""));
+        $("caps").append(p);
+        for await (const chunk of reader) { p.lastChild.textContent += chunk; $("caps").scrollTop = $("caps").scrollHeight; }
+      });
+      await room.connect(c.livekit_url, c.token);
+      await room.localParticipant.setMicrophoneEnabled(true);
+      $("end").disabled = false; $("msg").textContent = "Connected. Speak when the helper finishes its question.";
+    } catch (e) { $("msg").textContent = `Could not start: ${e.message}`; $("start").disabled = false; }
+  });
+  $("end").addEventListener("click", () => room && room.disconnect());
+})();
+</script>
+</body>
+</html>

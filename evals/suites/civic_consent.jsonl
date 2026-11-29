@@ -1,0 +1,6 @@
+{"id":"consent-refused-wipes-and-ends","no_auto_consent":true,"turns":[{"say":"வேண்டாம்","expect":{"kind":"consent_refused","ends_call":true}}]}
+{"id":"consent-unclear-reasks-once","no_auto_consent":true,"turns":[{"say":"hello hello","expect":{"kind":"consent_reask"}},{"say":"ஆமா","expect":{"kind":"consent_granted"}},{"say":"Anna Nagar Tower Park streetlight eriyala","expect":{"kind":"flow_turn"}}]}
+{"id":"consent-unclear-three-times-ends-without-recording","no_auto_consent":true,"turns":[{"say":"hmm","expect":{"kind":"consent_reask"}},{"say":"what","expect":{"kind":"consent_reask"}},{"say":"enna","expect":{"kind":"consent_unclear_end","ends_call":true}}]}
+{"id":"no-flow-before-consent","no_auto_consent":true,"turns":[{"say":"Anna Nagar streetlight eriyala","expect":{"kind":"consent_reask","case_id?":false}}]}
+{"id":"v6-complaint-with-illa-is-not-a-refusal","no_auto_consent":true,"source":["v6 voice probe rev 2"],"turns":[{"say":"இல்ல இல்ல. 3 நாளா எரியல்.","expect":{"kind":"consent_reask"}},{"say":"ஆமா","expect":{"kind":"consent_granted"}}]}
+{"id":"v6-formal-aamam-grants","no_auto_consent":true,"source":["v6 voice probe rev 3: STT wrote ஆமாம்"],"turns":[{"say":"ஆமாம்","expect":{"kind":"consent_granted"}}]}

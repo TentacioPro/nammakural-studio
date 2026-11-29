@@ -1,0 +1,93 @@
+{
+ "agent": "civic-grievance",
+ "call_id": "call_0f878ac15a90430e",
+ "revision": 1,
+ "steps": [
+  {
+   "say": "ஆமா",
+   "barge_in": false,
+   "reply_heard": false
+  },
+  {
+   "say": "அண்ணா நகர் டவர் பார்க் பின்னாடி தெருவிளக்கு ரெண்டு நாளா எரியல",
+   "barge_in": false,
+   "reply_heard": false
+  },
+  {
+   "say": "ஆமா சரி",
+   "barge_in": false,
+   "reply_heard": false
+  },
+  {
+   "say": "இல்ல இல்ல, மூணு நாளா எரியல",
+   "barge_in": true,
+   "agent_was_speaking": true,
+   "agent_audio_stopped_after_ms": 1532
+  },
+  {
+   "say": "உறுதி",
+   "barge_in": false,
+   "reply_heard": false
+  },
+  {
+   "say": "உறுதி",
+   "barge_in": false,
+   "reply_heard": false
+  },
+  {
+   "say": "நன்றி, போதும்",
+   "barge_in": false,
+   "reply_heard": false
+  }
+ ],
+ "clock": "probe client monotonic",
+ "started_at": 1795944302.1235876,
+ "greeting": {
+  "heard": true,
+  "first_audio_after_connect_s": 1.62
+ },
+ "ended_at": 1795944340.0016098,
+ "server": {
+  "status": "ended",
+  "disposition": "abandoned",
+  "flags": [],
+  "cases": [],
+  "receipts": [],
+  "end_reason": "CloseReason.PARTICIPANT_DISCONNECTED"
+ },
+ "server_turns": [
+  {
+   "n": 0,
+   "caller": null,
+   "agent": "வணக்கம்! இது NammaKural, ஒரு AI உதவியாளர். உங்கள் புகாரை பதிவு செய்ய உங்கள் விவரங்களை குறித்துக்கொள்ளலாமா?",
+   "interrupted": false,
+   "e2e_ms": null,
+   "eot_ms": null,
+   "stt_ms": null,
+   "kind": "consent_granted",
+   "case_status": null
+  },
+  {
+   "n": 1,
+   "caller": "ஆமா, அண்ணா, நகர் டவர் பார்க் பின்னாடி தெருவிளக்கு ரெண்டு நாளா எரியல. ஆமா சரி",
+   "agent": "கேக்குது, சொல்லுங்க — என்ன பிரச்சனை?",
+   "interrupted": false,
+   "e2e_ms": 1159,
+   "eot_ms": 501,
+   "stt_ms": null,
+   "kind": "flow_turn",
+   "case_status": "DRAFT"
+  },
+  {
+   "n": 2,
+   "caller": "இல்லை இல்லை, மூணு நாளாக எரியல். உருதி உருதி நன்றி போடும்",
+   "agent": null,
+   "interrupted": false,
+   "e2e_ms": null,
+   "eot_ms": 500,
+   "stt_ms": null,
+   "kind": null,
+   "case_status": null
+  }
+ ]
+}

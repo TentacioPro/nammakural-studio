@@ -1,0 +1,86 @@
+{
+ "agent": "helpline-guide",
+ "call_id": "call_a77c89a0900849f4",
+ "revision": 2,
+ "steps": [
+  {
+   "say": "சென்னையில எங்க தெருவுல மூணு நாளா குப்பை எடுக்கல, யாரை கூப்பிடணும்?",
+   "barge_in": false
+  },
+  {
+   "say": "இல்ல, தண்ணி வரல, அதுக்கு என்ன நம்பர்?",
+   "barge_in": true,
+   "agent_was_speaking": true,
+   "agent_audio_stopped_after_ms": 828
+  },
+  {
+   "say": "சரி நன்றி",
+   "barge_in": false,
+   "reply_heard": true,
+   "reply_start_after_speech_end_ms": 1838
+  }
+ ],
+ "clock": "probe client monotonic",
+ "started_at": 1795952037.0933254,
+ "greeting": {
+  "heard": true,
+  "first_audio_after_connect_s": 1.25
+ },
+ "ended_at": 1795952089.8802886,
+ "server": {
+  "status": "ended",
+  "disposition": "info_given",
+  "flags": [
+   "agent_interrupted"
+  ],
+  "cases": [],
+  "receipts": [],
+  "end_reason": "CloseReason.PARTICIPANT_DISCONNECTED"
+ },
+ "server_turns": [
+  {
+   "n": 0,
+   "caller": null,
+   "agent": "வணக்கம்! எந்த பிரச்சனைக்கு எந்த helpline-னு சொல்றேன். என்ன பிரச்சனை?",
+   "interrupted": false,
+   "e2e_ms": null,
+   "eot_ms": null,
+   "stt_ms": null,
+   "kind": null,
+   "case_status": null
+  },
+  {
+   "n": 1,
+   "caller": "சென்னையில எங்க தெருவுல மூணு நாளா குப்பை இருக்கு. குப்பை எடுக்கல. யாரை கூப்பிடனும்?",
+   "agent": "குப்பை பிரச்சனைக்கு கிரேட்டர் சென்னை கார்ப்பரேஷன்",
+   "interrupted": true,
+   "e2e_ms": 1275,
+   "eot_ms": 501,
+   "stt_ms": null,
+   "kind": "rag_turn",
+   "case_status": null
+  },
+  {
+   "n": 2,
+   "caller": "இல்லை. தண்ணி வரல. அதுக்கு என்ன நம்பர்?",
+   "agent": "தண்ணீர் வரலன்னா சென்னை மெட்ரோவாட்டர் ஹெல்ப்லைன் 1 9 1 6-க்கு கால் பண்ணுங்க. தமிழ்நாடு முழுக்க TWAD பிரச்சனைக்கு இந்த நம்பர் தான்.",
+   "interrupted": false,
+   "e2e_ms": 1777,
+   "eot_ms": 501,
+   "stt_ms": null,
+   "kind": "rag_turn",
+   "case_status": null
+  },
+  {
+   "n": 3,
+   "caller": "சரி நன்றி",
+   "agent": "மன்னிக்கவும், எனக்கு சரிபார்க்கப்பட்ட நம்பர் எதுவும் இல்லை. நீங்க CM helpline 1100-க்கு கால் பண்ணி புகார் கொடுக்கலாம்.",
+   "interrupted": false,
+   "e2e_ms": 1359,
+   "eot_ms": 502,
+   "stt_ms": null,
+   "kind": "rag_turn",
+   "case_status": null
+  }
+ ]
+}

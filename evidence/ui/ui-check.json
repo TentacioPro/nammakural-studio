@@ -1,0 +1,248 @@
+{
+ "summary": {
+  "screens": 13,
+  "widths": [
+   1440,
+   768,
+   390
+  ],
+  "checks": 39,
+  "failures": []
+ },
+ "results": [
+  {
+   "screen": "#/signin",
+   "width": 1440,
+   "overflow_px": 0,
+   "errors": []
+  },
+  {
+   "screen": "#/overview",
+   "width": 1440,
+   "overflow_px": 0,
+   "errors": []
+  },
+  {
+   "screen": "#/agents",
+   "width": 1440,
+   "overflow_px": 0,
+   "errors": []
+  },
+  {
+   "screen": "#/agents/civic-grievance",
+   "width": 1440,
+   "overflow_px": 0,
+   "errors": []
+  },
+  {
+   "screen": "#/agents/civic-grievance?tab=test",
+   "width": 1440,
+   "overflow_px": 0,
+   "errors": []
+  },
+  {
+   "screen": "#/agents/helpline-guide",
+   "width": 1440,
+   "overflow_px": 0,
+   "errors": []
+  },
+  {
+   "screen": "#/calls",
+   "width": 1440,
+   "overflow_px": 0,
+   "errors": []
+  },
+  {
+   "screen": "#/evals",
+   "width": 1440,
+   "overflow_px": 0,
+   "errors": []
+  },
+  {
+   "screen": "#/postcall",
+   "width": 1440,
+   "overflow_px": 0,
+   "errors": []
+  },
+  {
+   "screen": "#/coverage",
+   "width": 1440,
+   "overflow_px": 0,
+   "errors": []
+  },
+  {
+   "screen": "#/coverage?layer=E",
+   "width": 1440,
+   "overflow_px": 0,
+   "errors": []
+  },
+  {
+   "screen": "#/calls/call_a77c89a0900849f4",
+   "width": 1440,
+   "overflow_px": 0,
+   "errors": []
+  },
+  {
+   "screen": "#/evals/evr_49870eef63",
+   "width": 1440,
+   "overflow_px": 0,
+   "errors": []
+  },
+  {
+   "screen": "#/signin",
+   "width": 768,
+   "overflow_px": 0,
+   "errors": []
+  },
+  {
+   "screen": "#/overview",
+   "width": 768,
+   "overflow_px": 0,
+   "errors": []
+  },
+  {
+   "screen": "#/agents",
+   "width": 768,
+   "overflow_px": 0,
+   "errors": []
+  },
+  {
+   "screen": "#/agents/civic-grievance",
+   "width": 768,
+   "overflow_px": 0,
+   "errors": []
+  },
+  {
+   "screen": "#/agents/civic-grievance?tab=test",
+   "width": 768,
+   "overflow_px": 0,
+   "errors": []
+  },
+  {
+   "screen": "#/agents/helpline-guide",
+   "width": 768,
+   "overflow_px": 0,
+   "errors": []
+  },
+  {
+   "screen": "#/calls",
+   "width": 768,
+   "overflow_px": 0,
+   "errors": []
+  },
+  {
+   "screen": "#/evals",
+   "width": 768,
+   "overflow_px": 0,
+   "errors": []
+  },
+  {
+   "screen": "#/postcall",
+   "width": 768,
+   "overflow_px": 0,
+   "errors": []
+  },
+  {
+   "screen": "#/coverage",
+   "width": 768,
+   "overflow_px": 0,
+   "errors": []
+  },
+  {
+   "screen": "#/coverage?layer=E",
+   "width": 768,
+   "overflow_px": 0,
+   "errors": []
+  },
+  {
+   "screen": "#/calls/call_a77c89a0900849f4",
+   "width": 768,
+   "overflow_px": 0,
+   "errors": []
+  },
+  {
+   "screen": "#/evals/evr_49870eef63",
+   "width": 768,
+   "overflow_px": 0,
+   "errors": []
+  },
+  {
+   "screen": "#/signin",
+   "width": 390,
+   "overflow_px": 0,
+   "errors": []
+  },
+  {
+   "screen": "#/overview",
+   "width": 390,
+   "overflow_px": 0,
+   "errors": []
+  },
+  {
+   "screen": "#/agents",
+   "width": 390,
+   "overflow_px": 0,
+   "errors": []
+  },
+  {
+   "screen": "#/agents/civic-grievance",
+   "width": 390,
+   "overflow_px": 0,
+   "errors": []
+  },
+  {
+   "screen": "#/agents/civic-grievance?tab=test",
+   "width": 390,
+   "overflow_px": 0,
+   "errors": []
+  },
+  {
+   "screen": "#/agents/helpline-guide",
+   "width": 390,
+   "overflow_px": 0,
+   "errors": []
+  },
+  {
+   "screen": "#/calls",
+   "width": 390,
+   "overflow_px": 0,
+   "errors": []
+  },
+  {
+   "screen": "#/evals",
+   "width": 390,
+   "overflow_px": 0,
+   "errors": []
+  },
+  {
+   "screen": "#/postcall",
+   "width": 390,
+   "overflow_px": 0,
+   "errors": []
+  },
+  {
+   "screen": "#/coverage",
+   "width": 390,
+   "overflow_px": 0,
+   "errors": []
+  },
+  {
+   "screen": "#/coverage?layer=E",
+   "width": 390,
+   "overflow_px": 0,
+   "errors": []
+  },
+  {
+   "screen": "#/calls/call_a77c89a0900849f4",
+   "width": 390,
+   "overflow_px": 0,
+   "errors": []
+  },
+  {
+   "screen": "#/evals/evr_49870eef63",
+   "width": 390,
+   "overflow_px": 0,
+   "errors": []
+  }
+ ]
+}

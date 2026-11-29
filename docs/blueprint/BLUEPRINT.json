@@ -1,0 +1,5412 @@
+{
+ "title": "Full-stack voice agent blueprint",
+ "date": "2026-11-29",
+ "status_codes": {
+  "M": "missing",
+  "S": "stub",
+  "P": "partial",
+  "B": "built, unverified",
+  "V": "verified",
+  "N": "not needed yet"
+ },
+ "layers": {
+  "A": "Product and conversation design",
+  "B": "Client endpoints and SDKs",
+  "C": "Media transport and telephony",
+  "D": "Audio front end",
+  "E": "Turn-taking and interruption",
+  "F": "Speech recognition",
+  "G": "Understanding and dialogue state",
+  "H": "LLM and reasoning",
+  "I": "Tools, actions and integrations",
+  "J": "Knowledge and memory",
+  "K": "Speech synthesis",
+  "L": "Orchestration runtime and session",
+  "M": "Latency engineering",
+  "N": "Safety, guardrails and abuse",
+  "O": "Security, identity, privacy and compliance",
+  "P": "Data platform",
+  "Q": "Evaluation and testing",
+  "R": "Observability and analytics",
+  "S": "Operator studio and release management",
+  "T": "Human in the loop and handoff",
+  "U": "Platform infrastructure",
+  "V": "Reliability and operations",
+  "W": "Developer experience and governance",
+  "Z": "Domain pack: NammaKural civic grievance (product-specific)"
+ },
+ "stats": {
+  "concepts_total": 253,
+  "concepts_generic": 239,
+  "concepts_domain": 14,
+  "criteria_total": 539,
+  "criteria_generic": 525,
+  "new_generic_without_old_equivalent": 147,
+  "status_generic": {
+   "P": 88,
+   "M": 98,
+   "S": 23,
+   "B": 22,
+   "N": 8
+  },
+  "status_all": {
+   "P": 96,
+   "M": 100,
+   "S": 25,
+   "B": 24,
+   "N": 8
+  },
+  "per_layer": {
+   "A": {
+    "name": "Product and conversation design",
+    "concepts": 10,
+    "status": {
+     "P": 8,
+     "M": 2
+    }
+   },
+   "B": {
+    "name": "Client endpoints and SDKs",
+    "concepts": 10,
+    "status": {
+     "S": 2,
+     "P": 2,
+     "M": 5,
+     "B": 1
+    }
+   },
+   "C": {
+    "name": "Media transport and telephony",
+    "concepts": 14,
+    "status": {
+     "S": 4,
+     "P": 1,
+     "M": 6,
+     "N": 3
+    }
+   },
+   "D": {
+    "name": "Audio front end",
+    "concepts": 9,
+    "status": {
+     "B": 3,
+     "P": 2,
+     "S": 1,
+     "M": 3
+    }
+   },
+   "E": {
+    "name": "Turn-taking and interruption",
+    "concepts": 16,
+    "status": {
+     "P": 4,
+     "M": 11,
+     "S": 1
+    }
+   },
+   "F": {
+    "name": "Speech recognition",
+    "concepts": 13,
+    "status": {
+     "S": 1,
+     "M": 4,
+     "P": 5,
+     "B": 2,
+     "N": 1
+    }
+   },
+   "G": {
+    "name": "Understanding and dialogue state",
+    "concepts": 9,
+    "status": {
+     "B": 2,
+     "P": 6,
+     "M": 1
+    }
+   },
+   "H": {
+    "name": "LLM and reasoning",
+    "concepts": 12,
+    "status": {
+     "P": 4,
+     "M": 5,
+     "B": 2,
+     "S": 1
+    }
+   },
+   "I": {
+    "name": "Tools, actions and integrations",
+    "concepts": 10,
+    "status": {
+     "P": 5,
+     "B": 2,
+     "M": 1,
+     "S": 2
+    }
+   },
+   "J": {
+    "name": "Knowledge and memory",
+    "concepts": 4,
+    "status": {
+     "M": 2,
+     "P": 2
+    }
+   },
+   "K": {
+    "name": "Speech synthesis",
+    "concepts": 8,
+    "status": {
+     "P": 3,
+     "B": 2,
+     "M": 3
+    }
+   },
+   "L": {
+    "name": "Orchestration runtime and session",
+    "concepts": 11,
+    "status": {
+     "S": 2,
+     "P": 4,
+     "M": 5
+    }
+   },
+   "M": {
+    "name": "Latency engineering",
+    "concepts": 7,
+    "status": {
+     "P": 4,
+     "B": 1,
+     "M": 2
+    }
+   },
+   "N": {
+    "name": "Safety, guardrails and abuse",
+    "concepts": 7,
+    "status": {
+     "P": 4,
+     "M": 3
+    }
+   },
+   "O": {
+    "name": "Security, identity, privacy and compliance",
+    "concepts": 17,
+    "status": {
+     "M": 4,
+     "S": 4,
+     "B": 3,
+     "P": 5,
+     "N": 1
+    }
+   },
+   "P": {
+    "name": "Data platform",
+    "concepts": 8,
+    "status": {
+     "P": 5,
+     "S": 1,
+     "M": 2
+    }
+   },
+   "Q": {
+    "name": "Evaluation and testing",
+    "concepts": 24,
+    "status": {
+     "P": 7,
+     "B": 1,
+     "M": 16
+    }
+   },
+   "R": {
+    "name": "Observability and analytics",
+    "concepts": 11,
+    "status": {
+     "S": 1,
+     "P": 5,
+     "B": 1,
+     "M": 4
+    }
+   },
+   "S": {
+    "name": "Operator studio and release management",
+    "concepts": 8,
+    "status": {
+     "P": 5,
+     "B": 1,
+     "M": 2
+    }
+   },
+   "T": {
+    "name": "Human in the loop and handoff",
+    "concepts": 5,
+    "status": {
+     "S": 2,
+     "M": 1,
+     "P": 1,
+     "N": 1
+    }
+   },
+   "U": {
+    "name": "Platform infrastructure",
+    "concepts": 10,
+    "status": {
+     "S": 1,
+     "M": 6,
+     "N": 1,
+     "P": 2
+    }
+   },
+   "V": {
+    "name": "Reliability and operations",
+    "concepts": 9,
+    "status": {
+     "P": 2,
+     "M": 6,
+     "N": 1
+    }
+   },
+   "W": {
+    "name": "Developer experience and governance",
+    "concepts": 7,
+    "status": {
+     "P": 2,
+     "B": 1,
+     "M": 4
+    }
+   },
+   "Z": {
+    "name": "Domain pack: NammaKural civic grievance (product-specific)",
+    "concepts": 14,
+    "status": {
+     "P": 8,
+     "S": 2,
+     "M": 2,
+     "B": 2
+    }
+   }
+  },
+  "old_concepts_unmapped": []
+ },
+ "concepts": [
+  {
+   "id": "A1",
+   "layer": "A",
+   "layer_name": "Product and conversation design",
+   "title": "Agent charter: scope, out-of-scope list, one outcome metric per call",
+   "source": "blueprint",
+   "criteria": [
+    "A written scope lists what the agent does and doesn't do",
+    "Every out-of-scope request type has a tested reply that says what the caller can do instead",
+    "One primary outcome per call (e.g. task completed, handed off, abandoned) is logged for every call"
+   ],
+   "old_concepts": [],
+   "build5_status": "P",
+   "build5_status_name": "partial",
+   "build5_evidence": "PRODUCT.md exists; out-of-scope requests untested (TODO coverage list); no per-call outcome field beyond case status",
+   "references": []
+  },
+  {
+   "id": "A2",
+   "layer": "A",
+   "layer_name": "Product and conversation design",
+   "title": "Persona and spoken style guide",
+   "source": "blueprint",
+   "criteria": [
+    "Persona doc fixes register, politeness, max reply length and banned phrases",
+    "Replies are checked against the max length and banned phrases in tests",
+    "Persona text is versioned with the agent config"
+   ],
+   "old_concepts": [
+    "C44",
+    "C45"
+   ],
+   "build5_status": "P",
+   "build5_status_name": "partial",
+   "build5_evidence": "Locale YAML has persona strings; no length or phrase checks; live trace shows two questions per turn (L46)",
+   "references": []
+  },
+  {
+   "id": "A3",
+   "layer": "A",
+   "layer_name": "Product and conversation design",
+   "title": "Flows designed as reviewable artifacts with repair paths",
+   "source": "blueprint",
+   "criteria": [
+    "Every flow node has a no-input, a no-match and a correction path",
+    "Each flow has sample dialogues for happy and repair paths",
+    "Flow diagrams are generated from the same data the runtime executes"
+   ],
+   "old_concepts": [
+    "C26"
+   ],
+   "build5_status": "P",
+   "build5_status_name": "partial",
+   "build5_evidence": "grievance_v1.yaml drives flow; repair paths not specified per node",
+   "references": []
+  },
+  {
+   "id": "A4",
+   "layer": "A",
+   "layer_name": "Product and conversation design",
+   "title": "Escalating reprompts that never repeat verbatim",
+   "source": "blueprint",
+   "criteria": [
+    "No identical agent sentence is spoken twice in a row",
+    "Second failure rephrases with an example; third failure offers another way (typing, human, callback)",
+    "A per-slot attempt counter is visible in the trace"
+   ],
+   "old_concepts": [
+    "C31"
+   ],
+   "build5_status": "P",
+   "build5_status_name": "partial",
+   "build5_evidence": "Retry breaker exists; live call 8 looped the read-back 8 times and ignored a stop cue (L42)",
+   "references": []
+  },
+  {
+   "id": "A5",
+   "layer": "A",
+   "layer_name": "Product and conversation design",
+   "title": "Confirmation strategy by risk",
+   "source": "blueprint",
+   "criteria": [
+    "Each slot and action is tagged low/medium/high risk",
+    "Only high-risk actions use explicit confirmation; low-risk ones are confirmed implicitly",
+    "Read-backs stay under a set word count",
+    "Entities heard by speech (phone numbers, emails, IDs) are read back by default"
+   ],
+   "old_concepts": [
+    "C56"
+   ],
+   "build5_status": "P",
+   "build5_status_name": "partial",
+   "build5_evidence": "Double-confirm seal exists; read-backs long (owner dislikes); no risk tags",
+   "references": []
+  },
+  {
+   "id": "A6",
+   "layer": "A",
+   "layer_name": "Product and conversation design",
+   "title": "Call opening: AI and recording disclosure, purpose, language in one turn",
+   "source": "blueprint",
+   "criteria": [
+    "First agent audio starts within 1.5 s of connect",
+    "The opening says it's an automated agent and whether the call is recorded",
+    "The caller can answer during the greeting without being ignored"
+   ],
+   "old_concepts": [
+    "C50"
+   ],
+   "build5_status": "P",
+   "build5_status_name": "partial",
+   "build5_evidence": "first_message configurable; noisy call never started (L45); no greeting-time listening",
+   "references": []
+  },
+  {
+   "id": "A7",
+   "layer": "A",
+   "layer_name": "Product and conversation design",
+   "title": "Call closing: summary, next step, clean hang-up",
+   "source": "blueprint",
+   "criteria": [
+    "Every finished call ends with what happens next and an agent hang-up",
+    "Idle callers get a goodbye after a set timeout",
+    "The end reason (completed, caller hung up, timeout, transfer, error) is logged",
+    "Every call ends with a disposition code from a fixed list (completed, caller hung up, agent hung up, transferred, timeout, failed, machine)"
+   ],
+   "old_concepts": [],
+   "build5_status": "P",
+   "build5_status_name": "partial",
+   "build5_evidence": "call_ended exists; live trace: calls had no proper ending; no idle timeout",
+   "references": []
+  },
+  {
+   "id": "A8",
+   "layer": "A",
+   "layer_name": "Product and conversation design",
+   "title": "Switching to another way of input when speech fails",
+   "source": "blueprint",
+   "criteria": [
+    "After repeated low-confidence answers the agent offers typing, a keypad, a map pin or a photo",
+    "The switch keeps the call's state",
+    "Switch rate is measured per slot"
+   ],
+   "old_concepts": [],
+   "build5_status": "M",
+   "build5_status_name": "missing",
+   "build5_evidence": "W2 planned in iteration 6; not in build 5",
+   "references": []
+  },
+  {
+   "id": "A9",
+   "layer": "A",
+   "layer_name": "Product and conversation design",
+   "title": "Caller controls: repeat, slower, faster, stop, at any time",
+   "source": "blueprint",
+   "criteria": [
+    "'Repeat' replays the last agent turn from any state",
+    "'Slower' lowers speech rate for the rest of the call",
+    "'Stop' ends playback within 300 ms"
+   ],
+   "old_concepts": [
+    "C15",
+    "C49"
+   ],
+   "build5_status": "M",
+   "build5_status_name": "missing",
+   "build5_evidence": "Stop cue ignored live (L42); no repeat/slower commands",
+   "references": []
+  },
+  {
+   "id": "A10",
+   "layer": "A",
+   "layer_name": "Product and conversation design",
+   "title": "Language policy: detect, mirror, switch mid-call",
+   "source": "blueprint",
+   "criteria": [
+    "The reply language follows the caller's last turn unless they set a preference",
+    "A mid-call switch is honoured within one turn",
+    "Mixed-language turns are answered in the same mix"
+   ],
+   "old_concepts": [
+    "C45"
+   ],
+   "build5_status": "P",
+   "build5_status_name": "partial",
+   "build5_evidence": "Tanglish/Tamil persona exists; live calls produced Gujarati/Devanagari transcripts (L43)",
+   "references": []
+  },
+  {
+   "id": "B1",
+   "layer": "B",
+   "layer_name": "Client endpoints and SDKs",
+   "title": "Audio capture on the audio thread",
+   "source": "blueprint",
+   "criteria": [
+    "Capture uses AudioWorklet (web) or native audio APIs, not ScriptProcessor",
+    "No capture gaps over 20 ms under main-thread load in tests",
+    "The capture rate is read from the device and resampled explicitly"
+   ],
+   "old_concepts": [
+    "C4",
+    "C5"
+   ],
+   "build5_status": "S",
+   "build5_status_name": "stub",
+   "build5_evidence": "Uses deprecated createScriptProcessor and forces AudioContext 16 kHz (CitizenCallSurface.tsx, LivePlayground.tsx)",
+   "references": [
+    {
+     "repo": "livekit/client-sdk-js",
+     "path": "src/room/track/",
+     "note": "AEC, NS, AGC and voice isolation on by default (oss-telephony-infra)"
+    }
+   ]
+  },
+  {
+   "id": "B2",
+   "layer": "B",
+   "layer_name": "Client endpoints and SDKs",
+   "title": "Playback queue with instant flush and position reporting",
+   "source": "blueprint",
+   "criteria": [
+    "On interruption, queued audio stops within 100 ms",
+    "The client reports how much of each agent turn was actually played",
+    "Late chunks from an old epoch are dropped"
+   ],
+   "old_concepts": [
+    "C8"
+   ],
+   "build5_status": "P",
+   "build5_status_name": "partial",
+   "build5_evidence": "Epoch tags on chunks; no played-position report; double TTS seen live (L2)",
+   "references": []
+  },
+  {
+   "id": "B3",
+   "layer": "B",
+   "layer_name": "Client endpoints and SDKs",
+   "title": "Microphone permission and device changes",
+   "source": "blueprint",
+   "criteria": [
+    "Denied permission shows a clear next step",
+    "Changing or unplugging a device mid-call keeps the call alive",
+    "Bluetooth headset switch is tested"
+   ],
+   "old_concepts": [],
+   "build5_status": "M",
+   "build5_status_name": "missing",
+   "build5_evidence": "No device-change handling",
+   "references": []
+  },
+  {
+   "id": "B4",
+   "layer": "B",
+   "layer_name": "Client endpoints and SDKs",
+   "title": "Reconnect and resume",
+   "source": "blueprint",
+   "criteria": [
+    "A network drop under 15 s resumes the same session without repeating turns",
+    "The server keeps session state through the gap",
+    "The caller hears that the line dropped and was restored",
+    "Client retries follow a schedule with jitter and know when to resume vs rejoin from scratch"
+   ],
+   "old_concepts": [
+    "C3"
+   ],
+   "build5_status": "M",
+   "build5_status_name": "missing",
+   "build5_evidence": "No reconnect logic; session state lives in the process",
+   "references": [
+    {
+     "repo": "livekit/client-sdk-js",
+     "path": "src/room/RTCEngine.ts",
+     "note": "10 retries over 0-7 s with jitter; resume vs full rejoin (oss-telephony-infra)"
+    }
+   ]
+  },
+  {
+   "id": "B5",
+   "layer": "B",
+   "layer_name": "Client endpoints and SDKs",
+   "title": "Mobile background and screen-lock behaviour",
+   "source": "blueprint",
+   "criteria": [
+    "Locking the phone doesn't silently drop the call, or the caller is told",
+    "A wake lock is held during calls where supported"
+   ],
+   "old_concepts": [],
+   "build5_status": "M",
+   "build5_status_name": "missing",
+   "build5_evidence": "Not handled",
+   "references": []
+  },
+  {
+   "id": "B6",
+   "layer": "B",
+   "layer_name": "Client endpoints and SDKs",
+   "title": "Live captions and transcript the caller can correct",
+   "source": "blueprint",
+   "criteria": [
+    "Captions show partials and finals",
+    "The caller can tap to correct a field and the agent picks it up",
+    "Captions are readable by screen readers"
+   ],
+   "old_concepts": [
+    "C40"
+   ],
+   "build5_status": "P",
+   "build5_status_name": "partial",
+   "build5_evidence": "KineticCaptions and slot patch API exist; correction flow not live-tested",
+   "references": []
+  },
+  {
+   "id": "B7",
+   "layer": "B",
+   "layer_name": "Client endpoints and SDKs",
+   "title": "Client telemetry",
+   "source": "blueprint",
+   "criteria": [
+    "The client sends playback start, underruns, RTT, device and network type",
+    "Client and server clocks are related per call"
+   ],
+   "old_concepts": [
+    "C59"
+   ],
+   "build5_status": "B",
+   "build5_status_name": "built, unverified",
+   "build5_evidence": "Playback telemetry endpoint and ping/pong RTT exist",
+   "references": []
+  },
+  {
+   "id": "B8",
+   "layer": "B",
+   "layer_name": "Client endpoints and SDKs",
+   "title": "Embeddable SDK or widget with a versioned protocol",
+   "source": "blueprint",
+   "criteria": [
+    "The wire protocol has a version field and a published schema",
+    "Old clients get a clear error on breaking change"
+   ],
+   "old_concepts": [],
+   "build5_status": "M",
+   "build5_status_name": "missing",
+   "build5_evidence": "Messages are ad hoc JSON with no version",
+   "references": []
+  },
+  {
+   "id": "B9",
+   "layer": "B",
+   "layer_name": "Client endpoints and SDKs",
+   "title": "Efficient audio framing and backpressure",
+   "source": "blueprint",
+   "criteria": [
+    "Audio travels as binary frames, not base64 JSON",
+    "The server signals backpressure; the client drops or buffers by rule",
+    "Server doesn't send a message for every input frame",
+    "A slow server can't build up seconds of queued audio; buffers are capped"
+   ],
+   "old_concepts": [],
+   "build5_status": "S",
+   "build5_status_name": "stub",
+   "build5_evidence": "Base64 PCM inside JSON per frame; a vad_score message is sent back for every frame",
+   "references": []
+  },
+  {
+   "id": "B10",
+   "layer": "B",
+   "layer_name": "Client endpoints and SDKs",
+   "title": "Works on low-end phones and weak networks",
+   "source": "blueprint",
+   "criteria": [
+    "Tested on an entry-level Android phone and a throttled 3G profile",
+    "Upstream bandwidth per call is measured and budgeted"
+   ],
+   "old_concepts": [],
+   "build5_status": "M",
+   "build5_status_name": "missing",
+   "build5_evidence": "Untested",
+   "references": []
+  },
+  {
+   "id": "C1",
+   "layer": "C",
+   "layer_name": "Media transport and telephony",
+   "title": "Real-time transport fit for voice (WebRTC/UDP, WebSocket fallback)",
+   "source": "blueprint",
+   "criteria": [
+    "Primary path uses WebRTC with Opus; WebSocket is a fallback",
+    "Packet loss of 5% doesn't break turns in tests"
+   ],
+   "old_concepts": [
+    "C1"
+   ],
+   "build5_status": "S",
+   "build5_status_name": "stub",
+   "build5_evidence": "WebSocket only; LiveKit named in concepts but not used in build 5",
+   "references": []
+  },
+  {
+   "id": "C2",
+   "layer": "C",
+   "layer_name": "Media transport and telephony",
+   "title": "NAT traversal with TURN and short-lived credentials",
+   "source": "blueprint",
+   "criteria": [
+    "TURN credentials expire within hours and are minted per session",
+    "Calls from a restrictive network succeed through TURN"
+   ],
+   "old_concepts": [
+    "C2"
+   ],
+   "build5_status": "P",
+   "build5_status_name": "partial",
+   "build5_evidence": "ICE endpoint and HMAC minting exist; compose ships a default static secret",
+   "references": []
+  },
+  {
+   "id": "C3",
+   "layer": "C",
+   "layer_name": "Media transport and telephony",
+   "title": "Codecs and bitrate adaptation",
+   "source": "blueprint",
+   "criteria": [
+    "Opus for web, G.711 for phone lines, negotiated not assumed",
+    "Bitrate adapts to network"
+   ],
+   "old_concepts": [],
+   "build5_status": "M",
+   "build5_status_name": "missing",
+   "build5_evidence": "Raw PCM16 only",
+   "references": []
+  },
+  {
+   "id": "C4",
+   "layer": "C",
+   "layer_name": "Media transport and telephony",
+   "title": "Jitter buffer and packet-loss concealment",
+   "source": "blueprint",
+   "criteria": [
+    "Incoming audio passes a jitter buffer sized to the network",
+    "Lost packets are concealed, not played as clicks"
+   ],
+   "old_concepts": [],
+   "build5_status": "M",
+   "build5_status_name": "missing",
+   "build5_evidence": "None (TCP WebSocket)",
+   "references": []
+  },
+  {
+   "id": "C5",
+   "layer": "C",
+   "layer_name": "Media transport and telephony",
+   "title": "Phone line in and out (SIP trunk or provider media stream)",
+   "source": "blueprint",
+   "criteria": [
+    "An inbound PSTN call reaches the same agent as the web",
+    "8 kHz audio is handled end to end",
+    "Phone-line calls are in the test set"
+   ],
+   "old_concepts": [
+    "C74"
+   ],
+   "build5_status": "S",
+   "build5_status_name": "stub",
+   "build5_evidence": "Plivo route and WebSocket exist; never run on a real call",
+   "references": [
+    {
+     "repo": "pipecat-ai/pipecat",
+     "path": "src/pipecat/serializers/",
+     "note": "Phone stream converters for Twilio, Plivo, Exotel (8/16 kHz PCM), jambonz (oss-telephony-infra)"
+    },
+    {
+     "repo": "livekit/sip",
+     "path": "pkg/sip/",
+     "note": "SIP bridge: G.711/G.722, RFC 4733 DTMF, SIP REFER, 15 s no-RTP timeout (oss-telephony-infra)"
+    }
+   ]
+  },
+  {
+   "id": "C6",
+   "layer": "C",
+   "layer_name": "Media transport and telephony",
+   "title": "Keypad (DTMF) input",
+   "source": "blueprint",
+   "criteria": [
+    "Digits from the keypad fill numeric slots",
+    "DTMF works on phone and web"
+   ],
+   "old_concepts": [],
+   "build5_status": "M",
+   "build5_status_name": "missing",
+   "build5_evidence": "Mentioned in tool text only",
+   "references": [
+    {
+     "repo": "livekit/sip",
+     "path": "pkg/sip/",
+     "note": "RFC 4733 DTMF"
+    },
+    {
+     "repo": "bolna-ai/bolna",
+     "path": "bolna/input_handlers/dtmf.py",
+     "note": "Keypad input (oss-platforms)"
+    }
+   ]
+  },
+  {
+   "id": "C7",
+   "layer": "C",
+   "layer_name": "Media transport and telephony",
+   "title": "Call transfer to a human or another number",
+   "source": "blueprint",
+   "criteria": [
+    "Warm transfer passes a summary before connecting",
+    "Failed transfer returns the caller to the agent with an explanation"
+   ],
+   "old_concepts": [
+    "C58"
+   ],
+   "build5_status": "S",
+   "build5_status_name": "stub",
+   "build5_evidence": "transfer-human route sets a flag; no media transfer",
+   "references": [
+    {
+     "repo": "livekit/agents",
+     "path": "WarmTransferTask",
+     "note": "Dial a human over SIP, hold audio, brief, merge (oss-frameworks)"
+    },
+    {
+     "repo": "dograh-hq/dograh",
+     "path": "api/services/telephony/call_transfer_manager.py",
+     "note": "Transfer state in Redis with a claim step (oss-platforms)"
+    }
+   ]
+  },
+  {
+   "id": "C8",
+   "layer": "C",
+   "layer_name": "Media transport and telephony",
+   "title": "Answering-machine and voicemail detection",
+   "source": "blueprint",
+   "criteria": [
+    "Outbound calls detect machines and leave or skip a message by rule",
+    "Machine-detection decisions are logged with the evidence used and an 'unsure' outcome"
+   ],
+   "old_concepts": [],
+   "build5_status": "N",
+   "build5_status_name": "not needed yet",
+   "build5_evidence": "Inbound only for now",
+   "references": []
+  },
+  {
+   "id": "C9",
+   "layer": "C",
+   "layer_name": "Media transport and telephony",
+   "title": "Outbound calling: scheduling, retries, calling hours, do-not-call",
+   "source": "blueprint",
+   "criteria": [
+    "Callbacks respect calling hours and opt-outs",
+    "Retries are capped"
+   ],
+   "old_concepts": [],
+   "build5_status": "N",
+   "build5_status_name": "not needed yet",
+   "build5_evidence": "Needed for the status loop later",
+   "references": []
+  },
+  {
+   "id": "C10",
+   "layer": "C",
+   "layer_name": "Media transport and telephony",
+   "title": "Call recording with consent and timestamps",
+   "source": "blueprint",
+   "criteria": [
+    "Both sides are recorded on separate channels with shared timestamps",
+    "Recording starts only after consent where required",
+    "One place records the call (one consent announcement, one retention policy)"
+   ],
+   "old_concepts": [],
+   "build5_status": "M",
+   "build5_status_name": "missing",
+   "build5_evidence": "Harness records; the product doesn't",
+   "references": []
+  },
+  {
+   "id": "C11",
+   "layer": "C",
+   "layer_name": "Media transport and telephony",
+   "title": "Numbers, caller ID and telecom registration",
+   "source": "blueprint",
+   "criteria": [
+    "Phone numbers and sender IDs are registered as the regulator requires",
+    "Caller ID shown to citizens is consistent",
+    "Outbound calling stays off until the number series and consent registration for the country are confirmed"
+   ],
+   "old_concepts": [],
+   "build5_status": "M",
+   "build5_status_name": "missing",
+   "build5_evidence": "Not started",
+   "references": []
+  },
+  {
+   "id": "C12",
+   "layer": "C",
+   "layer_name": "Media transport and telephony",
+   "title": "Media and signalling encryption",
+   "source": "blueprint",
+   "criteria": [
+    "Only WSS/DTLS-SRTP in production",
+    "TLS termination is configured and tested"
+   ],
+   "old_concepts": [],
+   "build5_status": "M",
+   "build5_status_name": "missing",
+   "build5_evidence": "No TLS configuration",
+   "references": []
+  },
+  {
+   "id": "D1",
+   "layer": "D",
+   "layer_name": "Audio front end",
+   "title": "Explicit audio format and resampling",
+   "source": "blueprint",
+   "criteria": [
+    "Every frame carries rate, channels, codec and timestamp",
+    "Resampling is explicit; 8 kHz is never relabelled as 16 kHz"
+   ],
+   "old_concepts": [
+    "C4",
+    "C5"
+   ],
+   "build5_status": "B",
+   "build5_status_name": "built, unverified",
+   "build5_evidence": "AudioFrame provenance and polyphase resampler exist",
+   "references": []
+  },
+  {
+   "id": "D2",
+   "layer": "D",
+   "layer_name": "Audio front end",
+   "title": "Echo cancellation, noise suppression and gain policy",
+   "source": "blueprint",
+   "criteria": [
+    "One owner for AEC (client or server), never both",
+    "A no-headphones call doesn't trigger the agent on its own voice",
+    "Server-side echo cancellation is fed the agent's own playback as its reference signal"
+   ],
+   "old_concepts": [
+    "C6"
+   ],
+   "build5_status": "P",
+   "build5_status_name": "partial",
+   "build5_evidence": "Client flags on; live call 9 (no headphones, noise) never started (L44, L45)",
+   "references": [
+    {
+     "repo": "livekit/python-sdks",
+     "path": "livekit-rtc/livekit/rtc/apm.py",
+     "note": "WebRTC APM; feed playback via process_reverse_stream (oss-speech)"
+    }
+   ]
+  },
+  {
+   "id": "D3",
+   "layer": "D",
+   "layer_name": "Audio front end",
+   "title": "Model-based voice activity detection",
+   "source": "blueprint",
+   "criteria": [
+    "A trained VAD (not energy) decides speech, with a tuned threshold",
+    "Onset and offset error measured on the project's own recordings",
+    "VAD state is per stream",
+    "Start and stop thresholds differ (hysteresis), with padding that never overlaps the previous segment"
+   ],
+   "old_concepts": [
+    "C11"
+   ],
+   "build5_status": "S",
+   "build5_status_name": "stub",
+   "build5_evidence": "HeuristicRMSVAD: RMS energy plus zero-crossing rate (adapters/vad.py)",
+   "references": [
+    {
+     "repo": "snakers4/silero-vad",
+     "path": "src/silero_vad/utils_vad.py",
+     "note": "VADIterator: threshold 0.5, stop at threshold-0.15, 100 ms silence, 30 ms pad (oss-speech)"
+    },
+    {
+     "repo": "TEN-framework/ten-vad",
+     "path": "include/ten_vad.py",
+     "note": "Fast offset detection; Agora licence conditions (2026-11-29-reuse-ten-dograh.md)"
+    }
+   ]
+  },
+  {
+   "id": "D4",
+   "layer": "D",
+   "layer_name": "Audio front end",
+   "title": "Noise, music and TV robustness",
+   "source": "blueprint",
+   "criteria": [
+    "Noise-only clips never open a turn",
+    "Noise floor is tracked and reported per call"
+   ],
+   "old_concepts": [
+    "C22"
+   ],
+   "build5_status": "P",
+   "build5_status_name": "partial",
+   "build5_evidence": "Noise floor computed; hallucinated transcripts on noise seen live",
+   "references": []
+  },
+  {
+   "id": "D5",
+   "layer": "D",
+   "layer_name": "Audio front end",
+   "title": "Comfort noise",
+   "source": "blueprint",
+   "criteria": [
+    "Optional low-level noise during agent silence, excluded from VAD",
+    "Comfort noise never triggers VAD or ASR in tests"
+   ],
+   "old_concepts": [
+    "C7"
+   ],
+   "build5_status": "B",
+   "build5_status_name": "built, unverified",
+   "build5_evidence": "generate_comfort_noise exists",
+   "references": []
+  },
+  {
+   "id": "D6",
+   "layer": "D",
+   "layer_name": "Audio front end",
+   "title": "Narrowband phone audio",
+   "source": "blueprint",
+   "criteria": [
+    "8 kHz input is handled and tested with phone recordings",
+    "WER on 8 kHz audio is measured separately from wideband"
+   ],
+   "old_concepts": [],
+   "build5_status": "B",
+   "build5_status_name": "built, unverified",
+   "build5_evidence": "8 kHz fixture exists; no real phone audio",
+   "references": []
+  },
+  {
+   "id": "D7",
+   "layer": "D",
+   "layer_name": "Audio front end",
+   "title": "Second voices and side talk",
+   "source": "blueprint",
+   "criteria": [
+    "Background speech near the caller doesn't become the caller's turn",
+    "Side talk is detected or at least measured"
+   ],
+   "old_concepts": [],
+   "build5_status": "M",
+   "build5_status_name": "missing",
+   "build5_evidence": "Not handled",
+   "references": []
+  },
+  {
+   "id": "E1",
+   "layer": "E",
+   "layer_name": "Turn-taking and interruption",
+   "title": "Endpointing: silence plus meaning plus context",
+   "source": "blueprint",
+   "criteria": [
+    "End of turn combines VAD silence, a turn-completion score and the expected answer type",
+    "Waits per answer type are configurable",
+    "Mid-sentence pauses of 1 s don't end the turn in tests",
+    "Endpointing rules are named and tested one by one (silence with nothing decoded, silence after speech, max utterance length)",
+    "The wait adapts within a min and max using the caller's own pause lengths",
+    "The turn model is told when the caller is giving digits, an address or a name",
+    "End-of-turn timers account for the speech-to-text provider's measured latency"
+   ],
+   "old_concepts": [
+    "C9",
+    "C10"
+   ],
+   "build5_status": "P",
+   "build5_status_name": "partial",
+   "build5_evidence": "Per-slot waits exist; turn-completion is an English regex (trailing 'and/or/but')",
+   "references": [
+    {
+     "repo": "livekit/agents",
+     "path": "livekit-agents/livekit/agents/voice/turn.py",
+     "note": "Endpointing 0.5-3.0 s (0.3-2.5 with streaming STT), fixed or dynamic EMA (oss-frameworks)"
+    },
+    {
+     "repo": "k2-fsa/sherpa-onnx",
+     "path": "sherpa-onnx/csrc/endpoint.h",
+     "note": "Three named endpoint rules: 2.4 s, 1.2 s, 20 s (oss-speech)"
+    }
+   ]
+  },
+  {
+   "id": "E2",
+   "layer": "E",
+   "layer_name": "Turn-taking and interruption",
+   "title": "Learned turn-completion model, tested per language",
+   "source": "blueprint",
+   "criteria": [
+    "A turn-completion model is evaluated on the product's languages",
+    "Its accuracy on 'unfinished' turns is a release gate",
+    "Thresholds are kept per language; a language without one falls back to VAD timing and says so"
+   ],
+   "old_concepts": [
+    "C11"
+   ],
+   "build5_status": "M",
+   "build5_status_name": "missing",
+   "build5_evidence": "None; no Tamil test set",
+   "references": [
+    {
+     "repo": "pipecat-ai/smart-turn",
+     "path": "inference.py, train.py",
+     "note": "Audio turn model, 8 MB int8, BSD-2, trainable; no Tamil yet (oss-speech)"
+    },
+    {
+     "repo": "livekit/agents",
+     "path": "inference/eot/languages.py",
+     "note": "Per-language thresholds with VAD fallback; model under LiveKit Model License (oss-speech)"
+    }
+   ]
+  },
+  {
+   "id": "E3",
+   "layer": "E",
+   "layer_name": "Turn-taking and interruption",
+   "title": "Server-side barge-in while the agent speaks",
+   "source": "blueprint",
+   "criteria": [
+    "Caller speech during agent audio is detected and cancels output within 300 ms",
+    "Listening continues while the agent speaks"
+   ],
+   "old_concepts": [
+    "C8",
+    "C17"
+   ],
+   "build5_status": "S",
+   "build5_status_name": "stub",
+   "build5_evidence": "ASR isn't fed while SPEAKING; the WebSocket loop awaits the whole TTS send, so it can't read input meanwhile (api/app.py)",
+   "references": []
+  },
+  {
+   "id": "E4",
+   "layer": "E",
+   "layer_name": "Turn-taking and interruption",
+   "title": "False-interruption recovery",
+   "source": "blueprint",
+   "criteria": [
+    "A short noise that paused the agent leads to resume or a short restate, not silence",
+    "False-interruption rate is measured",
+    "An 'interruption' that yields no words within about 2 s resumes the agent's speech"
+   ],
+   "old_concepts": [
+    "C12"
+   ],
+   "build5_status": "M",
+   "build5_status_name": "missing",
+   "build5_evidence": "Counter exists; no recovery",
+   "references": [
+    {
+     "repo": "livekit/agents",
+     "path": "livekit-agents/livekit/agents/voice/turn.py",
+     "note": "false_interruption_timeout 2.0 s resumes speech (oss-frameworks)"
+    }
+   ]
+  },
+  {
+   "id": "E5",
+   "layer": "E",
+   "layer_name": "Turn-taking and interruption",
+   "title": "Backchannels don't interrupt",
+   "source": "blueprint",
+   "criteria": [
+    "'mm', 'ok' and the local equivalents during agent speech don't cancel it",
+    "A minimum-words or classifier rule decides",
+    "Acknowledgements in the first and last second of an agent turn are ignored"
+   ],
+   "old_concepts": [
+    "C13"
+   ],
+   "build5_status": "P",
+   "build5_status_name": "partial",
+   "build5_evidence": "Backchannel list in YAML; live trace showed cut-offs",
+   "references": [
+    {
+     "repo": "pipecat-ai/pipecat",
+     "path": "UserBackchannelFrame",
+     "note": "'mhm' keeps the bot talking and stays out of LLM context (oss-frameworks)"
+    },
+    {
+     "repo": "dograh-hq/dograh",
+     "path": "api/services/pipecat/run_pipeline.py",
+     "note": "Turn starts after min 2 words (reuse note)"
+    }
+   ]
+  },
+  {
+   "id": "E6",
+   "layer": "E",
+   "layer_name": "Turn-taking and interruption",
+   "title": "Agent backchannels during long caller speech",
+   "source": "blueprint",
+   "criteria": [
+    "During a long caller turn the agent can give a short acknowledgement without taking the floor",
+    "Agent backchannels never overlap the caller's speech onset and are rate-limited"
+   ],
+   "old_concepts": [
+    "C14"
+   ],
+   "build5_status": "M",
+   "build5_status_name": "missing",
+   "build5_evidence": "Not built",
+   "references": []
+  },
+  {
+   "id": "E7",
+   "layer": "E",
+   "layer_name": "Turn-taking and interruption",
+   "title": "Stop and cancel words act immediately",
+   "source": "blueprint",
+   "criteria": [
+    "Stop words cancel playback and pending actions within 300 ms in every state",
+    "Stop words are recognised in every supported language and tested while the agent is speaking"
+   ],
+   "old_concepts": [
+    "C15"
+   ],
+   "build5_status": "M",
+   "build5_status_name": "missing",
+   "build5_evidence": "Ignored live (L42)",
+   "references": []
+  },
+  {
+   "id": "E8",
+   "layer": "E",
+   "layer_name": "Turn-taking and interruption",
+   "title": "Silence and no-input handling",
+   "source": "blueprint",
+   "criteria": [
+    "No-input reprompts at set intervals, then a polite end",
+    "Dead air over 3 s from the agent side is an alert"
+   ],
+   "old_concepts": [],
+   "build5_status": "P",
+   "build5_status_name": "partial",
+   "build5_evidence": "Some timers; no dead-air metric",
+   "references": []
+  },
+  {
+   "id": "E9",
+   "layer": "E",
+   "layer_name": "Turn-taking and interruption",
+   "title": "Turn-taking settings changeable at runtime",
+   "source": "blueprint",
+   "criteria": [
+    "Waits, thresholds and backchannel lists can change per agent without a redeploy",
+    "Changes are versioned"
+   ],
+   "old_concepts": [],
+   "build5_status": "P",
+   "build5_status_name": "partial",
+   "build5_evidence": "YAML only, not in the studio",
+   "references": []
+  },
+  {
+   "id": "E10",
+   "layer": "E",
+   "layer_name": "Turn-taking and interruption",
+   "title": "Full-duplex readiness",
+   "source": "blueprint",
+   "criteria": [
+    "Input and output run concurrently; overlap is logged with timestamps",
+    "The system can measure overlap duration and who yielded in each overlap"
+   ],
+   "old_concepts": [],
+   "build5_status": "M",
+   "build5_status_name": "missing",
+   "build5_evidence": "Half-duplex loop",
+   "references": []
+  },
+  {
+   "id": "F1",
+   "layer": "F",
+   "layer_name": "Speech recognition",
+   "title": "True streaming recognition with partials and finals",
+   "source": "blueprint",
+   "criteria": [
+    "Partials arrive while the caller speaks",
+    "Final arrives within 300 ms of end of speech"
+   ],
+   "old_concepts": [
+    "C18"
+   ],
+   "build5_status": "S",
+   "build5_status_name": "stub",
+   "build5_evidence": "'Streaming' adapter buffers the utterance and POSTs a WAV after end of turn (providers/sarvam.py)",
+   "references": []
+  },
+  {
+   "id": "F2",
+   "layer": "F",
+   "layer_name": "Speech recognition",
+   "title": "Partial stabilisation and early work",
+   "source": "blueprint",
+   "criteria": [
+    "Stable prefixes are marked (local agreement or provider stability)",
+    "Read-only work can start on stable partials",
+    "Each partial word is marked stable or unstable (e.g. agreement between passes); the LLM and UI only act on stable words",
+    "An incomplete last word in a chunk is dropped unless it's known to be complete"
+   ],
+   "old_concepts": [
+    "C36"
+   ],
+   "build5_status": "M",
+   "build5_status_name": "missing",
+   "build5_evidence": "No partials",
+   "references": [
+    {
+     "repo": "ufal/whisper_streaming",
+     "path": "whisper_online.py (HypothesisBuffer)",
+     "note": "LocalAgreement-2 commit of common prefix (oss-speech)"
+    }
+   ]
+  },
+  {
+   "id": "F3",
+   "layer": "F",
+   "layer_name": "Speech recognition",
+   "title": "Language identification and code-switching",
+   "source": "blueprint",
+   "criteria": [
+    "Per-utterance language is detected and logged",
+    "Wrong-script output is detected and retried or flagged"
+   ],
+   "old_concepts": [],
+   "build5_status": "P",
+   "build5_status_name": "partial",
+   "build5_evidence": "Codemix mode requested; Gujarati/Devanagari outputs seen live",
+   "references": [
+    {
+     "repo": "bolna-ai/bolna",
+     "path": "bolna/lid/",
+     "note": "Language ID with LID_MODE=shadow default (oss-platforms)"
+    }
+   ]
+  },
+  {
+   "id": "F4",
+   "layer": "F",
+   "layer_name": "Speech recognition",
+   "title": "Context biasing (key terms) scoped by state",
+   "source": "blueprint",
+   "criteria": [
+    "Key terms change with dialogue state and stay under the provider's cap",
+    "Biasing gain is measured on a held-out set"
+   ],
+   "old_concepts": [
+    "C19"
+   ],
+   "build5_status": "P",
+   "build5_status_name": "partial",
+   "build5_evidence": "set_keyterms exists; effect unmeasured",
+   "references": [
+    {
+     "repo": "k2-fsa/sherpa-onnx",
+     "path": "sherpa-onnx/csrc/online-recognizer.h",
+     "note": "Hotword context graph, hotwords_score 1.5 (oss-speech)"
+    }
+   ]
+  },
+  {
+   "id": "F5",
+   "layer": "F",
+   "layer_name": "Speech recognition",
+   "title": "Confidence used in decisions",
+   "source": "blueprint",
+   "criteria": [
+    "Low confidence triggers confirmation or reprompt",
+    "Confidence is calibrated against real errors",
+    "Confidence is mapped to a calibrated value per language and drives confirm or re-ask"
+   ],
+   "old_concepts": [],
+   "build5_status": "P",
+   "build5_status_name": "partial",
+   "build5_evidence": "Threshold exists; uncalibrated",
+   "references": []
+  },
+  {
+   "id": "F6",
+   "layer": "F",
+   "layer_name": "Speech recognition",
+   "title": "No transcripts from silence or noise",
+   "source": "blueprint",
+   "criteria": [
+    "Silence and noise clips produce no turn in tests",
+    "Compression-ratio, log-probability and no-speech thresholds reject hallucinated text; short turns don't condition on previous text"
+   ],
+   "old_concepts": [
+    "C22"
+   ],
+   "build5_status": "P",
+   "build5_status_name": "partial",
+   "build5_evidence": "Trailing-silence skip exists; noise hallucinations live",
+   "references": [
+    {
+     "repo": "SYSTRAN/faster-whisper",
+     "path": "faster_whisper/transcribe.py",
+     "note": "compression 2.4, logprob -1.0, no_speech 0.6 guards (oss-speech)"
+    }
+   ]
+  },
+  {
+   "id": "F7",
+   "layer": "F",
+   "layer_name": "Speech recognition",
+   "title": "Numbers, dates and phone digits normalised",
+   "source": "blueprint",
+   "criteria": [
+    "Spoken numbers and dates become canonical values",
+    "Digit strings are confirmed in groups",
+    "Inverse normalisation is a versioned deterministic grammar with tests, including code-mixed input"
+   ],
+   "old_concepts": [
+    "C24"
+   ],
+   "build5_status": "B",
+   "build5_status_name": "built, unverified",
+   "build5_evidence": "tamil_numbers_dates.py; English digits misheard live (L43)",
+   "references": []
+  },
+  {
+   "id": "F8",
+   "layer": "F",
+   "layer_name": "Speech recognition",
+   "title": "Transcript layers kept",
+   "source": "blueprint",
+   "criteria": [
+    "Raw, final, normalised, entities and validated values are all stored per turn",
+    "Each layer can be shown side by side for any turn in the call review"
+   ],
+   "old_concepts": [
+    "C20"
+   ],
+   "build5_status": "B",
+   "build5_status_name": "built, unverified",
+   "build5_evidence": "Provenance object exists",
+   "references": []
+  },
+  {
+   "id": "F9",
+   "layer": "F",
+   "layer_name": "Speech recognition",
+   "title": "Safe post-recognition repair",
+   "source": "blueprint",
+   "criteria": [
+    "Repairs never change negations, consent words, names or IDs",
+    "Repair rules are versioned"
+   ],
+   "old_concepts": [
+    "C21"
+   ],
+   "build5_status": "P",
+   "build5_status_name": "partial",
+   "build5_evidence": "Repair exists; protected-token tests thin",
+   "references": []
+  },
+  {
+   "id": "F10",
+   "layer": "F",
+   "layer_name": "Speech recognition",
+   "title": "Provider choice, failover and accuracy tracking",
+   "source": "blueprint",
+   "criteria": [
+    "A second recogniser can take over on errors",
+    "WER/CER is tracked per language and segment"
+   ],
+   "old_concepts": [],
+   "build5_status": "M",
+   "build5_status_name": "missing",
+   "build5_evidence": "No WER anywhere (W7)",
+   "references": [
+    {
+     "repo": "bolna-ai/bolna",
+     "path": "bolna/transcriber/transcriber_pool.py",
+     "note": "Warm pool of STT connections (oss-platforms)"
+    },
+    {
+     "repo": "dograh-hq/dograh",
+     "path": "evals/stt/benchmark.py",
+     "note": "Streaming STT benchmark with key terms"
+    }
+   ]
+  },
+  {
+   "id": "F11",
+   "layer": "F",
+   "layer_name": "Speech recognition",
+   "title": "Speaker separation",
+   "source": "blueprint",
+   "criteria": [
+    "Multi-speaker audio is separated or flagged",
+    "Speaker changes are recorded with timestamps when detected"
+   ],
+   "old_concepts": [],
+   "build5_status": "N",
+   "build5_status_name": "not needed yet",
+   "build5_evidence": "Single caller for now",
+   "references": []
+  },
+  {
+   "id": "G1",
+   "layer": "G",
+   "layer_name": "Understanding and dialogue state",
+   "title": "Dialogue state as data (graph or state machine)",
+   "source": "blueprint",
+   "criteria": [
+    "Flow is defined in versioned data, validated on load",
+    "The runtime can't reach undefined states"
+   ],
+   "old_concepts": [
+    "C26"
+   ],
+   "build5_status": "B",
+   "build5_status_name": "built, unverified",
+   "build5_evidence": "grievance_v1.yaml + flow_engine.py",
+   "references": [
+    {
+     "repo": "dograh-hq/dograh",
+     "path": "api/services/workflow/dto.py, builder_validation.py",
+     "note": "Typed graph with validation at publish (oss-platforms)"
+    },
+    {
+     "repo": "pipecat-ai/pipecat",
+     "path": "src/pipecat/flows/",
+     "note": "Flows now inside Pipecat (pipecat-flows repo archived) (oss-frameworks)"
+    },
+    {
+     "repo": "bolna-ai/bolna",
+     "path": "bolna/models.py (GraphAgentConfig, ExpressionCondition)",
+     "note": "Deterministic edge conditions (oss-platforms)"
+    }
+   ]
+  },
+  {
+   "id": "G2",
+   "layer": "G",
+   "layer_name": "Understanding and dialogue state",
+   "title": "Over-answering and skipping filled slots",
+   "source": "blueprint",
+   "criteria": [
+    "Information given early fills later slots and those questions are skipped",
+    "A test where the caller gives everything in the first turn completes without redundant questions"
+   ],
+   "old_concepts": [
+    "C27"
+   ],
+   "build5_status": "B",
+   "build5_status_name": "built, unverified",
+   "build5_evidence": "Golden cases cover it in text",
+   "references": []
+  },
+  {
+   "id": "G3",
+   "layer": "G",
+   "layer_name": "Understanding and dialogue state",
+   "title": "Corrections with dependency invalidation",
+   "source": "blueprint",
+   "criteria": [
+    "Correcting a value re-checks everything derived from it",
+    "A correction never overwrites an unrelated field"
+   ],
+   "old_concepts": [
+    "C28"
+   ],
+   "build5_status": "P",
+   "build5_status_name": "partial",
+   "build5_evidence": "Rollback graph exists; correction overwrote the complaint live (L32)",
+   "references": []
+  },
+  {
+   "id": "G4",
+   "layer": "G",
+   "layer_name": "Understanding and dialogue state",
+   "title": "Digressions and return",
+   "source": "blueprint",
+   "criteria": [
+    "A side question is answered, then the flow resumes where it left off",
+    "After a digression the agent restates where it was in one short sentence"
+   ],
+   "old_concepts": [
+    "C29"
+   ],
+   "build5_status": "P",
+   "build5_status_name": "partial",
+   "build5_evidence": "Stack exists; untested live",
+   "references": []
+  },
+  {
+   "id": "G5",
+   "layer": "G",
+   "layer_name": "Understanding and dialogue state",
+   "title": "Several intents in one turn",
+   "source": "blueprint",
+   "criteria": [
+    "Two requests in one turn are both captured and handled in order",
+    "Each intent gets its own state and outcome; none is silently dropped"
+   ],
+   "old_concepts": [
+    "C30"
+   ],
+   "build5_status": "M",
+   "build5_status_name": "missing",
+   "build5_evidence": "Not handled (coverage gap: two issues in one call)",
+   "references": []
+  },
+  {
+   "id": "G6",
+   "layer": "G",
+   "layer_name": "Understanding and dialogue state",
+   "title": "Entity resolution with abstain-and-ask",
+   "source": "blueprint",
+   "criteria": [
+    "Ambiguous or unknown entities lead to a question, never a guess",
+    "Resolution confidence and source are logged"
+   ],
+   "old_concepts": [
+    "C23"
+   ],
+   "build5_status": "P",
+   "build5_status_name": "partial",
+   "build5_evidence": "Fuzzy matching; made-up streets and wrong district live (L-series, E1)",
+   "references": []
+  },
+  {
+   "id": "G7",
+   "layer": "G",
+   "layer_name": "Understanding and dialogue state",
+   "title": "Loop and stuck detection",
+   "source": "blueprint",
+   "criteria": [
+    "Same state three times triggers a change of strategy",
+    "Loop detection uses meaning (same question re-asked), not only identical text"
+   ],
+   "old_concepts": [
+    "C31"
+   ],
+   "build5_status": "P",
+   "build5_status_name": "partial",
+   "build5_evidence": "Breaker exists; read-back loop live",
+   "references": []
+  },
+  {
+   "id": "G8",
+   "layer": "G",
+   "layer_name": "Understanding and dialogue state",
+   "title": "State saved every turn and replayable",
+   "source": "blueprint",
+   "criteria": [
+    "The full state after each turn is persisted and can be replayed",
+    "A call can be resumed from its last saved state after a crash"
+   ],
+   "old_concepts": [],
+   "build5_status": "P",
+   "build5_status_name": "partial",
+   "build5_evidence": "In-memory coordinators; partial persistence",
+   "references": []
+  },
+  {
+   "id": "G9",
+   "layer": "G",
+   "layer_name": "Understanding and dialogue state",
+   "title": "One question at a time",
+   "source": "blueprint",
+   "criteria": [
+    "Each agent turn asks at most one question",
+    "A pre-speech check rejects replies with more than one question"
+   ],
+   "old_concepts": [],
+   "build5_status": "P",
+   "build5_status_name": "partial",
+   "build5_evidence": "Two questions per turn live (L46)",
+   "references": []
+  },
+  {
+   "id": "H1",
+   "layer": "H",
+   "layer_name": "LLM and reasoning",
+   "title": "Model routing per task",
+   "source": "blueprint",
+   "criteria": [
+    "Fast model for conversation, stronger model for extraction or summaries, chosen by config",
+    "Routing decisions are logged"
+   ],
+   "old_concepts": [
+    "C64"
+   ],
+   "build5_status": "P",
+   "build5_status_name": "partial",
+   "build5_evidence": "Tiers exist; one call type",
+   "references": [
+    {
+     "repo": "openai/openai-realtime-agents",
+     "path": "src/app/agentConfigs/chatSupervisor/supervisorAgent.ts",
+     "note": "Fast model speaks, stronger model decides (oss-platforms)"
+    }
+   ]
+  },
+  {
+   "id": "H2",
+   "layer": "H",
+   "layer_name": "LLM and reasoning",
+   "title": "Streaming LLM output into TTS",
+   "source": "blueprint",
+   "criteria": [
+    "TTS starts on the first phrase, not the full reply",
+    "Phrases are flushed to TTS at clause boundaries; partial words are never spoken"
+   ],
+   "old_concepts": [
+    "C48"
+   ],
+   "build5_status": "M",
+   "build5_status_name": "missing",
+   "build5_evidence": "Non-streaming chat/completions (adapters/llm.py)",
+   "references": []
+  },
+  {
+   "id": "H3",
+   "layer": "H",
+   "layer_name": "LLM and reasoning",
+   "title": "Prompts as versioned, tested assets",
+   "source": "blueprint",
+   "criteria": [
+    "Each prompt has a version, a diff and tests; a call records the version it used",
+    "A prompt change can't reach production without passing the eval gate"
+   ],
+   "old_concepts": [],
+   "build5_status": "P",
+   "build5_status_name": "partial",
+   "build5_evidence": "Config revisions exist; calls don't record prompt version",
+   "references": []
+  },
+  {
+   "id": "H4",
+   "layer": "H",
+   "layer_name": "LLM and reasoning",
+   "title": "Structured output and tool calls with schema checks",
+   "source": "blueprint",
+   "criteria": [
+    "Model output that drives actions is schema-validated; invalid output is retried or rejected",
+    "Schema-failure rate per prompt version is tracked"
+   ],
+   "old_concepts": [],
+   "build5_status": "M",
+   "build5_status_name": "missing",
+   "build5_evidence": "Plain text only",
+   "references": []
+  },
+  {
+   "id": "H5",
+   "layer": "H",
+   "layer_name": "LLM and reasoning",
+   "title": "Context budget and state card",
+   "source": "blueprint",
+   "criteria": [
+    "Context stays within a set token budget; older turns are summarised",
+    "The model sees filled and missing slots, not raw history only"
+   ],
+   "old_concepts": [
+    "C33"
+   ],
+   "build5_status": "B",
+   "build5_status_name": "built, unverified",
+   "build5_evidence": "Mission state card",
+   "references": [
+    {
+     "repo": "dograh-hq/dograh",
+     "path": "api/services/workflow/pipecat_engine_context_summarizer.py",
+     "note": "Context compaction"
+    }
+   ]
+  },
+  {
+   "id": "H6",
+   "layer": "H",
+   "layer_name": "LLM and reasoning",
+   "title": "Connection reuse and prompt caching",
+   "source": "blueprint",
+   "criteria": [
+    "HTTP connections to providers are pooled",
+    "Stable prompt prefixes are cached where the provider supports it"
+   ],
+   "old_concepts": [
+    "C42"
+   ],
+   "build5_status": "M",
+   "build5_status_name": "missing",
+   "build5_evidence": "New httpx client per call for LLM, ASR and TTS",
+   "references": [
+    {
+     "repo": "dograh-hq/dograh",
+     "path": "api/services/pipecat/prompt_cache.py",
+     "note": "Prompt caching"
+    }
+   ]
+  },
+  {
+   "id": "H7",
+   "layer": "H",
+   "layer_name": "LLM and reasoning",
+   "title": "Timeouts, retries and visible degraded mode",
+   "source": "blueprint",
+   "criteria": [
+    "Each call has a timeout and a bounded retry",
+    "Falling back is logged and visible in the studio, never silent"
+   ],
+   "old_concepts": [],
+   "build5_status": "S",
+   "build5_status_name": "stub",
+   "build5_evidence": "Bare except falls back to a template planner silently",
+   "references": [
+    {
+     "repo": "dograh-hq/dograh",
+     "path": "api/services/pipecat/fallback_llm.py",
+     "note": "Bounded race between LLMs"
+    },
+    {
+     "repo": "PatterAI/Patter",
+     "path": "services/fallback_provider.py",
+     "note": "Ordered fallback with background re-check"
+    }
+   ]
+  },
+  {
+   "id": "H8",
+   "layer": "H",
+   "layer_name": "LLM and reasoning",
+   "title": "Spoken-output contract",
+   "source": "blueprint",
+   "criteria": [
+    "No markdown, JSON, IDs or URLs reach TTS",
+    "Language and length are checked before speech"
+   ],
+   "old_concepts": [
+    "C47"
+   ],
+   "build5_status": "P",
+   "build5_status_name": "partial",
+   "build5_evidence": "Normaliser strips some markdown",
+   "references": [
+    {
+     "repo": "dograh-hq/dograh",
+     "path": "api/services/pipecat/spoken_tool_call_guard.py",
+     "note": "Keeps JSON, IDs and markdown out of speech"
+    }
+   ]
+  },
+  {
+   "id": "H9",
+   "layer": "H",
+   "layer_name": "LLM and reasoning",
+   "title": "Grounding: no invented facts",
+   "source": "blueprint",
+   "criteria": [
+    "The agent states places, offices and outcomes only from state or tools",
+    "A check flags unsupported claims before speech"
+   ],
+   "old_concepts": [],
+   "build5_status": "M",
+   "build5_status_name": "missing",
+   "build5_evidence": "Made-up streets and pothole live (L39-L41)",
+   "references": []
+  },
+  {
+   "id": "H10",
+   "layer": "H",
+   "layer_name": "LLM and reasoning",
+   "title": "Critical decisions in code, not the model",
+   "source": "blueprint",
+   "criteria": [
+    "Consent, safety escalation, confirmation and dispatch are decided by code",
+    "Tests show the model can't trigger these actions by saying words that look like approval"
+   ],
+   "old_concepts": [],
+   "build5_status": "B",
+   "build5_status_name": "built, unverified",
+   "build5_evidence": "Orchestrator gates; seal accepted 'சரி' live (E2/L11)",
+   "references": []
+  },
+  {
+   "id": "H11",
+   "layer": "H",
+   "layer_name": "LLM and reasoning",
+   "title": "Token and cost accounting per call",
+   "source": "blueprint",
+   "criteria": [
+    "Tokens and cost per call and per stage are recorded",
+    "Per-call token spend is visible in the call review and summed per day"
+   ],
+   "old_concepts": [],
+   "build5_status": "P",
+   "build5_status_name": "partial",
+   "build5_evidence": "Cost controller with manual amounts",
+   "references": []
+  },
+  {
+   "id": "I1",
+   "layer": "I",
+   "layer_name": "Tools, actions and integrations",
+   "title": "Tool registry with schemas and versions",
+   "source": "blueprint",
+   "criteria": [
+    "Each tool has an input/output schema and version",
+    "Unknown tools are refused"
+   ],
+   "old_concepts": [],
+   "build5_status": "P",
+   "build5_status_name": "partial",
+   "build5_evidence": "mcp_and_tools.py",
+   "references": []
+  },
+  {
+   "id": "I2",
+   "layer": "I",
+   "layer_name": "Tools, actions and integrations",
+   "title": "Blocking vs background tools with narration",
+   "source": "blueprint",
+   "criteria": [
+    "Each tool is marked blocking or background",
+    "Waits over 500 ms get one short spoken bridge",
+    "Background tools report started, progress, final and cancelled, and the model can cancel them"
+   ],
+   "old_concepts": [
+    "C34",
+    "C35",
+    "C37",
+    "C39"
+   ],
+   "build5_status": "P",
+   "build5_status_name": "partial",
+   "build5_evidence": "Policy registry; narration untested live",
+   "references": [
+    {
+     "repo": "pipecat-ai/pipecat",
+     "path": "function calling (cancel_on_interruption=False)",
+     "note": "Background tools, per-tool timeout, LLM-callable cancel (oss-frameworks)"
+    }
+   ]
+  },
+  {
+   "id": "I3",
+   "layer": "I",
+   "layer_name": "Tools, actions and integrations",
+   "title": "Idempotent side effects",
+   "source": "blueprint",
+   "criteria": [
+    "Every external action carries an idempotency key; repeats don't duplicate",
+    "Each side effect leaves a stored receipt keyed so retries never repeat it"
+   ],
+   "old_concepts": [
+    "C38"
+   ],
+   "build5_status": "P",
+   "build5_status_name": "partial",
+   "build5_evidence": "Keys exist in store",
+   "references": [
+    {
+     "repo": "dograh-hq/dograh",
+     "path": "api/db/models.py (ToolMutationReceiptModel)",
+     "note": "Side-effect receipts for idempotency (oss-platforms)"
+    }
+   ]
+  },
+  {
+   "id": "I4",
+   "layer": "I",
+   "layer_name": "Tools, actions and integrations",
+   "title": "Tools visible only when allowed",
+   "source": "blueprint",
+   "criteria": [
+    "Action tools are hidden until code-checked prerequisites hold",
+    "A test asks for a hidden tool and gets refused"
+   ],
+   "old_concepts": [
+    "C32"
+   ],
+   "build5_status": "B",
+   "build5_status_name": "built, unverified",
+   "build5_evidence": "State-scoped visibility",
+   "references": []
+  },
+  {
+   "id": "I5",
+   "layer": "I",
+   "layer_name": "Tools, actions and integrations",
+   "title": "Stale results dropped",
+   "source": "blueprint",
+   "criteria": [
+    "Results from an old epoch are discarded",
+    "Dropped stale results are counted"
+   ],
+   "old_concepts": [
+    "C41"
+   ],
+   "build5_status": "B",
+   "build5_status_name": "built, unverified",
+   "build5_evidence": "Epoch checks",
+   "references": []
+  },
+  {
+   "id": "I6",
+   "layer": "I",
+   "layer_name": "Tools, actions and integrations",
+   "title": "Timeouts, retries and circuit breakers per tool",
+   "source": "blueprint",
+   "criteria": [
+    "Each tool has a timeout, retry policy and breaker",
+    "A slow tool times out and the caller hears an honest message"
+   ],
+   "old_concepts": [],
+   "build5_status": "M",
+   "build5_status_name": "missing",
+   "build5_evidence": "Not present",
+   "references": []
+  },
+  {
+   "id": "I7",
+   "layer": "I",
+   "layer_name": "Tools, actions and integrations",
+   "title": "Human approval for risky tools",
+   "source": "blueprint",
+   "criteria": [
+    "Tools marked risky wait for approval and time out safely",
+    "Approvals record who approved and when"
+   ],
+   "old_concepts": [],
+   "build5_status": "P",
+   "build5_status_name": "partial",
+   "build5_evidence": "MCP approve endpoint",
+   "references": [
+    {
+     "repo": "openai/openai-agents-python",
+     "path": "src/agents/realtime/session.py (_maybe_request_tool_approval)",
+     "note": "Tool waits for human approval (oss-platforms)"
+    }
+   ]
+  },
+  {
+   "id": "I8",
+   "layer": "I",
+   "layer_name": "Tools, actions and integrations",
+   "title": "Outbound webhooks done properly",
+   "source": "blueprint",
+   "criteria": [
+    "Signed payloads, retries with backoff, dead-letter queue",
+    "The webhook payload is frozen at enqueue, secrets are resolved at send time, and failures end in a dead-letter state"
+   ],
+   "old_concepts": [],
+   "build5_status": "P",
+   "build5_status_name": "partial",
+   "build5_evidence": "Webhook tool without signing or retries",
+   "references": [
+    {
+     "repo": "dograh-hq/dograh",
+     "path": "api/tasks/webhook_delivery.py, WebhookDeliveryModel",
+     "note": "Durable outbox, idempotency key, dead letter (oss-platforms)"
+    }
+   ]
+  },
+  {
+   "id": "I9",
+   "layer": "I",
+   "layer_name": "Tools, actions and integrations",
+   "title": "Side effects off the turn path (outbox worker)",
+   "source": "blueprint",
+   "criteria": [
+    "Dispatch runs in a separate worker; the call never waits on it",
+    "A crash after the call ends still completes dispatch exactly once"
+   ],
+   "old_concepts": [
+    "C57",
+    "C66"
+   ],
+   "build5_status": "S",
+   "build5_status_name": "stub",
+   "build5_evidence": "outbox_worker.process_once called inline in the WebSocket handler",
+   "references": []
+  },
+  {
+   "id": "I10",
+   "layer": "I",
+   "layer_name": "Tools, actions and integrations",
+   "title": "Sandbox never reported as success",
+   "source": "blueprint",
+   "criteria": [
+    "Test or sandbox sends are labelled as such everywhere, never as verified",
+    "The studio, the citizen and the receipt all show 'test' for sandbox sends"
+   ],
+   "old_concepts": [
+    "C55"
+   ],
+   "build5_status": "S",
+   "build5_status_name": "stub",
+   "build5_evidence": "Sandbox modes mint SBX receipts and set VERIFIED (post_call/outbox_worker.py)",
+   "references": []
+  },
+  {
+   "id": "J1",
+   "layer": "J",
+   "layer_name": "Knowledge and memory",
+   "title": "Knowledge base with sources and dates",
+   "source": "blueprint",
+   "criteria": [
+    "Answers to factual questions cite a source and its date",
+    "Out-of-date sources are flagged"
+   ],
+   "old_concepts": [],
+   "build5_status": "M",
+   "build5_status_name": "missing",
+   "build5_evidence": "No retrieval",
+   "references": [
+    {
+     "repo": "dograh-hq/dograh",
+     "path": "api/tasks/knowledge_base_processing.py",
+     "note": "Docling + embeddings"
+    },
+    {
+     "repo": "bolna-ai/bolna",
+     "path": "bolna/agent_types/knowledgebase_agent.py",
+     "note": "RAG with reranker"
+    }
+   ]
+  },
+  {
+   "id": "J2",
+   "layer": "J",
+   "layer_name": "Knowledge and memory",
+   "title": "Reference data as reviewed, versioned packs",
+   "source": "blueprint",
+   "criteria": [
+    "Catalogues (places, offices, channels) are versioned with a reviewer and source per row",
+    "Each pack release has a changelog and can be rolled back"
+   ],
+   "old_concepts": [
+    "C25"
+   ],
+   "build5_status": "P",
+   "build5_status_name": "partial",
+   "build5_evidence": "JSON catalogues without review fields (W1 in iteration 6)",
+   "references": []
+  },
+  {
+   "id": "J3",
+   "layer": "J",
+   "layer_name": "Knowledge and memory",
+   "title": "Memory across calls with consent and expiry",
+   "source": "blueprint",
+   "criteria": [
+    "Caller memory is opt-in, scoped and expires",
+    "A caller can ask what's remembered and have it deleted"
+   ],
+   "old_concepts": [
+    "C58"
+   ],
+   "build5_status": "P",
+   "build5_status_name": "partial",
+   "build5_evidence": "Memory endpoint; no expiry policy",
+   "references": []
+  },
+  {
+   "id": "J4",
+   "layer": "J",
+   "layer_name": "Knowledge and memory",
+   "title": "Staleness checks on external data",
+   "source": "blueprint",
+   "criteria": [
+    "Contact data is re-verified on a schedule; failures alert",
+    "Last-verified date is stored per contact and shown to operators"
+   ],
+   "old_concepts": [],
+   "build5_status": "M",
+   "build5_status_name": "missing",
+   "build5_evidence": "None",
+   "references": []
+  },
+  {
+   "id": "K1",
+   "layer": "K",
+   "layer_name": "Speech synthesis",
+   "title": "Streaming TTS with fast first audio",
+   "source": "blueprint",
+   "criteria": [
+    "First audio within 300 ms of the first phrase being ready",
+    "Time to first audio is tracked per provider and voice"
+   ],
+   "old_concepts": [
+    "C48"
+   ],
+   "build5_status": "P",
+   "build5_status_name": "partial",
+   "build5_evidence": "TTS streams, but only after the full LLM reply",
+   "references": []
+  },
+  {
+   "id": "K2",
+   "layer": "K",
+   "layer_name": "Speech synthesis",
+   "title": "Text normalisation for speech",
+   "source": "blueprint",
+   "criteria": [
+    "Numbers, abbreviations and scripts are converted for the voice",
+    "Text normalisation is a versioned deterministic grammar with tests, separate from inverse normalisation"
+   ],
+   "old_concepts": [
+    "C46",
+    "C47"
+   ],
+   "build5_status": "B",
+   "build5_status_name": "built, unverified",
+   "build5_evidence": "speech_normalizer.py",
+   "references": [
+    {
+     "repo": "NVIDIA/NeMo-text-processing",
+     "path": "hi / hi_en grammars",
+     "note": "Template for a ta / ta_en grammar; no Tamil yet (oss-speech)"
+    },
+    {
+     "repo": "pipecat-ai/pipecat",
+     "path": "text transforms",
+     "note": "Modular number/date/phone transforms, English-centred (oss-frameworks)"
+    }
+   ]
+  },
+  {
+   "id": "K3",
+   "layer": "K",
+   "layer_name": "Speech synthesis",
+   "title": "Pronunciation lexicon",
+   "source": "blueprint",
+   "criteria": [
+    "A managed lexicon for names and places, with tests",
+    "Lexicon entries are tested by listening or phoneme checks per release"
+   ],
+   "old_concepts": [
+    "C47"
+   ],
+   "build5_status": "P",
+   "build5_status_name": "partial",
+   "build5_evidence": "Landmark maps only",
+   "references": [
+    {
+     "repo": "bolna-ai/bolna",
+     "path": "bolna/models.py (PronunciationRule)",
+     "note": "Pronunciation dictionary"
+    }
+   ]
+  },
+  {
+   "id": "K4",
+   "layer": "K",
+   "layer_name": "Speech synthesis",
+   "title": "Pace and prosody per segment",
+   "source": "blueprint",
+   "criteria": [
+    "Critical read-backs can be slower; pace is configurable",
+    "Read-back pace and normal pace are separate settings"
+   ],
+   "old_concepts": [
+    "C49"
+   ],
+   "build5_status": "B",
+   "build5_status_name": "built, unverified",
+   "build5_evidence": "speaking_rate",
+   "references": []
+  },
+  {
+   "id": "K5",
+   "layer": "K",
+   "layer_name": "Speech synthesis",
+   "title": "Know what the caller actually heard",
+   "source": "blueprint",
+   "criteria": [
+    "On interruption, the conversation history keeps only the words that were played",
+    "The played-word boundary comes from client playback marks, not server send time"
+   ],
+   "old_concepts": [],
+   "build5_status": "M",
+   "build5_status_name": "missing",
+   "build5_evidence": "Full reply stays in history",
+   "references": []
+  },
+  {
+   "id": "K6",
+   "layer": "K",
+   "layer_name": "Speech synthesis",
+   "title": "Cache fixed phrases",
+   "source": "blueprint",
+   "criteria": [
+    "Greeting and common prompts are cached audio",
+    "Human-recorded clips for greetings and transitions are versioned with the agent"
+   ],
+   "old_concepts": [],
+   "build5_status": "M",
+   "build5_status_name": "missing",
+   "build5_evidence": "None",
+   "references": [
+    {
+     "repo": "dograh-hq/dograh",
+     "path": "api/services/pipecat/tts_cache/, WorkflowRecordingModel",
+     "note": "TTS cache and recorded prompt clips"
+    }
+   ]
+  },
+  {
+   "id": "K7",
+   "layer": "K",
+   "layer_name": "Speech synthesis",
+   "title": "Consistent voice across fallback providers",
+   "source": "blueprint",
+   "criteria": [
+    "A fallback TTS voice is chosen to match; switches are logged",
+    "A fallback voice is tested for the same language and gender as the primary"
+   ],
+   "old_concepts": [],
+   "build5_status": "M",
+   "build5_status_name": "missing",
+   "build5_evidence": "None",
+   "references": []
+  },
+  {
+   "id": "K8",
+   "layer": "K",
+   "layer_name": "Speech synthesis",
+   "title": "Clean audio output",
+   "source": "blueprint",
+   "criteria": [
+    "No static, clipping or wrong sample rate; tested by a codec probe",
+    "Every TTS provider's output passes a probe for format, level and clipping in CI"
+   ],
+   "old_concepts": [],
+   "build5_status": "P",
+   "build5_status_name": "partial",
+   "build5_evidence": "MP3-as-PCM fixed after build 4 (L1); not re-verified live",
+   "references": []
+  },
+  {
+   "id": "L1",
+   "layer": "L",
+   "layer_name": "Orchestration runtime and session",
+   "title": "Concurrent pipeline: listening never blocks on speaking",
+   "source": "blueprint",
+   "criteria": [
+    "Input, processing and output run as separate tasks with queues",
+    "Input frames are read while TTS is being sent"
+   ],
+   "old_concepts": [
+    "C17"
+   ],
+   "build5_status": "S",
+   "build5_status_name": "stub",
+   "build5_evidence": "One receive loop awaits ASR, LLM and the full TTS send inline (api/app.py voice_websocket)",
+   "references": [
+    {
+     "repo": "pipecat-ai/pipecat",
+     "path": "src/pipecat/pipeline/",
+     "note": "Frame pipeline with separate input, processing and output tasks (oss-frameworks)"
+    }
+   ]
+  },
+  {
+   "id": "L2",
+   "layer": "L",
+   "layer_name": "Orchestration runtime and session",
+   "title": "Cancellation across stages",
+   "source": "blueprint",
+   "criteria": [
+    "An interruption cancels ASR finalise, LLM, TTS and pending tools for that epoch",
+    "Cancelled work is confirmed stopped (no late audio, no late tool calls) in tests"
+   ],
+   "old_concepts": [
+    "C16"
+   ],
+   "build5_status": "P",
+   "build5_status_name": "partial",
+   "build5_evidence": "Epoch bump; in-flight awaits aren't cancelled",
+   "references": [
+    {
+     "repo": "huggingface/speech-to-speech",
+     "path": "",
+     "note": "Generation counter drops stale output across threads (oss-frameworks)"
+    }
+   ]
+  },
+  {
+   "id": "L3",
+   "layer": "L",
+   "layer_name": "Orchestration runtime and session",
+   "title": "Session state outside the process",
+   "source": "blueprint",
+   "criteria": [
+    "Session state lives in a shared store so another worker can resume it",
+    "Killing a worker mid-call loses at most the current turn"
+   ],
+   "old_concepts": [],
+   "build5_status": "M",
+   "build5_status_name": "missing",
+   "build5_evidence": "Coordinators in a Python dict",
+   "references": []
+  },
+  {
+   "id": "L4",
+   "layer": "L",
+   "layer_name": "Orchestration runtime and session",
+   "title": "History trimmed to what was heard",
+   "source": "blueprint",
+   "criteria": [
+    "After interruption, history and slots reflect only played audio",
+    "The LLM's next turn doesn't refer to words the caller never heard"
+   ],
+   "old_concepts": [],
+   "build5_status": "M",
+   "build5_status_name": "missing",
+   "build5_evidence": "Not done",
+   "references": []
+  },
+  {
+   "id": "L5",
+   "layer": "L",
+   "layer_name": "Orchestration runtime and session",
+   "title": "Config pinned per call",
+   "source": "blueprint",
+   "criteria": [
+    "A call uses one config version from start to end; it's recorded",
+    "The call record pins the config version and the resolved model settings"
+   ],
+   "old_concepts": [],
+   "build5_status": "M",
+   "build5_status_name": "missing",
+   "build5_evidence": "Global mutable config",
+   "references": [
+    {
+     "repo": "dograh-hq/dograh",
+     "path": "WorkflowRunModel.model_configuration_snapshot",
+     "note": "Config frozen per call (oss-platforms)"
+    }
+   ]
+  },
+  {
+   "id": "L6",
+   "layer": "L",
+   "layer_name": "Orchestration runtime and session",
+   "title": "Admission control and concurrency caps",
+   "source": "blueprint",
+   "criteria": [
+    "Calls over capacity get a polite busy message, not degraded audio",
+    "A worker at capacity rejects fast so the client can try another"
+   ],
+   "old_concepts": [
+    "C65"
+   ],
+   "build5_status": "P",
+   "build5_status_name": "partial",
+   "build5_evidence": "Caps in ops controls; not enforced on WebSocket accept",
+   "references": [
+    {
+     "repo": "dograh-hq/dograh",
+     "path": "api/services/call_concurrency/service.py",
+     "note": "Per-org slots in Redis, default 10"
+    },
+    {
+     "repo": "kyutai-labs/unmute",
+     "path": "unmute/service_discovery.py",
+     "note": "Full instance rejects fast; try next"
+    }
+   ]
+  },
+  {
+   "id": "L7",
+   "layer": "L",
+   "layer_name": "Orchestration runtime and session",
+   "title": "Graceful drain on deploy",
+   "source": "blueprint",
+   "criteria": [
+    "A deploy waits for live calls or hands them over",
+    "Deploys report how many calls they waited for or moved"
+   ],
+   "old_concepts": [
+    "C65"
+   ],
+   "build5_status": "M",
+   "build5_status_name": "missing",
+   "build5_evidence": "None",
+   "references": [
+    {
+     "repo": "livekit/agents",
+     "path": "livekit-agents/livekit/agents/worker.py",
+     "note": "Drain on SIGTERM, drain_timeout 3600 s (oss-telephony-infra)"
+    }
+   ]
+  },
+  {
+   "id": "L8",
+   "layer": "L",
+   "layer_name": "Orchestration runtime and session",
+   "title": "Call time limits and heartbeats",
+   "source": "blueprint",
+   "criteria": [
+    "Max call length, idle timeout and heartbeat timeout are enforced",
+    "Each limit ends the call with a spoken reason and a reason code"
+   ],
+   "old_concepts": [],
+   "build5_status": "P",
+   "build5_status_name": "partial",
+   "build5_evidence": "Ping/pong only",
+   "references": []
+  },
+  {
+   "id": "L9",
+   "layer": "L",
+   "layer_name": "Orchestration runtime and session",
+   "title": "Event log that can replay a whole call",
+   "source": "blueprint",
+   "criteria": [
+    "Every frame decision and stage event is logged so the call can be replayed",
+    "A replay of a stored call reproduces the same decisions"
+   ],
+   "old_concepts": [
+    "C61"
+   ],
+   "build5_status": "P",
+   "build5_status_name": "partial",
+   "build5_evidence": "Diagnostic events; replay partial",
+   "references": []
+  },
+  {
+   "id": "M1",
+   "layer": "M",
+   "layer_name": "Latency engineering",
+   "title": "Latency budget per stage",
+   "source": "blueprint",
+   "criteria": [
+    "A written budget per stage (capture, endpoint, ASR, LLM first token, TTS first byte, network, playback)",
+    "Latency and silence thresholds are set from human-labelled calls, not guessed"
+   ],
+   "old_concepts": [
+    "C62"
+   ],
+   "build5_status": "P",
+   "build5_status_name": "partial",
+   "build5_evidence": "Docs mention targets; not enforced",
+   "references": []
+  },
+  {
+   "id": "M2",
+   "layer": "M",
+   "layer_name": "Latency engineering",
+   "title": "Measured from the caller's ear",
+   "source": "blueprint",
+   "criteria": [
+    "End of caller speech to first agent audio is measured on the client clock",
+    "The metric is reported per network type and device"
+   ],
+   "old_concepts": [
+    "C59"
+   ],
+   "build5_status": "B",
+   "build5_status_name": "built, unverified",
+   "build5_evidence": "Harness measures; median 1.3 s on build 4",
+   "references": [
+    {
+     "repo": "pipecat-ai/pipecat",
+     "path": "user_bot_latency_observer",
+     "note": "User-stop to bot-start per service, server clock only (oss-frameworks)"
+    }
+   ]
+  },
+  {
+   "id": "M3",
+   "layer": "M",
+   "layer_name": "Latency engineering",
+   "title": "Percentiles per stage and provider",
+   "source": "blueprint",
+   "criteria": [
+    "p50/p95/p99 per stage are tracked and alert on regressions",
+    "A regression of p95 by more than a set margin fails the release gate"
+   ],
+   "old_concepts": [],
+   "build5_status": "P",
+   "build5_status_name": "partial",
+   "build5_evidence": "Histograms; no alerting",
+   "references": []
+  },
+  {
+   "id": "M4",
+   "layer": "M",
+   "layer_name": "Latency engineering",
+   "title": "Warm connections",
+   "source": "blueprint",
+   "criteria": [
+    "Provider connections are pooled and kept warm",
+    "Cold-start and warm latency are reported separately"
+   ],
+   "old_concepts": [],
+   "build5_status": "M",
+   "build5_status_name": "missing",
+   "build5_evidence": "Cold client per request",
+   "references": []
+  },
+  {
+   "id": "M5",
+   "layer": "M",
+   "layer_name": "Latency engineering",
+   "title": "Speculative and parallel work",
+   "source": "blueprint",
+   "criteria": [
+    "LLM can start on a stable partial and be cancelled if the turn continues",
+    "Speculative generation has a retry cap and a maximum caller-speech length"
+   ],
+   "old_concepts": [
+    "C36"
+   ],
+   "build5_status": "M",
+   "build5_status_name": "missing",
+   "build5_evidence": "Sequential",
+   "references": [
+    {
+     "repo": "livekit/agents",
+     "path": "preemptive generation",
+     "note": "On by default, 3 retries, 10 s cap (oss-frameworks)"
+    }
+   ]
+  },
+  {
+   "id": "M6",
+   "layer": "M",
+   "layer_name": "Latency engineering",
+   "title": "Region placement",
+   "source": "blueprint",
+   "criteria": [
+    "Servers are near callers and providers; RTT measured",
+    "A network map lists carrier, media server, worker and model endpoints per region with measured RTT"
+   ],
+   "old_concepts": [],
+   "build5_status": "P",
+   "build5_status_name": "partial",
+   "build5_evidence": "bom1 for the old branch; build 5 undeployed",
+   "references": []
+  },
+  {
+   "id": "M7",
+   "layer": "M",
+   "layer_name": "Latency engineering",
+   "title": "Fillers only when a wait is long",
+   "source": "blueprint",
+   "criteria": [
+    "A filler plays only if a stage exceeds its budget",
+    "Filler frequency per call is capped and measured"
+   ],
+   "old_concepts": [
+    "C39"
+   ],
+   "build5_status": "P",
+   "build5_status_name": "partial",
+   "build5_evidence": "Rule exists",
+   "references": []
+  },
+  {
+   "id": "N1",
+   "layer": "N",
+   "layer_name": "Safety, guardrails and abuse",
+   "title": "Emergency detection with deterministic escalation",
+   "source": "blueprint",
+   "criteria": [
+    "Hazard words trigger a fixed escalation path in every state",
+    "An emergency still creates a record"
+   ],
+   "old_concepts": [
+    "C52"
+   ],
+   "build5_status": "P",
+   "build5_status_name": "partial",
+   "build5_evidence": "Keyword table; P0 made no case live (L-series)",
+   "references": []
+  },
+  {
+   "id": "N2",
+   "layer": "N",
+   "layer_name": "Safety, guardrails and abuse",
+   "title": "Prompt injection through speech or data",
+   "source": "blueprint",
+   "criteria": [
+    "Spoken or tool-returned instructions can't change agent rules; tested with an attack set",
+    "Tool and knowledge-base content is treated as data and can't change instructions"
+   ],
+   "old_concepts": [],
+   "build5_status": "M",
+   "build5_status_name": "missing",
+   "build5_evidence": "Nothing",
+   "references": []
+  },
+  {
+   "id": "N3",
+   "layer": "N",
+   "layer_name": "Safety, guardrails and abuse",
+   "title": "Checks before speech",
+   "source": "blueprint",
+   "criteria": [
+    "Harmful content, PII leaks and policy breaks are blocked before TTS",
+    "Blocked outputs are logged with the reason and replaced by a safe reply"
+   ],
+   "old_concepts": [],
+   "build5_status": "P",
+   "build5_status_name": "partial",
+   "build5_evidence": "Some normaliser checks",
+   "references": [
+    {
+     "repo": "openai/openai-realtime-agents",
+     "path": "src/app/agentConfigs/guardrails.ts",
+     "note": "Output classifier with corrective message"
+    },
+    {
+     "repo": "openai/openai-agents-python",
+     "path": "RealtimeGuardrailsSettings",
+     "note": "Guardrails every 100 characters"
+    }
+   ]
+  },
+  {
+   "id": "N4",
+   "layer": "N",
+   "layer_name": "Safety, guardrails and abuse",
+   "title": "Rate limits and spam per caller",
+   "source": "blueprint",
+   "criteria": [
+    "Per-identity limits that survive restarts",
+    "Limits are enforced before expensive work (ASR, LLM) starts"
+   ],
+   "old_concepts": [
+    "C78"
+   ],
+   "build5_status": "P",
+   "build5_status_name": "partial",
+   "build5_evidence": "In-memory counters",
+   "references": []
+  },
+  {
+   "id": "N5",
+   "layer": "N",
+   "layer_name": "Safety, guardrails and abuse",
+   "title": "Social engineering resistance",
+   "source": "blueprint",
+   "criteria": [
+    "The agent refuses to reveal other callers' data or change records without verification",
+    "Attempts to get other people's data are in the red-team set"
+   ],
+   "old_concepts": [],
+   "build5_status": "M",
+   "build5_status_name": "missing",
+   "build5_evidence": "Untested",
+   "references": []
+  },
+  {
+   "id": "N6",
+   "layer": "N",
+   "layer_name": "Safety, guardrails and abuse",
+   "title": "Runaway cost protection",
+   "source": "blueprint",
+   "criteria": [
+    "Per-call and per-day spend caps stop loops and very long calls",
+    "Hitting a cap ends the call politely and alerts"
+   ],
+   "old_concepts": [
+    "C78"
+   ],
+   "build5_status": "P",
+   "build5_status_name": "partial",
+   "build5_evidence": "Budget value; not wired to providers",
+   "references": []
+  },
+  {
+   "id": "N7",
+   "layer": "N",
+   "layer_name": "Safety, guardrails and abuse",
+   "title": "Red-team suite each release",
+   "source": "blueprint",
+   "criteria": [
+    "A fixed attack set runs before every release",
+    "Red-team results are kept per release and regressions block release"
+   ],
+   "old_concepts": [],
+   "build5_status": "M",
+   "build5_status_name": "missing",
+   "build5_evidence": "None",
+   "references": []
+  },
+  {
+   "id": "O1",
+   "layer": "O",
+   "layer_name": "Security, identity, privacy and compliance",
+   "title": "Authenticated sessions",
+   "source": "blueprint",
+   "criteria": [
+    "Sessions are created by the server with a token; clients can't pick or join another session ID",
+    "Session tokens expire and are bound to the connection that created them"
+   ],
+   "old_concepts": [],
+   "build5_status": "M",
+   "build5_status_name": "missing",
+   "build5_evidence": "Client-chosen session_id in the WebSocket URL; no auth",
+   "references": []
+  },
+  {
+   "id": "O2",
+   "layer": "O",
+   "layer_name": "Security, identity, privacy and compliance",
+   "title": "Operator login and role checks that fail closed",
+   "source": "blueprint",
+   "criteria": [
+    "Studio routes need a real identity; missing config denies access",
+    "Every studio route has a test that it denies without credentials"
+   ],
+   "old_concepts": [
+    "C58"
+   ],
+   "build5_status": "S",
+   "build5_status_name": "stub",
+   "build5_evidence": "RBAC trusts a role header and passes when OVD_OPS_API_KEY is unset (core/security.py)",
+   "references": []
+  },
+  {
+   "id": "O3",
+   "layer": "O",
+   "layer_name": "Security, identity, privacy and compliance",
+   "title": "Secrets management",
+   "source": "blueprint",
+   "criteria": [
+    "No default secrets in compose; secrets come from a manager and rotate",
+    "Startup fails if a required secret is missing or still a default"
+   ],
+   "old_concepts": [],
+   "build5_status": "S",
+   "build5_status_name": "stub",
+   "build5_evidence": "Defaults: changeme_in_prod, Grafana admin/admin, replace_with_hmac_secret",
+   "references": []
+  },
+  {
+   "id": "O4",
+   "layer": "O",
+   "layer_name": "Security, identity, privacy and compliance",
+   "title": "Encryption in transit and at rest",
+   "source": "blueprint",
+   "criteria": [
+    "TLS everywhere; database and recordings encrypted at rest",
+    "Recordings and transcripts are encrypted with keys outside the database"
+   ],
+   "old_concepts": [],
+   "build5_status": "M",
+   "build5_status_name": "missing",
+   "build5_evidence": "None configured",
+   "references": []
+  },
+  {
+   "id": "O5",
+   "layer": "O",
+   "layer_name": "Security, identity, privacy and compliance",
+   "title": "PII redaction before models and logs",
+   "source": "blueprint",
+   "criteria": [
+    "Phone numbers, IDs and names are masked before the LLM and in traces",
+    "Redaction recall is measured on spoken digits and names in the product's languages"
+   ],
+   "old_concepts": [
+    "C53"
+   ],
+   "build5_status": "B",
+   "build5_status_name": "built, unverified",
+   "build5_evidence": "privacy_firewall.py",
+   "references": []
+  },
+  {
+   "id": "O6",
+   "layer": "O",
+   "layer_name": "Security, identity, privacy and compliance",
+   "title": "Consent capture, withdrawal and wipe",
+   "source": "blueprint",
+   "criteria": [
+    "Consent is recorded with time and wording; withdrawal wipes data and is verified",
+    "Consent wording version is stored with each record"
+   ],
+   "old_concepts": [
+    "C50"
+   ],
+   "build5_status": "B",
+   "build5_status_name": "built, unverified",
+   "build5_evidence": "Consent and wipe paths",
+   "references": []
+  },
+  {
+   "id": "O7",
+   "layer": "O",
+   "layer_name": "Security, identity, privacy and compliance",
+   "title": "Retention and deletion jobs",
+   "source": "blueprint",
+   "criteria": [
+    "Each data type has a retention period and a job that deletes it, checked by tests",
+    "A deletion request removes data from every store, including backups by their expiry"
+   ],
+   "old_concepts": [
+    "C79"
+   ],
+   "build5_status": "P",
+   "build5_status_name": "partial",
+   "build5_evidence": "Policy text; no job",
+   "references": []
+  },
+  {
+   "id": "O8",
+   "layer": "O",
+   "layer_name": "Security, identity, privacy and compliance",
+   "title": "Audit log",
+   "source": "blueprint",
+   "criteria": [
+    "Operator and agent actions are logged append-only",
+    "Who listened to a recording or exported data is logged"
+   ],
+   "old_concepts": [
+    "C79"
+   ],
+   "build5_status": "P",
+   "build5_status_name": "partial",
+   "build5_evidence": "Config revisions; not tamper-evident",
+   "references": []
+  },
+  {
+   "id": "O9",
+   "layer": "O",
+   "layer_name": "Security, identity, privacy and compliance",
+   "title": "Data residency and processor list",
+   "source": "blueprint",
+   "criteria": [
+    "A list of every vendor that receives audio or text, with region and terms",
+    "Each processor has a signed data agreement or recorded terms"
+   ],
+   "old_concepts": [],
+   "build5_status": "M",
+   "build5_status_name": "missing",
+   "build5_evidence": "None",
+   "references": []
+  },
+  {
+   "id": "O10",
+   "layer": "O",
+   "layer_name": "Security, identity, privacy and compliance",
+   "title": "Caller verification fit to risk",
+   "source": "blueprint",
+   "criteria": [
+    "Phone-possession OTP where actions need it; no ID numbers collected by voice",
+    "OTP attempts are rate-limited and never read aloud in full"
+   ],
+   "old_concepts": [
+    "C51"
+   ],
+   "build5_status": "P",
+   "build5_status_name": "partial",
+   "build5_evidence": "OTP stub",
+   "references": []
+  },
+  {
+   "id": "O11",
+   "layer": "O",
+   "layer_name": "Security, identity, privacy and compliance",
+   "title": "Web security basics",
+   "source": "blueprint",
+   "criteria": [
+    "CORS limited to known origins; upload size and type checked; inputs validated",
+    "Security headers and request size limits are tested"
+   ],
+   "old_concepts": [],
+   "build5_status": "S",
+   "build5_status_name": "stub",
+   "build5_evidence": "CORS allow_origins=['*'] with credentials",
+   "references": []
+  },
+  {
+   "id": "O12",
+   "layer": "O",
+   "layer_name": "Security, identity, privacy and compliance",
+   "title": "Supply-chain security",
+   "source": "blueprint",
+   "criteria": [
+    "Pinned dependencies with a lockfile, SBOM and vulnerability scan in CI",
+    "Builds fail on known critical vulnerabilities"
+   ],
+   "old_concepts": [],
+   "build5_status": "M",
+   "build5_status_name": "missing",
+   "build5_evidence": "requirements.txt uses >= ranges; npm install without lockfile",
+   "references": []
+  },
+  {
+   "id": "O13",
+   "layer": "O",
+   "layer_name": "Security, identity, privacy and compliance",
+   "title": "Voice spoofing awareness",
+   "source": "blueprint",
+   "criteria": [
+    "No decision relies on voice identity alone",
+    "Identity-changing actions use a second factor, not voice"
+   ],
+   "old_concepts": [],
+   "build5_status": "N",
+   "build5_status_name": "not needed yet",
+   "build5_evidence": "No voice biometrics planned",
+   "references": []
+  },
+  {
+   "id": "O14",
+   "layer": "O",
+   "layer_name": "Security, identity, privacy and compliance",
+   "title": "Regulatory map with an owner",
+   "source": "blueprint",
+   "criteria": [
+    "Each applicable law and rule is mapped to controls and reviewed",
+    "Each control in the map names an owner and a review date"
+   ],
+   "old_concepts": [
+    "C50"
+   ],
+   "build5_status": "P",
+   "build5_status_name": "partial",
+   "build5_evidence": "Privacy doc; DPDP review pending (W9)",
+   "references": []
+  },
+  {
+   "id": "P1",
+   "layer": "P",
+   "layer_name": "Data platform",
+   "title": "One event schema for calls, turns and stages",
+   "source": "blueprint",
+   "criteria": [
+    "All components emit the same versioned event schema",
+    "Event payloads are small, hold no transcript text, and keys are only added, never renamed"
+   ],
+   "old_concepts": [],
+   "build5_status": "P",
+   "build5_status_name": "partial",
+   "build5_evidence": "Several ad hoc event shapes",
+   "references": [
+    {
+     "repo": "dograh-hq/dograh",
+     "path": "api/services/observability/call_events/events.py",
+     "note": "Stable event schema, add-only keys, no transcript text"
+    }
+   ]
+  },
+  {
+   "id": "P2",
+   "layer": "P",
+   "layer_name": "Data platform",
+   "title": "Production database with migrations",
+   "source": "blueprint",
+   "criteria": [
+    "A server database with versioned migrations and connection pooling",
+    "Migrations run in CI against a copy of the production schema"
+   ],
+   "old_concepts": [
+    "C57"
+   ],
+   "build5_status": "S",
+   "build5_status_name": "stub",
+   "build5_evidence": "SQLite in the app; Postgres container started but unused",
+   "references": []
+  },
+  {
+   "id": "P3",
+   "layer": "P",
+   "layer_name": "Data platform",
+   "title": "Recordings and transcripts in object storage",
+   "source": "blueprint",
+   "criteria": [
+    "Audio in an object store with signed, expiring links and lifecycle rules",
+    "Lifecycle rules delete or archive audio by age"
+   ],
+   "old_concepts": [],
+   "build5_status": "M",
+   "build5_status_name": "missing",
+   "build5_evidence": "None in product",
+   "references": []
+  },
+  {
+   "id": "P4",
+   "layer": "P",
+   "layer_name": "Data platform",
+   "title": "Labelling workflow",
+   "source": "blueprint",
+   "criteria": [
+    "Reviewers can correct transcripts and outcomes; corrections feed datasets",
+    "Label agreement between reviewers is measured"
+   ],
+   "old_concepts": [
+    "C77"
+   ],
+   "build5_status": "P",
+   "build5_status_name": "partial",
+   "build5_evidence": "Feedback flag and promote endpoints",
+   "references": []
+  },
+  {
+   "id": "P5",
+   "layer": "P",
+   "layer_name": "Data platform",
+   "title": "Datasets from production with consent and de-identification",
+   "source": "blueprint",
+   "criteria": [
+    "Only consented, de-identified calls enter datasets; lineage kept",
+    "Each dataset records which calls it came from and the consent basis"
+   ],
+   "old_concepts": [
+    "C25"
+   ],
+   "build5_status": "P",
+   "build5_status_name": "partial",
+   "build5_evidence": "Vocab miner; no consent filter proof",
+   "references": []
+  },
+  {
+   "id": "P6",
+   "layer": "P",
+   "layer_name": "Data platform",
+   "title": "Train and improve loop with a gate and rollback",
+   "source": "blueprint",
+   "criteria": [
+    "A model or vocabulary update ships only if the eval gate passes; rollback is one step",
+    "Every shipped model or pack version links to its eval results"
+   ],
+   "old_concepts": [
+    "C25"
+   ],
+   "build5_status": "P",
+   "build5_status_name": "partial",
+   "build5_evidence": "vocab_trainer gate",
+   "references": []
+  },
+  {
+   "id": "P7",
+   "layer": "P",
+   "layer_name": "Data platform",
+   "title": "Analytics export",
+   "source": "blueprint",
+   "criteria": [
+    "Call facts land in a queryable store for analysis",
+    "The export excludes PII by default"
+   ],
+   "old_concepts": [],
+   "build5_status": "M",
+   "build5_status_name": "missing",
+   "build5_evidence": "None",
+   "references": []
+  },
+  {
+   "id": "Q1",
+   "layer": "Q",
+   "layer_name": "Evaluation and testing",
+   "title": "Unit and contract tests in CI",
+   "source": "blueprint",
+   "criteria": [
+    "Tests run on every change in CI; coverage of core modules is reported",
+    "Coverage of core modules is reported and doesn't drop silently"
+   ],
+   "old_concepts": [],
+   "build5_status": "P",
+   "build5_status_name": "partial",
+   "build5_evidence": "51 tests; no CI config in the zip",
+   "references": []
+  },
+  {
+   "id": "Q2",
+   "layer": "Q",
+   "layer_name": "Evaluation and testing",
+   "title": "Text conversation simulation with golden cases",
+   "source": "blueprint",
+   "criteria": [
+    "Golden dialogues run end to end through the real orchestrator",
+    "Golden cases include repair paths, not only happy paths"
+   ],
+   "old_concepts": [],
+   "build5_status": "B",
+   "build5_status_name": "built, unverified",
+   "build5_evidence": "Golden 35/35, live golden 20/20 (text)",
+   "references": [
+    {
+     "repo": "livekit/agents",
+     "path": "livekit-agents/livekit/agents/voice/run_result.py",
+     "note": "AgentSession.run + RunResult.expect, mock_tools (oss-eval-observability)"
+    }
+   ]
+  },
+  {
+   "id": "Q3",
+   "layer": "Q",
+   "layer_name": "Evaluation and testing",
+   "title": "Audio replay of real recordings",
+   "source": "blueprint",
+   "criteria": [
+    "Real recorded calls replay through the full audio path in CI",
+    "Recordings cover each speaker group and noise condition in the coverage matrix"
+   ],
+   "old_concepts": [
+    "C61"
+   ],
+   "build5_status": "P",
+   "build5_status_name": "partial",
+   "build5_evidence": "Replay harness; synthetic fixtures only in repo",
+   "references": []
+  },
+  {
+   "id": "Q4",
+   "layer": "Q",
+   "layer_name": "Evaluation and testing",
+   "title": "Simulated callers with voices and personas",
+   "source": "blueprint",
+   "criteria": [
+    "LLM-driven callers with varied voices, accents, noise and goals run many calls per release",
+    "Simulated callers include impatient, confused, elderly and noisy personas"
+   ],
+   "old_concepts": [
+    "C76"
+   ],
+   "build5_status": "P",
+   "build5_status_name": "partial",
+   "build5_evidence": "voice_qa_simulator.py, text-level",
+   "references": [
+    {
+     "repo": "pipecat-ai/pipecat",
+     "path": "src/pipecat/evals/ (script.py, simulation.py)",
+     "note": "LLM-persona callers, audio mode with TTS caller, local judge (oss-eval-observability)"
+    }
+   ]
+  },
+  {
+   "id": "Q5",
+   "layer": "Q",
+   "layer_name": "Evaluation and testing",
+   "title": "Turn-taking test suite",
+   "source": "blueprint",
+   "criteria": [
+    "Scripted interruptions, backchannels, pauses and stop words with timing assertions",
+    "Interruptions are injected at a known event plus a delay, so the test is repeatable"
+   ],
+   "old_concepts": [],
+   "build5_status": "M",
+   "build5_status_name": "missing",
+   "build5_evidence": "None",
+   "references": [
+    {
+     "repo": "pipecat-ai/pipecat",
+     "path": "src/pipecat/evals/script.py",
+     "note": "send_after timed barge-in, within_ms budgets (oss-eval-observability)"
+    }
+   ]
+  },
+  {
+   "id": "Q6",
+   "layer": "Q",
+   "layer_name": "Evaluation and testing",
+   "title": "Recognition accuracy (WER/CER) per segment",
+   "source": "blueprint",
+   "criteria": [
+    "WER and CER per language, speaker group and noise level, with a fixed normaliser",
+    "Code-mixed speech has its own normaliser and WER line"
+   ],
+   "old_concepts": [],
+   "build5_status": "M",
+   "build5_status_name": "missing",
+   "build5_evidence": "None",
+   "references": [
+    {
+     "repo": "jitsi/jiwer",
+     "path": "",
+     "note": "WER/CER; Indic normaliser on watchlist (oss-eval-observability)"
+    }
+   ]
+  },
+  {
+   "id": "Q7",
+   "layer": "Q",
+   "layer_name": "Evaluation and testing",
+   "title": "Task success graded by a calibrated judge",
+   "source": "blueprint",
+   "criteria": [
+    "An LLM judge scores outcomes; agreement with human labels is measured",
+    "Judge prompts and models are versioned with the results"
+   ],
+   "old_concepts": [
+    "C62"
+   ],
+   "build5_status": "P",
+   "build5_status_name": "partial",
+   "build5_evidence": "Rubric endpoint; no calibration",
+   "references": [
+    {
+     "repo": "confident-ai/deepeval",
+     "path": "deepeval/metrics/voice/",
+     "note": "~35 voice metrics; 4 s latency default set from human-labelled calls"
+    }
+   ]
+  },
+  {
+   "id": "Q8",
+   "layer": "Q",
+   "layer_name": "Evaluation and testing",
+   "title": "Load and soak tests",
+   "source": "blueprint",
+   "criteria": [
+    "N concurrent calls for an hour with latency and memory tracked",
+    "During load tests a sample of calls is judged for quality, not only checked for errors"
+   ],
+   "old_concepts": [],
+   "build5_status": "M",
+   "build5_status_name": "missing",
+   "build5_evidence": "None",
+   "references": [
+    {
+     "repo": "livekit/livekit-cli",
+     "path": "pkg/loadtester/agentloadtester.go",
+     "note": "lk perf agent-load-test"
+    },
+    {
+     "repo": "SIPp/sipp",
+     "path": "",
+     "note": "SIP load (GPL-2.0)"
+    }
+   ]
+  },
+  {
+   "id": "Q9",
+   "layer": "Q",
+   "layer_name": "Evaluation and testing",
+   "title": "Fault injection",
+   "source": "blueprint",
+   "criteria": [
+    "Provider timeouts, errors and network loss are injected; the agent degrades as designed",
+    "Network faults (latency, drops) are injected in CI with a proxy"
+   ],
+   "old_concepts": [],
+   "build5_status": "M",
+   "build5_status_name": "missing",
+   "build5_evidence": "None",
+   "references": [
+    {
+     "repo": "livekit/agents",
+     "path": ".github/workflows/",
+     "note": "toxiproxy network fault injection in CI (oss-frameworks)"
+    }
+   ]
+  },
+  {
+   "id": "Q10",
+   "layer": "Q",
+   "layer_name": "Evaluation and testing",
+   "title": "Blinded human listening review",
+   "source": "blueprint",
+   "criteria": [
+    "Native listeners rate naturalness and errors on samples each release",
+    "Listeners don't know which version they're rating"
+   ],
+   "old_concepts": [
+    "C63"
+   ],
+   "build5_status": "M",
+   "build5_status_name": "missing",
+   "build5_evidence": "None",
+   "references": []
+  },
+  {
+   "id": "Q11",
+   "layer": "Q",
+   "layer_name": "Evaluation and testing",
+   "title": "Regression gate that blocks release",
+   "source": "blueprint",
+   "criteria": [
+    "A release can't ship if gates fail; gates check real behaviour",
+    "The gate reports which expectations it checked and which it skipped"
+   ],
+   "old_concepts": [],
+   "build5_status": "P",
+   "build5_status_name": "partial",
+   "build5_evidence": "eval_gate.py; gate checked only some expectations (E10 in build 4)",
+   "references": []
+  },
+  {
+   "id": "Q12",
+   "layer": "Q",
+   "layer_name": "Evaluation and testing",
+   "title": "Canary and A/B in production",
+   "source": "blueprint",
+   "criteria": [
+    "A new version takes a slice of traffic and is compared before full rollout",
+    "A share of calls goes to a candidate version and outcomes are compared per variant"
+   ],
+   "old_concepts": [],
+   "build5_status": "M",
+   "build5_status_name": "missing",
+   "build5_evidence": "Rollback endpoint only",
+   "references": [
+    {
+     "repo": "dograh-hq/dograh",
+     "path": "api/services/campaign/traffic_split.py",
+     "note": "A/B across versions"
+    }
+   ]
+  },
+  {
+   "id": "Q13",
+   "layer": "Q",
+   "layer_name": "Evaluation and testing",
+   "title": "Coverage matrix",
+   "source": "blueprint",
+   "criteria": [
+    "Tests cover speakers (gender, age, accent), devices, networks, noise and scenarios, tracked as a matrix",
+    "Empty cells in the matrix are listed in every release report"
+   ],
+   "old_concepts": [],
+   "build5_status": "M",
+   "build5_status_name": "missing",
+   "build5_evidence": "One male speaker, headphones mostly",
+   "references": []
+  },
+  {
+   "id": "Q14",
+   "layer": "Q",
+   "layer_name": "Evaluation and testing",
+   "title": "Gates that can't pass on placeholders",
+   "source": "blueprint",
+   "criteria": [
+    "A gate fails when a component is stubbed or a value is synthetic",
+    "A test injects a stub and the gate must fail"
+   ],
+   "old_concepts": [],
+   "build5_status": "P",
+   "build5_status_name": "partial",
+   "build5_evidence": "Audit found tests passing on placeholders",
+   "references": []
+  },
+  {
+   "id": "R1",
+   "layer": "R",
+   "layer_name": "Observability and analytics",
+   "title": "Traces exported to a tracing backend",
+   "source": "blueprint",
+   "criteria": [
+    "Every call and turn is a trace with stage spans, exported via OpenTelemetry",
+    "A sampled call can be followed from client to every provider in one trace view"
+   ],
+   "old_concepts": [
+    "C60"
+   ],
+   "build5_status": "S",
+   "build5_status_name": "stub",
+   "build5_evidence": "In-memory span ring buffer named OTLP; no exporter or dependency",
+   "references": [
+    {
+     "repo": "open-telemetry/semantic-conventions-genai",
+     "path": "docs/gen-ai/gen-ai-realtime.md",
+     "note": "Realtime session spans, audio tokens; no STT/TTS/EOT names"
+    },
+    {
+     "repo": "langfuse/langfuse",
+     "path": "",
+     "note": "Self-hostable traces; ee/ is commercial"
+    }
+   ]
+  },
+  {
+   "id": "R2",
+   "layer": "R",
+   "layer_name": "Observability and analytics",
+   "title": "Structured, correlated, PII-free logs",
+   "source": "blueprint",
+   "criteria": [
+    "Logs carry call, turn and epoch IDs and contain no PII",
+    "A log scan in CI finds no phone numbers or names in sample logs"
+   ],
+   "old_concepts": [],
+   "build5_status": "P",
+   "build5_status_name": "partial",
+   "build5_evidence": "Diagnostic events",
+   "references": []
+  },
+  {
+   "id": "R3",
+   "layer": "R",
+   "layer_name": "Observability and analytics",
+   "title": "Metrics and dashboards",
+   "source": "blueprint",
+   "criteria": [
+    "Core metrics are scraped and charted",
+    "Dashboards exist for latency, errors, volume and cost"
+   ],
+   "old_concepts": [
+    "C60"
+   ],
+   "build5_status": "B",
+   "build5_status_name": "built, unverified",
+   "build5_evidence": "Prometheus text endpoint; Grafana in compose",
+   "references": []
+  },
+  {
+   "id": "R4",
+   "layer": "R",
+   "layer_name": "Observability and analytics",
+   "title": "Alerts and SLOs",
+   "source": "blueprint",
+   "criteria": [
+    "SLOs for latency and failures with alerts to a person",
+    "Each alert has a runbook link"
+   ],
+   "old_concepts": [],
+   "build5_status": "M",
+   "build5_status_name": "missing",
+   "build5_evidence": "None",
+   "references": []
+  },
+  {
+   "id": "R5",
+   "layer": "R",
+   "layer_name": "Observability and analytics",
+   "title": "Per-call review",
+   "source": "blueprint",
+   "criteria": [
+    "One screen shows audio, transcript, timings, decisions and state per turn",
+    "Operators can jump from any metric spike to the calls behind it"
+   ],
+   "old_concepts": [],
+   "build5_status": "P",
+   "build5_status_name": "partial",
+   "build5_evidence": "Diagnostics JSON; studio port pending",
+   "references": []
+  },
+  {
+   "id": "R6",
+   "layer": "R",
+   "layer_name": "Observability and analytics",
+   "title": "Outcome and funnel analytics",
+   "source": "blueprint",
+   "criteria": [
+    "Funnel from call start to outcome, with drop-off reasons",
+    "Drop-off reasons use the fixed failure kinds"
+   ],
+   "old_concepts": [],
+   "build5_status": "P",
+   "build5_status_name": "partial",
+   "build5_evidence": "Post-call analytics endpoint",
+   "references": []
+  },
+  {
+   "id": "R7",
+   "layer": "R",
+   "layer_name": "Observability and analytics",
+   "title": "Cost per call",
+   "source": "blueprint",
+   "criteria": [
+    "Cost per call by provider and stage, from real usage",
+    "Costs reconcile with provider invoices monthly"
+   ],
+   "old_concepts": [],
+   "build5_status": "P",
+   "build5_status_name": "partial",
+   "build5_evidence": "Manual cost entries",
+   "references": []
+  },
+  {
+   "id": "R8",
+   "layer": "R",
+   "layer_name": "Observability and analytics",
+   "title": "Quality monitoring on live traffic",
+   "source": "blueprint",
+   "criteria": [
+    "A sample of live calls is auto-scored daily; drops alert",
+    "Auto-score agreement with human review is checked on a sample"
+   ],
+   "old_concepts": [],
+   "build5_status": "M",
+   "build5_status_name": "missing",
+   "build5_evidence": "None",
+   "references": []
+  },
+  {
+   "id": "S1",
+   "layer": "S",
+   "layer_name": "Operator studio and release management",
+   "title": "Agent config editor with validation",
+   "source": "blueprint",
+   "criteria": [
+    "Edits are validated before save; invalid configs can't go live",
+    "Validation errors point to the field and explain the fix"
+   ],
+   "old_concepts": [],
+   "build5_status": "P",
+   "build5_status_name": "partial",
+   "build5_evidence": "Config PUT with some validation",
+   "references": []
+  },
+  {
+   "id": "S2",
+   "layer": "S",
+   "layer_name": "Operator studio and release management",
+   "title": "Versions, diffs and environments",
+   "source": "blueprint",
+   "criteria": [
+    "Dev, staging and production configs with diffs and promotion",
+    "Promotion from staging to production copies a tested version, not a live edit"
+   ],
+   "old_concepts": [],
+   "build5_status": "P",
+   "build5_status_name": "partial",
+   "build5_evidence": "Revisions; no environments",
+   "references": [
+    {
+     "repo": "dograh-hq/dograh",
+     "path": "WorkflowDefinitionModel, routes/workflow.py",
+     "note": "Draft/published/archived, publish gate; no environments or rollback"
+    }
+   ]
+  },
+  {
+   "id": "S3",
+   "layer": "S",
+   "layer_name": "Operator studio and release management",
+   "title": "Release path: gate, canary, full, rollback",
+   "source": "blueprint",
+   "criteria": [
+    "Each release passes the gate, runs as canary, then rolls out; rollback is one click",
+    "Rollback has been rehearsed and takes under five minutes"
+   ],
+   "old_concepts": [],
+   "build5_status": "P",
+   "build5_status_name": "partial",
+   "build5_evidence": "Rollback endpoint",
+   "references": []
+  },
+  {
+   "id": "S4",
+   "layer": "S",
+   "layer_name": "Operator studio and release management",
+   "title": "Test panel for text and voice",
+   "source": "blueprint",
+   "criteria": [
+    "Operators can test any version by text or voice before release",
+    "Test calls are marked and kept out of production analytics"
+   ],
+   "old_concepts": [],
+   "build5_status": "B",
+   "build5_status_name": "built, unverified",
+   "build5_evidence": "Live playground",
+   "references": []
+  },
+  {
+   "id": "S5",
+   "layer": "S",
+   "layer_name": "Operator studio and release management",
+   "title": "Change audit and approvals",
+   "source": "blueprint",
+   "criteria": [
+    "Who changed what and who approved it is recorded",
+    "Production changes need a second person's approval"
+   ],
+   "old_concepts": [],
+   "build5_status": "P",
+   "build5_status_name": "partial",
+   "build5_evidence": "Revisions without approver",
+   "references": []
+  },
+  {
+   "id": "S6",
+   "layer": "S",
+   "layer_name": "Operator studio and release management",
+   "title": "Feature flags and kill switches",
+   "source": "blueprint",
+   "criteria": [
+    "Any stage or tool can be switched off live",
+    "Flag changes are logged and take effect without a restart"
+   ],
+   "old_concepts": [
+    "C65"
+   ],
+   "build5_status": "P",
+   "build5_status_name": "partial",
+   "build5_evidence": "Ops controls",
+   "references": []
+  },
+  {
+   "id": "T1",
+   "layer": "T",
+   "layer_name": "Human in the loop and handoff",
+   "title": "Warm handoff with summary",
+   "source": "blueprint",
+   "criteria": [
+    "The human gets a summary and the transcript before taking the call",
+    "Handoff time and caller wait are measured"
+   ],
+   "old_concepts": [],
+   "build5_status": "S",
+   "build5_status_name": "stub",
+   "build5_evidence": "Flag only",
+   "references": []
+  },
+  {
+   "id": "T2",
+   "layer": "T",
+   "layer_name": "Human in the loop and handoff",
+   "title": "Live monitor, whisper, takeover, handback",
+   "source": "blueprint",
+   "criteria": [
+    "Supervisors can listen, advise, take over and hand back",
+    "Takeover is tested with real audio, not just a state flag"
+   ],
+   "old_concepts": [
+    "C58"
+   ],
+   "build5_status": "S",
+   "build5_status_name": "stub",
+   "build5_evidence": "Takeover/handback endpoints set state; no audio path",
+   "references": []
+  },
+  {
+   "id": "T3",
+   "layer": "T",
+   "layer_name": "Human in the loop and handoff",
+   "title": "Queues, callbacks and office hours",
+   "source": "blueprint",
+   "criteria": [
+    "When no human is free the caller is queued or offered a callback",
+    "Callback promises are tracked to completion"
+   ],
+   "old_concepts": [],
+   "build5_status": "M",
+   "build5_status_name": "missing",
+   "build5_evidence": "None",
+   "references": []
+  },
+  {
+   "id": "T4",
+   "layer": "T",
+   "layer_name": "Human in the loop and handoff",
+   "title": "Review queue before risky actions",
+   "source": "blueprint",
+   "criteria": [
+    "Low-confidence outcomes wait for a human before dispatch",
+    "Queue age is visible and alerts when too old"
+   ],
+   "old_concepts": [],
+   "build5_status": "P",
+   "build5_status_name": "partial",
+   "build5_evidence": "Approval endpoint for tools",
+   "references": []
+  },
+  {
+   "id": "T5",
+   "layer": "T",
+   "layer_name": "Human in the loop and handoff",
+   "title": "Assist for human agents",
+   "source": "blueprint",
+   "criteria": [
+    "Humans see suggestions and extracted fields live",
+    "Suggestions are logged with whether the human used them"
+   ],
+   "old_concepts": [],
+   "build5_status": "N",
+   "build5_status_name": "not needed yet",
+   "build5_evidence": "Later",
+   "references": []
+  },
+  {
+   "id": "U1",
+   "layer": "U",
+   "layer_name": "Platform infrastructure",
+   "title": "Reproducible builds",
+   "source": "blueprint",
+   "criteria": [
+    "Lockfiles, pinned base images, non-root container, healthcheck",
+    "Building the same commit twice gives the same image digest or a documented difference"
+   ],
+   "old_concepts": [],
+   "build5_status": "S",
+   "build5_status_name": "stub",
+   "build5_evidence": "Unpinned deps, npm install without lockfile, runs as root, tests copied into image",
+   "references": []
+  },
+  {
+   "id": "U2",
+   "layer": "U",
+   "layer_name": "Platform infrastructure",
+   "title": "CI/CD pipeline",
+   "source": "blueprint",
+   "criteria": [
+    "Every merge runs tests, lint, type checks and security scans, then builds an image",
+    "Changes with failing checks can't be merged into main"
+   ],
+   "old_concepts": [],
+   "build5_status": "M",
+   "build5_status_name": "missing",
+   "build5_evidence": "None",
+   "references": []
+  },
+  {
+   "id": "U3",
+   "layer": "U",
+   "layer_name": "Platform infrastructure",
+   "title": "Infrastructure as code and matching environments",
+   "source": "blueprint",
+   "criteria": [
+    "Environments are created from code and match each other",
+    "A new environment can be created from scratch by script"
+   ],
+   "old_concepts": [],
+   "build5_status": "M",
+   "build5_status_name": "missing",
+   "build5_evidence": "Compose only",
+   "references": []
+  },
+  {
+   "id": "U4",
+   "layer": "U",
+   "layer_name": "Platform infrastructure",
+   "title": "Horizontal scaling",
+   "source": "blueprint",
+   "criteria": [
+    "Several workers serve calls with shared state or sticky routing",
+    "Two workers serve calls in a test without losing state on failover"
+   ],
+   "old_concepts": [],
+   "build5_status": "M",
+   "build5_status_name": "missing",
+   "build5_evidence": "Single process with in-memory state",
+   "references": []
+  },
+  {
+   "id": "U5",
+   "layer": "U",
+   "layer_name": "Platform infrastructure",
+   "title": "Autoscaling on live calls",
+   "source": "blueprint",
+   "criteria": [
+    "Capacity scales with concurrent calls, not CPU alone",
+    "Scale-down only happens through drain"
+   ],
+   "old_concepts": [],
+   "build5_status": "M",
+   "build5_status_name": "missing",
+   "build5_evidence": "None",
+   "references": [
+    {
+     "repo": "dograh-hq/dograh",
+     "path": "deploy/helm/dograh/templates/",
+     "note": "HPA, KEDA, PDB, migrate job (oss-platforms)"
+    }
+   ]
+  },
+  {
+   "id": "U6",
+   "layer": "U",
+   "layer_name": "Platform infrastructure",
+   "title": "Multi-tenancy",
+   "source": "blueprint",
+   "criteria": [
+    "Tenants are isolated in data, config and quotas",
+    "A test proves one tenant can't read another's data"
+   ],
+   "old_concepts": [],
+   "build5_status": "N",
+   "build5_status_name": "not needed yet",
+   "build5_evidence": "Single tenant now; needed for other states",
+   "references": []
+  },
+  {
+   "id": "U7",
+   "layer": "U",
+   "layer_name": "Platform infrastructure",
+   "title": "Quotas, metering and billing",
+   "source": "blueprint",
+   "criteria": [
+    "Usage is metered per tenant and stage",
+    "Quota breaches are handled before the call starts"
+   ],
+   "old_concepts": [],
+   "build5_status": "P",
+   "build5_status_name": "partial",
+   "build5_evidence": "Cost summary",
+   "references": []
+  },
+  {
+   "id": "U8",
+   "layer": "U",
+   "layer_name": "Platform infrastructure",
+   "title": "Capacity and cost model",
+   "source": "blueprint",
+   "criteria": [
+    "Cost per call and calls per server are modelled from measurements",
+    "The model is re-measured after each major provider change"
+   ],
+   "old_concepts": [],
+   "build5_status": "P",
+   "build5_status_name": "partial",
+   "build5_evidence": "Economics doc on the old branch",
+   "references": []
+  },
+  {
+   "id": "U9",
+   "layer": "U",
+   "layer_name": "Platform infrastructure",
+   "title": "Backups and tested restore",
+   "source": "blueprint",
+   "criteria": [
+    "Backups run and a restore is rehearsed",
+    "Restore time and data-loss window are measured"
+   ],
+   "old_concepts": [],
+   "build5_status": "M",
+   "build5_status_name": "missing",
+   "build5_evidence": "None",
+   "references": []
+  },
+  {
+   "id": "V1",
+   "layer": "V",
+   "layer_name": "Reliability and operations",
+   "title": "Provider failover per stage",
+   "source": "blueprint",
+   "criteria": [
+    "ASR, LLM and TTS each have a tested fallback and health probe",
+    "Failover has been triggered in a test for each stage"
+   ],
+   "old_concepts": [],
+   "build5_status": "P",
+   "build5_status_name": "partial",
+   "build5_evidence": "Probes exist; LLM fallback silent",
+   "references": []
+  },
+  {
+   "id": "V2",
+   "layer": "V",
+   "layer_name": "Reliability and operations",
+   "title": "Circuit breakers and honest degraded messages",
+   "source": "blueprint",
+   "criteria": [
+    "When a stage is down the caller hears a clear message and a next step",
+    "Degraded-mode messages exist in every supported language"
+   ],
+   "old_concepts": [],
+   "build5_status": "M",
+   "build5_status_name": "missing",
+   "build5_evidence": "None",
+   "references": [
+    {
+     "repo": "dograh-hq/dograh",
+     "path": "api/services/campaign/circuit_breaker.py",
+     "note": "Pause on 401/402/403 or failure rate"
+    }
+   ]
+  },
+  {
+   "id": "V3",
+   "layer": "V",
+   "layer_name": "Reliability and operations",
+   "title": "Runbooks and on-call",
+   "source": "blueprint",
+   "criteria": [
+    "Runbooks for top failures; someone is paged",
+    "Runbooks are rehearsed at least once"
+   ],
+   "old_concepts": [],
+   "build5_status": "M",
+   "build5_status_name": "missing",
+   "build5_evidence": "None",
+   "references": []
+  },
+  {
+   "id": "V4",
+   "layer": "V",
+   "layer_name": "Reliability and operations",
+   "title": "Health and readiness probes",
+   "source": "blueprint",
+   "criteria": [
+    "Readiness checks dependencies; liveness is cheap",
+    "Readiness fails when a required provider is unreachable"
+   ],
+   "old_concepts": [],
+   "build5_status": "P",
+   "build5_status_name": "partial",
+   "build5_evidence": "/health",
+   "references": []
+  },
+  {
+   "id": "V5",
+   "layer": "V",
+   "layer_name": "Reliability and operations",
+   "title": "Error budgets and postmortems",
+   "source": "blueprint",
+   "criteria": [
+    "Incidents get a written postmortem and follow-ups",
+    "Postmortem actions are tracked to done"
+   ],
+   "old_concepts": [],
+   "build5_status": "M",
+   "build5_status_name": "missing",
+   "build5_evidence": "None",
+   "references": []
+  },
+  {
+   "id": "V6",
+   "layer": "V",
+   "layer_name": "Reliability and operations",
+   "title": "External dependency freshness",
+   "source": "blueprint",
+   "criteria": [
+    "Channels, emails and portals are checked on a schedule",
+    "A broken channel is disabled automatically until fixed"
+   ],
+   "old_concepts": [],
+   "build5_status": "M",
+   "build5_status_name": "missing",
+   "build5_evidence": "None",
+   "references": []
+  },
+  {
+   "id": "W1",
+   "layer": "W",
+   "layer_name": "Developer experience and governance",
+   "title": "Architecture docs match the code",
+   "source": "blueprint",
+   "criteria": [
+    "Docs are checked against code in review",
+    "Claims in docs about streaming, transports and providers are checked by a script against code"
+   ],
+   "old_concepts": [],
+   "build5_status": "P",
+   "build5_status_name": "partial",
+   "build5_evidence": "ARCHITECTURE.md claims streaming and LiveKit the code doesn't have",
+   "references": []
+  },
+  {
+   "id": "W2",
+   "layer": "W",
+   "layer_name": "Developer experience and governance",
+   "title": "One-command local run with fakes",
+   "source": "blueprint",
+   "criteria": [
+    "A new developer runs the stack and tests offline in one command",
+    "The one-command run is tested in CI from a clean checkout"
+   ],
+   "old_concepts": [],
+   "build5_status": "B",
+   "build5_status_name": "built, unverified",
+   "build5_evidence": "Makefile and fakes",
+   "references": []
+  },
+  {
+   "id": "W3",
+   "layer": "W",
+   "layer_name": "Developer experience and governance",
+   "title": "Dependency licence inventory",
+   "source": "blueprint",
+   "criteria": [
+    "Every library and model has its licence recorded and reviewed",
+    "Copyleft and source-available licences (GPL, AGPL, MPL, Elastic, vendor conditions) need a written decision before shipping or hosting",
+    "Code licence and model-weights licence are recorded separately, with gating and extra conditions"
+   ],
+   "old_concepts": [],
+   "build5_status": "M",
+   "build5_status_name": "missing",
+   "build5_evidence": "None (TEN's Agora terms show why it matters)",
+   "references": [
+    {
+     "repo": "(survey)",
+     "path": "oss-speech.md, oss-frameworks.md",
+     "note": "TEN Agora terms, LiveKit Model License, CC-BY-NC weights (F5, XTTS, MMS), Piper GPL-3, Phoenix Elastic-2.0, SIPp GPL"
+    }
+   ]
+  },
+  {
+   "id": "W4",
+   "layer": "W",
+   "layer_name": "Developer experience and governance",
+   "title": "Model and data cards",
+   "source": "blueprint",
+   "criteria": [
+    "Each model and dataset has a card: source, licence, known limits",
+    "Cards list the languages and speaker groups the model was evaluated on"
+   ],
+   "old_concepts": [],
+   "build5_status": "M",
+   "build5_status_name": "missing",
+   "build5_evidence": "None",
+   "references": []
+  },
+  {
+   "id": "W5",
+   "layer": "W",
+   "layer_name": "Developer experience and governance",
+   "title": "Fairness across speakers",
+   "source": "blueprint",
+   "criteria": [
+    "Accuracy and success are compared across gender, age and dialect groups",
+    "Gaps above a set margin block release or are documented as known limits"
+   ],
+   "old_concepts": [],
+   "build5_status": "M",
+   "build5_status_name": "missing",
+   "build5_evidence": "One speaker tested",
+   "references": []
+  },
+  {
+   "id": "W6",
+   "layer": "W",
+   "layer_name": "Developer experience and governance",
+   "title": "Public API docs and versioning",
+   "source": "blueprint",
+   "criteria": [
+    "The API is documented and versioned; breaking changes are announced",
+    "A changelog lists every breaking change with a migration note"
+   ],
+   "old_concepts": [],
+   "build5_status": "P",
+   "build5_status_name": "partial",
+   "build5_evidence": "Frozen contract in iteration 6 prompt",
+   "references": []
+  },
+  {
+   "id": "W7",
+   "layer": "W",
+   "layer_name": "Developer experience and governance",
+   "title": "Adopt-before-build record",
+   "source": "blueprint",
+   "criteria": [
+    "For each component, the open project considered and why it was or wasn't used",
+    "Building from scratch needs a written reason"
+   ],
+   "old_concepts": [],
+   "build5_status": "M",
+   "build5_status_name": "missing",
+   "build5_evidence": "Started in docs/research/2026-11-29-reuse-ten-dograh.md",
+   "references": []
+  },
+  {
+   "id": "Z1",
+   "layer": "Z",
+   "layer_name": "Domain pack: NammaKural civic grievance (product-specific)",
+   "title": "Jurisdiction resolver (district, local body, ward)",
+   "source": "blueprint",
+   "criteria": [
+    "Routing golden cases pass"
+   ],
+   "old_concepts": [
+    "C67"
+   ],
+   "build5_status": "P",
+   "build5_status_name": "partial",
+   "build5_evidence": "District-level outside Chennai",
+   "references": []
+  },
+  {
+   "id": "Z2",
+   "layer": "Z",
+   "layer_name": "Domain pack: NammaKural civic grievance (product-specific)",
+   "title": "Issue-to-department taxonomy",
+   "source": "blueprint",
+   "criteria": [
+    "17 intents x 5 area types mapped with sources"
+   ],
+   "old_concepts": [
+    "C68"
+   ],
+   "build5_status": "P",
+   "build5_status_name": "partial",
+   "build5_evidence": "Partial taxonomy",
+   "references": []
+  },
+  {
+   "id": "Z3",
+   "layer": "Z",
+   "layer_name": "Domain pack: NammaKural civic grievance (product-specific)",
+   "title": "Official channel contracts and adapters",
+   "source": "blueprint",
+   "criteria": [
+    "Each channel has fields, limits and delivery mode"
+   ],
+   "old_concepts": [
+    "C54",
+    "C69"
+   ],
+   "build5_status": "P",
+   "build5_status_name": "partial",
+   "build5_evidence": "One global channel",
+   "references": []
+  },
+  {
+   "id": "Z4",
+   "layer": "Z",
+   "layer_name": "Domain pack: NammaKural civic grievance (product-specific)",
+   "title": "Citizen mandate for sending on their behalf",
+   "source": "blueprint",
+   "criteria": [
+    "Mandate wording reviewed; stored with the case"
+   ],
+   "old_concepts": [
+    "C70"
+   ],
+   "build5_status": "P",
+   "build5_status_name": "partial",
+   "build5_evidence": "Text exists",
+   "references": []
+  },
+  {
+   "id": "Z5",
+   "layer": "Z",
+   "layer_name": "Domain pack: NammaKural civic grievance (product-specific)",
+   "title": "Honest case lifecycle",
+   "source": "blueprint",
+   "criteria": [
+    "States never claim delivery without a receipt"
+   ],
+   "old_concepts": [
+    "C55"
+   ],
+   "build5_status": "S",
+   "build5_status_name": "stub",
+   "build5_evidence": "SBX receipts marked VERIFIED",
+   "references": []
+  },
+  {
+   "id": "Z6",
+   "layer": "Z",
+   "layer_name": "Domain pack: NammaKural civic grievance (product-specific)",
+   "title": "Status loop and citizen updates",
+   "source": "blueprint",
+   "criteria": [
+    "Replies are parsed and the citizen is updated"
+   ],
+   "old_concepts": [
+    "C72"
+   ],
+   "build5_status": "M",
+   "build5_status_name": "missing",
+   "build5_evidence": "None",
+   "references": []
+  },
+  {
+   "id": "Z7",
+   "layer": "Z",
+   "layer_name": "Domain pack: NammaKural civic grievance (product-specific)",
+   "title": "Cross-citizen clustering",
+   "source": "blueprint",
+   "criteria": [
+    "Duplicate complaints about one place are linked"
+   ],
+   "old_concepts": [
+    "C73"
+   ],
+   "build5_status": "B",
+   "build5_status_name": "built, unverified",
+   "build5_evidence": "duplicate_clusterer.py",
+   "references": []
+  },
+  {
+   "id": "Z8",
+   "layer": "Z",
+   "layer_name": "Domain pack: NammaKural civic grievance (product-specific)",
+   "title": "Two registers: spoken Tamil vs formal petition",
+   "source": "blueprint",
+   "criteria": [
+    "Petition text is formal; speech is colloquial"
+   ],
+   "old_concepts": [
+    "C43"
+   ],
+   "build5_status": "B",
+   "build5_status_name": "built, unverified",
+   "build5_evidence": "Petition generator",
+   "references": []
+  },
+  {
+   "id": "Z9",
+   "layer": "Z",
+   "layer_name": "Domain pack: NammaKural civic grievance (product-specific)",
+   "title": "Tamil entities, numbers and vocabulary packs",
+   "source": "blueprint",
+   "criteria": [
+    "Dual-script entity graph; Tamil numbers and dates"
+   ],
+   "old_concepts": [
+    "C23",
+    "C24",
+    "C25"
+   ],
+   "build5_status": "P",
+   "build5_status_name": "partial",
+   "build5_evidence": "Packs exist; Tamil place words missed live (L39)",
+   "references": []
+  },
+  {
+   "id": "Z10",
+   "layer": "Z",
+   "layer_name": "Domain pack: NammaKural civic grievance (product-specific)",
+   "title": "Dialects and border languages",
+   "source": "blueprint",
+   "criteria": [
+    "Kongu, Madurai, Nellai and border-language callers tested"
+   ],
+   "old_concepts": [
+    "C75"
+   ],
+   "build5_status": "M",
+   "build5_status_name": "missing",
+   "build5_evidence": "Not tested",
+   "references": []
+  },
+  {
+   "id": "Z11",
+   "layer": "Z",
+   "layer_name": "Domain pack: NammaKural civic grievance (product-specific)",
+   "title": "Double-confirm seal in Tamil",
+   "source": "blueprint",
+   "criteria": [
+    "Only 'உறுதி/confirm' twice seals; 'சரி' doesn't"
+   ],
+   "old_concepts": [
+    "C56"
+   ],
+   "build5_status": "P",
+   "build5_status_name": "partial",
+   "build5_evidence": "Fixed in tests; not re-verified live",
+   "references": []
+  },
+  {
+   "id": "Z12",
+   "layer": "Z",
+   "layer_name": "Domain pack: NammaKural civic grievance (product-specific)",
+   "title": "Back-office console for officers",
+   "source": "blueprint",
+   "criteria": [
+    "Officers see and act on cases"
+   ],
+   "old_concepts": [
+    "C71"
+   ],
+   "build5_status": "S",
+   "build5_status_name": "stub",
+   "build5_evidence": "Studio only",
+   "references": []
+  },
+  {
+   "id": "Z13",
+   "layer": "Z",
+   "layer_name": "Domain pack: NammaKural civic grievance (product-specific)",
+   "title": "Feedback studio",
+   "source": "blueprint",
+   "criteria": [
+    "Turn-level review promotes failures to golden cases"
+   ],
+   "old_concepts": [
+    "C77"
+   ],
+   "build5_status": "P",
+   "build5_status_name": "partial",
+   "build5_evidence": "Promote endpoint",
+   "references": []
+  },
+  {
+   "id": "Z14",
+   "layer": "Z",
+   "layer_name": "Domain pack: NammaKural civic grievance (product-specific)",
+   "title": "OTP and no-Aadhaar identity rule",
+   "source": "blueprint",
+   "criteria": [
+    "Phone OTP only; no Aadhaar by voice"
+   ],
+   "old_concepts": [
+    "C51"
+   ],
+   "build5_status": "P",
+   "build5_status_name": "partial",
+   "build5_evidence": "Stub",
+   "references": []
+  },
+  {
+   "id": "C13",
+   "layer": "C",
+   "layer_name": "Media transport and telephony",
+   "title": "Transport adapter contract",
+   "source": "oss survey",
+   "criteria": [
+    "One interface per transport covering sample rates, encoding, flush on barge-in, played-audio marks, DTMF, hang-up and transfer",
+    "Web and phone transports pass the same contract tests",
+    "Each provider's stop-playback message is mapped and tested"
+   ],
+   "old_concepts": [],
+   "build5_status": "S",
+   "build5_status_name": "stub",
+   "build5_evidence": "Web WebSocket and Plivo WebSocket are separate ad hoc handlers in api/app.py",
+   "references": [
+    {
+     "repo": "dograh-hq/dograh",
+     "path": "api/services/telephony/base.py",
+     "note": "Carrier contract: initiate, verify signature, status, transfer, cost (oss-platforms)"
+    }
+   ]
+  },
+  {
+   "id": "U10",
+   "layer": "U",
+   "layer_name": "Platform infrastructure",
+   "title": "Job dispatch, worker availability and warm pool",
+   "source": "oss survey",
+   "criteria": [
+    "Workers register and accept or refuse each call by load, with an assignment timeout",
+    "A warm pool of idle processes shrinks as load rises, so the first call doesn't pay a cold start",
+    "A 'full' worker gets no new calls",
+    "Each call runs in its own process or isolated task with a memory cap; drain fits inside the orchestrator's kill window"
+   ],
+   "old_concepts": [],
+   "build5_status": "M",
+   "build5_status_name": "missing",
+   "build5_evidence": "Single uvicorn process accepts every WebSocket",
+   "references": [
+    {
+     "repo": "livekit/agents",
+     "path": "livekit-agents/livekit/agents/worker.py",
+     "note": "Load threshold 0.7, warm pool min(cpu,4), 7.5 s assignment timeout (oss-telephony-infra)"
+    }
+   ]
+  },
+  {
+   "id": "V7",
+   "layer": "V",
+   "layer_name": "Reliability and operations",
+   "title": "Media watchdogs with reason codes",
+   "source": "oss survey",
+   "criteria": [
+    "First-packet, no-audio and idle-session timeouts each end the call with a reason code",
+    "Watchdog ends are counted and alerted on"
+   ],
+   "old_concepts": [],
+   "build5_status": "M",
+   "build5_status_name": "missing",
+   "build5_evidence": "None",
+   "references": [
+    {
+     "repo": "livekit/sip",
+     "path": "pkg/sip/",
+     "note": "30 s first-packet and 15 s no-RTP timeouts"
+    },
+    {
+     "repo": "pipecat-ai/pipecat",
+     "path": "src/pipecat/pipeline/worker.py",
+     "note": "IDLE_TIMEOUT_SECS 300"
+    }
+   ]
+  },
+  {
+   "id": "R9",
+   "layer": "R",
+   "layer_name": "Observability and analytics",
+   "title": "One correlation key across systems",
+   "source": "oss survey",
+   "criteria": [
+    "The carrier or SIP call ID, session ID and trace ID are linked in every log and trace",
+    "Support can find a call by any of the linked IDs"
+   ],
+   "old_concepts": [],
+   "build5_status": "P",
+   "build5_status_name": "partial",
+   "build5_evidence": "Session ID only",
+   "references": []
+  },
+  {
+   "id": "R10",
+   "layer": "R",
+   "layer_name": "Observability and analytics",
+   "title": "Voice span names fixed in a convention",
+   "source": "oss survey",
+   "criteria": [
+    "Span names for STT, TTS, end of turn, barge-in, tool and LLM stages are fixed and documented",
+    "Attributes follow the OpenTelemetry GenAI conventions where they exist"
+   ],
+   "old_concepts": [],
+   "build5_status": "M",
+   "build5_status_name": "missing",
+   "build5_evidence": "Ad hoc stage names",
+   "references": []
+  },
+  {
+   "id": "Q15",
+   "layer": "Q",
+   "layer_name": "Evaluation and testing",
+   "title": "Judge calibration with three-way verdicts and a hard-state veto",
+   "source": "oss survey",
+   "criteria": [
+    "A labelled set of calls with human verdicts measures judge agreement (e.g. Cohen's kappa) before a judge can gate a release",
+    "Judges return pass, fail or unsure; unsure goes to a human",
+    "A judge pass never overrides a failed state or database check"
+   ],
+   "old_concepts": [],
+   "build5_status": "M",
+   "build5_status_name": "missing",
+   "build5_evidence": "Rubric endpoint; no calibration",
+   "references": [
+    {
+     "repo": "livekit/agents",
+     "path": "livekit-agents/livekit/agents/evals/judge.py",
+     "note": "pass/fail/maybe via forced tool call; no calibration"
+    }
+   ]
+  },
+  {
+   "id": "Q16",
+   "layer": "Q",
+   "layer_name": "Evaluation and testing",
+   "title": "Repeat-and-rate testing for races",
+   "source": "oss survey",
+   "criteria": [
+    "Each scenario runs k times; safety cases must pass all k (pass^k), others report a pass rate",
+    "Repeat runs use the same machine conditions"
+   ],
+   "old_concepts": [],
+   "build5_status": "M",
+   "build5_status_name": "missing",
+   "build5_evidence": "Single runs only",
+   "references": [
+    {
+     "repo": "pipecat-ai/pipecat",
+     "path": "src/pipecat/evals/results.py",
+     "note": "--repeat N pass rates with failure kinds"
+    }
+   ]
+  },
+  {
+   "id": "Q17",
+   "layer": "Q",
+   "layer_name": "Evaluation and testing",
+   "title": "Fixed failure taxonomy",
+   "source": "oss survey",
+   "criteria": [
+    "Every failure carries a machine-readable kind from a fixed list, counted across runs",
+    "New failures map to an existing kind or add one through review"
+   ],
+   "old_concepts": [],
+   "build5_status": "P",
+   "build5_status_name": "partial",
+   "build5_evidence": "Finding codes L1-L46 are manual, in docs only",
+   "references": []
+  },
+  {
+   "id": "Q18",
+   "layer": "Q",
+   "layer_name": "Evaluation and testing",
+   "title": "One scenario, run as text and as audio",
+   "source": "oss survey",
+   "criteria": [
+    "The same turns file runs through text and through TTS-voiced audio with the same judge",
+    "Text and audio results for the same scenario are compared"
+   ],
+   "old_concepts": [],
+   "build5_status": "M",
+   "build5_status_name": "missing",
+   "build5_evidence": "Golden cases are text-only",
+   "references": []
+  },
+  {
+   "id": "Q19",
+   "layer": "Q",
+   "layer_name": "Evaluation and testing",
+   "title": "Re-judge stored calls; production calls in the eval format",
+   "source": "oss survey",
+   "criteria": [
+    "Live calls are stored in the same format as simulations",
+    "Rubric changes re-score stored calls without re-running them"
+   ],
+   "old_concepts": [],
+   "build5_status": "M",
+   "build5_status_name": "missing",
+   "build5_evidence": "Harness traces use their own format",
+   "references": []
+  },
+  {
+   "id": "Q20",
+   "layer": "Q",
+   "layer_name": "Evaluation and testing",
+   "title": "Speech-condition ablations",
+   "source": "oss survey",
+   "criteria": [
+    "Clean baseline vs noise, accent, bad microphone, packet loss and impatient caller, each switched on alone",
+    "Each condition's drop from baseline is reported"
+   ],
+   "old_concepts": [],
+   "build5_status": "M",
+   "build5_status_name": "missing",
+   "build5_evidence": "None",
+   "references": [
+    {
+     "repo": "sierra-research/tau2-bench",
+     "path": "src/tau2/voice/README.md",
+     "note": "Speech-complexity ablations, 6 languages incl. Hindi"
+    }
+   ]
+  },
+  {
+   "id": "Q21",
+   "layer": "Q",
+   "layer_name": "Evaluation and testing",
+   "title": "Pinned eval assets",
+   "source": "oss survey",
+   "criteria": [
+    "Task sets, cached caller audio, judge model and judge prompt are pinned; each result records their versions",
+    "Changing a pinned asset invalidates old results"
+   ],
+   "old_concepts": [],
+   "build5_status": "M",
+   "build5_status_name": "missing",
+   "build5_evidence": "Not pinned",
+   "references": []
+  },
+  {
+   "id": "Q22",
+   "layer": "Q",
+   "layer_name": "Evaluation and testing",
+   "title": "Eval cost and time budget per level",
+   "source": "oss survey",
+   "criteria": [
+    "Each test level has a time and cost budget; fast levels stay under a few minutes in CI",
+    "Eval cost is tracked per release"
+   ],
+   "old_concepts": [],
+   "build5_status": "M",
+   "build5_status_name": "missing",
+   "build5_evidence": "None",
+   "references": []
+  },
+  {
+   "id": "C14",
+   "layer": "C",
+   "layer_name": "Media transport and telephony",
+   "title": "Answer-time classification: person, voicemail, screener, IVR",
+   "source": "oss survey",
+   "criteria": [
+    "Outbound calls classify who answered as a separate step with a precedence order and an 'unsure' state",
+    "Classification is tested on greetings in the product's languages"
+   ],
+   "old_concepts": [],
+   "build5_status": "N",
+   "build5_status_name": "not needed yet",
+   "build5_evidence": "Inbound only",
+   "references": [
+    {
+     "repo": "dograh-hq/dograh",
+     "path": "api/services/pipecat/answer_classification.py",
+     "note": "NO_MESSAGE > SCREENER > IVR > VOICEMAIL precedence (oss-platforms)"
+    }
+   ]
+  },
+  {
+   "id": "P8",
+   "layer": "P",
+   "layer_name": "Data platform",
+   "title": "Two outcome fields: how the call ended and what it achieved",
+   "source": "oss survey",
+   "criteria": [
+    "Call status (always known) and disposition (inferred) are separate fields",
+    "A cautious fallback outcome is written before teardown, so a killed pipeline still leaves one"
+   ],
+   "old_concepts": [],
+   "build5_status": "P",
+   "build5_status_name": "partial",
+   "build5_evidence": "Case status doubles as call outcome",
+   "references": [
+    {
+     "repo": "dograh-hq/dograh",
+     "path": "api/services/pipecat/event_handlers.py",
+     "note": "call_status + fallback disposition before teardown (oss-platforms)"
+    }
+   ]
+  },
+  {
+   "id": "L10",
+   "layer": "L",
+   "layer_name": "Orchestration runtime and session",
+   "title": "Durable post-call completion",
+   "source": "oss survey",
+   "criteria": [
+    "Post-call work runs under a lease with per-step checkpoints (extraction, integrations, billing, write-back)",
+    "A sweeper retries only the unfinished steps after a crash"
+   ],
+   "old_concepts": [
+    "C66"
+   ],
+   "build5_status": "S",
+   "build5_status_name": "stub",
+   "build5_evidence": "Outbox runs inline in the turn handler; no checkpoints",
+   "references": [
+    {
+     "repo": "dograh-hq/dograh",
+     "path": "api/tasks/workflow_completion.py",
+     "note": "Lease + per-step checkpoints + sweeper (oss-platforms)"
+    }
+   ]
+  },
+  {
+   "id": "S7",
+   "layer": "S",
+   "layer_name": "Operator studio and release management",
+   "title": "Prompt replay on real traffic before publishing",
+   "source": "oss survey",
+   "criteria": [
+    "A draft's prompts re-run past turns and show what changes before it can be published",
+    "Replay results show tool calls as observations only, with no side effects"
+   ],
+   "old_concepts": [],
+   "build5_status": "M",
+   "build5_status_name": "missing",
+   "build5_evidence": "None",
+   "references": [
+    {
+     "repo": "dograh-hq/dograh",
+     "path": "api/services/workflow/prompt_replay.py",
+     "note": "Replay past turns through a draft"
+    }
+   ]
+  },
+  {
+   "id": "S8",
+   "layer": "S",
+   "layer_name": "Operator studio and release management",
+   "title": "Shadow mode for risky switches",
+   "source": "oss survey",
+   "criteria": [
+    "A new rule (e.g. language switching) first logs what it would do, then is turned on after review",
+    "Shadow results are compared with actual outcomes before enabling"
+   ],
+   "old_concepts": [],
+   "build5_status": "M",
+   "build5_status_name": "missing",
+   "build5_evidence": "None",
+   "references": [
+    {
+     "repo": "bolna-ai/bolna",
+     "path": "bolna/lid/",
+     "note": "LID_MODE=shadow"
+    }
+   ]
+  },
+  {
+   "id": "R11",
+   "layer": "R",
+   "layer_name": "Observability and analytics",
+   "title": "Sampled post-call QA with a fixed tag list",
+   "source": "oss survey",
+   "criteria": [
+    "A sample of calls above a minimum length is scored with fixed tags (loop, dead air, mishearing, caller noticed AI, frustration)",
+    "QA cost is counted as usage"
+   ],
+   "old_concepts": [
+    "C77"
+   ],
+   "build5_status": "M",
+   "build5_status_name": "missing",
+   "build5_evidence": "None automatic",
+   "references": [
+    {
+     "repo": "dograh-hq/dograh",
+     "path": "api/services/workflow/qa/, node_specs/constants.py",
+     "note": "Tags DEAD_AIR, ASSISTANT_IN_LOOP, HEARING_ISSUES; 15 s min, sample rate (oss-platforms)"
+    }
+   ]
+  },
+  {
+   "id": "O15",
+   "layer": "O",
+   "layer_name": "Security, identity, privacy and compliance",
+   "title": "Written list of checks that fail closed",
+   "source": "oss survey",
+   "criteria": [
+    "Consent, calling hours, suppression lists and operator auth deny on error or missing config; tests prove it",
+    "A missing or invalid config for these checks blocks the action, shown by tests"
+   ],
+   "old_concepts": [],
+   "build5_status": "S",
+   "build5_status_name": "stub",
+   "build5_evidence": "Operator RBAC fails open when the key is unset",
+   "references": []
+  },
+  {
+   "id": "O16",
+   "layer": "O",
+   "layer_name": "Security, identity, privacy and compliance",
+   "title": "No silent change of data processor",
+   "source": "oss survey",
+   "criteria": [
+    "Audio and transcripts go only to vendors the operator configured; fallback vendors must be configured too",
+    "The data-flow list is updated whenever a provider is added"
+   ],
+   "old_concepts": [],
+   "build5_status": "P",
+   "build5_status_name": "partial",
+   "build5_evidence": "Provider swap via ops route without a data-flow record",
+   "references": [
+    {
+     "repo": "hkjarral/AVA-AI-Voice-Agent-for-Asterisk",
+     "path": "src/post_call_summary.py",
+     "note": "Never swaps to an unconfigured provider"
+    }
+   ]
+  },
+  {
+   "id": "O17",
+   "layer": "O",
+   "layer_name": "Security, identity, privacy and compliance",
+   "title": "Vendor product analytics off by default",
+   "source": "oss survey",
+   "criteria": [
+    "Third-party analytics in the stack are off by default and listed as a data flow",
+    "Recording and telemetry settings are explicit per deployment and reviewed; nothing records by default without a decision"
+   ],
+   "old_concepts": [],
+   "build5_status": "B",
+   "build5_status_name": "built, unverified",
+   "build5_evidence": "No vendor analytics found in build 5 code",
+   "references": []
+  },
+  {
+   "id": "E11",
+   "layer": "E",
+   "layer_name": "Turn-taking and interruption",
+   "title": "Resume what the caller didn't hear",
+   "source": "oss survey",
+   "criteria": [
+    "After an interruption, the unsaid part of the reply is kept and resumed if it still matters",
+    "Resumed content is not repeated word for word if the caller already heard it"
+   ],
+   "old_concepts": [],
+   "build5_status": "M",
+   "build5_status_name": "missing",
+   "build5_evidence": "Not done",
+   "references": [
+    {
+     "repo": "PatterAI/Patter",
+     "path": "services/redelivery.py",
+     "note": "Saves heard vs unsaid; resumes unsaid part (oss-platforms)"
+    }
+   ]
+  },
+  {
+   "id": "V8",
+   "layer": "V",
+   "layer_name": "Reliability and operations",
+   "title": "Circuit breaker for campaigns and provider errors",
+   "source": "oss survey",
+   "criteria": [
+    "Outbound work pauses on provider auth or billing errors or a failure rate over a window",
+    "Paused work resumes only after a check passes"
+   ],
+   "old_concepts": [],
+   "build5_status": "N",
+   "build5_status_name": "not needed yet",
+   "build5_evidence": "No outbound yet",
+   "references": []
+  },
+  {
+   "id": "F12",
+   "layer": "F",
+   "layer_name": "Speech recognition",
+   "title": "Two-pass recognition",
+   "source": "oss survey",
+   "criteria": [
+    "A fast streaming pass drives turn-taking and partials",
+    "A stronger pass on the final segment produces the transcript that drives actions",
+    "Both transcripts are stored"
+   ],
+   "old_concepts": [],
+   "build5_status": "M",
+   "build5_status_name": "missing",
+   "build5_evidence": "One REST pass after end of turn",
+   "references": []
+  },
+  {
+   "id": "F13",
+   "layer": "F",
+   "layer_name": "Speech recognition",
+   "title": "Accuracy-vs-latency curve per language",
+   "source": "oss survey",
+   "criteria": [
+    "WER is published at several lookahead or chunk settings per language, and the chosen point is recorded",
+    "The chosen operating point is re-checked when the model or provider changes"
+   ],
+   "old_concepts": [],
+   "build5_status": "M",
+   "build5_status_name": "missing",
+   "build5_evidence": "None",
+   "references": [
+    {
+     "repo": "NVIDIA/NeMo",
+     "path": "cache-aware streaming FastConformer",
+     "note": "Lookahead 0/80/480/1040 ms on one model (oss-speech)"
+    }
+   ]
+  },
+  {
+   "id": "D8",
+   "layer": "D",
+   "layer_name": "Audio front end",
+   "title": "Front-end stages judged by their effect on WER",
+   "source": "oss survey",
+   "criteria": [
+    "Each noise-suppression or gain stage is A/B tested on downstream WER, not by ear",
+    "The front-end chain that ships is the one with the best measured WER, recorded per release"
+   ],
+   "old_concepts": [],
+   "build5_status": "M",
+   "build5_status_name": "missing",
+   "build5_evidence": "None",
+   "references": []
+  },
+  {
+   "id": "E12",
+   "layer": "E",
+   "layer_name": "Turn-taking and interruption",
+   "title": "'Hold on' state",
+   "source": "oss survey",
+   "criteria": [
+    "'Wait' or 'one minute' pauses the agent without ending the call or the turn, with a timed check-back",
+    "After the hold, the agent checks back once, then ends politely if there's no answer"
+   ],
+   "old_concepts": [],
+   "build5_status": "M",
+   "build5_status_name": "missing",
+   "build5_evidence": "Not handled",
+   "references": []
+  },
+  {
+   "id": "Q23",
+   "layer": "Q",
+   "layer_name": "Evaluation and testing",
+   "title": "Labelled test set per component",
+   "source": "oss survey",
+   "criteria": [
+    "VAD, turn, ASR, TN/ITN and TTS each have a labelled set in the product's languages and on phone audio",
+    "Each set has a documented source, licence and consent basis"
+   ],
+   "old_concepts": [],
+   "build5_status": "M",
+   "build5_status_name": "missing",
+   "build5_evidence": "Only end-to-end golden text cases",
+   "references": []
+  },
+  {
+   "id": "L11",
+   "layer": "L",
+   "layer_name": "Orchestration runtime and session",
+   "title": "Message priority classes",
+   "source": "oss survey",
+   "criteria": [
+    "System signals (interruption, cancel, DTMF, hang-up) bypass queues and survive interruption",
+    "Ordered data (audio, text) is dropped on interruption",
+    "A test interrupts during heavy output and the interrupt is handled first"
+   ],
+   "old_concepts": [],
+   "build5_status": "M",
+   "build5_status_name": "missing",
+   "build5_evidence": "One sequential loop; no priority",
+   "references": [
+    {
+     "repo": "pipecat-ai/pipecat",
+     "path": "SystemFrame vs DataFrame/ControlFrame",
+     "note": "System frames bypass queues and survive interruption (oss-frameworks)"
+    }
+   ]
+  },
+  {
+   "id": "E13",
+   "layer": "E",
+   "layer_name": "Turn-taking and interruption",
+   "title": "Per-utterance interruptibility",
+   "source": "oss survey",
+   "criteria": [
+    "Each queued utterance says whether it can be interrupted (e.g. legal disclosures can't) and can be awaited or cancelled",
+    "Non-interruptible utterances are short and logged"
+   ],
+   "old_concepts": [],
+   "build5_status": "M",
+   "build5_status_name": "missing",
+   "build5_evidence": "Not modelled",
+   "references": [
+    {
+     "repo": "livekit/agents",
+     "path": "SpeechHandle",
+     "note": "Per-utterance allow_interruptions and await/cancel (oss-frameworks)"
+    }
+   ]
+  },
+  {
+   "id": "E14",
+   "layer": "E",
+   "layer_name": "Turn-taking and interruption",
+   "title": "Empty-turn recovery",
+   "source": "oss survey",
+   "criteria": [
+    "If speech was detected but no words came back, the agent asks to repeat, at most N times in a row",
+    "Empty turns are counted per call"
+   ],
+   "old_concepts": [],
+   "build5_status": "M",
+   "build5_status_name": "missing",
+   "build5_evidence": "Silent",
+   "references": [
+    {
+     "repo": "pipecat-ai/pipecat",
+     "path": "turn strategies",
+     "note": "Barge-in with no transcript asks the caller to repeat, once in a row by default (oss-frameworks)"
+    }
+   ]
+  },
+  {
+   "id": "E15",
+   "layer": "E",
+   "layer_name": "Turn-taking and interruption",
+   "title": "User-mute policies",
+   "source": "oss survey",
+   "criteria": [
+    "Caller input can be muted by rule: during blocking tools, until the greeting ends, during legal text",
+    "Muted periods are logged and never hide a stop word"
+   ],
+   "old_concepts": [],
+   "build5_status": "M",
+   "build5_status_name": "missing",
+   "build5_evidence": "Only 'don't feed ASR while speaking', which also kills barge-in",
+   "references": [
+    {
+     "repo": "pipecat-ai/pipecat",
+     "path": "FunctionCallUserMuteStrategy and related",
+     "note": "Mute during tool calls or until greeting ends (oss-frameworks)"
+    }
+   ]
+  },
+  {
+   "id": "E16",
+   "layer": "E",
+   "layer_name": "Turn-taking and interruption",
+   "title": "Long-turn limit",
+   "source": "oss survey",
+   "criteria": [
+    "A caller talking past a set length gets a polite cut-in; the recogniser's max length is never silently exceeded",
+    "Long turns are split at pauses before hitting the recogniser's limit"
+   ],
+   "old_concepts": [],
+   "build5_status": "M",
+   "build5_status_name": "missing",
+   "build5_evidence": "30 s speech-to-text overflow live (build 4 trace)",
+   "references": []
+  },
+  {
+   "id": "D9",
+   "layer": "D",
+   "layer_name": "Audio front end",
+   "title": "Echo warm-up window",
+   "source": "oss survey",
+   "criteria": [
+    "Self-interruption is blocked for the first seconds while echo cancellation converges",
+    "The warm-up length is configurable and measured on no-headphone calls"
+   ],
+   "old_concepts": [],
+   "build5_status": "M",
+   "build5_status_name": "missing",
+   "build5_evidence": "None",
+   "references": [
+    {
+     "repo": "livekit/agents",
+     "path": "livekit-agents/livekit/agents/voice/",
+     "note": "3.0 s echo warm-up before self-interruption is allowed (oss-frameworks)"
+    }
+   ]
+  },
+  {
+   "id": "H12",
+   "layer": "H",
+   "layer_name": "LLM and reasoning",
+   "title": "Fast speaker model with a slower decision model",
+   "source": "oss survey",
+   "criteria": [
+    "A fast model keeps the conversation going while a stronger model or worker decides; the caller hears a short 'still checking' if it's slow",
+    "The slow path's answer replaces the holding reply without contradicting it"
+   ],
+   "old_concepts": [],
+   "build5_status": "M",
+   "build5_status_name": "missing",
+   "build5_evidence": "Single path",
+   "references": [
+    {
+     "repo": "openai/openai-realtime-agents",
+     "path": "chatSupervisor",
+     "note": "Junior realtime model + senior text model (oss-platforms)"
+    }
+   ]
+  },
+  {
+   "id": "Q24",
+   "layer": "Q",
+   "layer_name": "Evaluation and testing",
+   "title": "Provider conformance suites",
+   "source": "oss survey",
+   "criteria": [
+    "Every STT and TTS adapter passes the same suite: flush, interrupt, reconnect, long stream, time to first byte",
+    "A new adapter can't be enabled until it passes the suite"
+   ],
+   "old_concepts": [],
+   "build5_status": "M",
+   "build5_status_name": "missing",
+   "build5_evidence": "Adapters tested only through golden text cases",
+   "references": [
+    {
+     "repo": "TEN-framework/ten-framework",
+     "path": "STT/TTS conformance tests",
+     "note": "Flush, interrupt, reconnect, long stream, TTFB per adapter (oss-frameworks)"
+    }
+   ]
+  },
+  {
+   "id": "V9",
+   "layer": "V",
+   "layer_name": "Reliability and operations",
+   "title": "Dead-provider and dangling-task detection",
+   "source": "oss survey",
+   "criteria": [
+    "N consecutive empty TTS or STT results mark a provider dead",
+    "Heartbeats detect tasks that never finish",
+    "A dead provider triggers failover or a clear degraded message"
+   ],
+   "old_concepts": [],
+   "build5_status": "M",
+   "build5_status_name": "missing",
+   "build5_evidence": "None",
+   "references": []
+  }
+ ],
+ "old_to_new": {
+  "C44": [
+   "A2"
+  ],
+  "C45": [
+   "A2",
+   "A10"
+  ],
+  "C26": [
+   "A3",
+   "G1"
+  ],
+  "C31": [
+   "A4",
+   "G7"
+  ],
+  "C56": [
+   "A5",
+   "Z11"
+  ],
+  "C50": [
+   "A6",
+   "O6",
+   "O14"
+  ],
+  "C15": [
+   "A9",
+   "E7"
+  ],
+  "C49": [
+   "A9",
+   "K4"
+  ],
+  "C4": [
+   "B1",
+   "D1"
+  ],
+  "C5": [
+   "B1",
+   "D1"
+  ],
+  "C8": [
+   "B2",
+   "E3"
+  ],
+  "C3": [
+   "B4"
+  ],
+  "C40": [
+   "B6"
+  ],
+  "C59": [
+   "B7",
+   "M2"
+  ],
+  "C1": [
+   "C1"
+  ],
+  "C2": [
+   "C2"
+  ],
+  "C74": [
+   "C5"
+  ],
+  "C58": [
+   "C7",
+   "J3",
+   "O2",
+   "T2"
+  ],
+  "C6": [
+   "D2"
+  ],
+  "C11": [
+   "D3",
+   "E2"
+  ],
+  "C22": [
+   "D4",
+   "F6"
+  ],
+  "C7": [
+   "D5"
+  ],
+  "C9": [
+   "E1"
+  ],
+  "C10": [
+   "E1"
+  ],
+  "C17": [
+   "E3",
+   "L1"
+  ],
+  "C12": [
+   "E4"
+  ],
+  "C13": [
+   "E5"
+  ],
+  "C14": [
+   "E6"
+  ],
+  "C18": [
+   "F1"
+  ],
+  "C36": [
+   "F2",
+   "M5"
+  ],
+  "C19": [
+   "F4"
+  ],
+  "C24": [
+   "F7",
+   "Z9"
+  ],
+  "C20": [
+   "F8"
+  ],
+  "C21": [
+   "F9"
+  ],
+  "C27": [
+   "G2"
+  ],
+  "C28": [
+   "G3"
+  ],
+  "C29": [
+   "G4"
+  ],
+  "C30": [
+   "G5"
+  ],
+  "C23": [
+   "G6",
+   "Z9"
+  ],
+  "C64": [
+   "H1"
+  ],
+  "C48": [
+   "H2",
+   "K1"
+  ],
+  "C33": [
+   "H5"
+  ],
+  "C42": [
+   "H6"
+  ],
+  "C47": [
+   "H8",
+   "K2",
+   "K3"
+  ],
+  "C34": [
+   "I2"
+  ],
+  "C35": [
+   "I2"
+  ],
+  "C37": [
+   "I2"
+  ],
+  "C39": [
+   "I2",
+   "M7"
+  ],
+  "C38": [
+   "I3"
+  ],
+  "C32": [
+   "I4"
+  ],
+  "C41": [
+   "I5"
+  ],
+  "C57": [
+   "I9",
+   "P2"
+  ],
+  "C66": [
+   "I9",
+   "L10"
+  ],
+  "C55": [
+   "I10",
+   "Z5"
+  ],
+  "C25": [
+   "J2",
+   "P5",
+   "P6",
+   "Z9"
+  ],
+  "C46": [
+   "K2"
+  ],
+  "C16": [
+   "L2"
+  ],
+  "C65": [
+   "L6",
+   "L7",
+   "S6"
+  ],
+  "C61": [
+   "L9",
+   "Q3"
+  ],
+  "C62": [
+   "M1",
+   "Q7"
+  ],
+  "C52": [
+   "N1"
+  ],
+  "C78": [
+   "N4",
+   "N6"
+  ],
+  "C53": [
+   "O5"
+  ],
+  "C79": [
+   "O7",
+   "O8"
+  ],
+  "C51": [
+   "O10",
+   "Z14"
+  ],
+  "C77": [
+   "P4",
+   "Z13",
+   "R11"
+  ],
+  "C76": [
+   "Q4"
+  ],
+  "C63": [
+   "Q10"
+  ],
+  "C60": [
+   "R1",
+   "R3"
+  ],
+  "C67": [
+   "Z1"
+  ],
+  "C68": [
+   "Z2"
+  ],
+  "C54": [
+   "Z3"
+  ],
+  "C69": [
+   "Z3"
+  ],
+  "C70": [
+   "Z4"
+  ],
+  "C72": [
+   "Z6"
+  ],
+  "C73": [
+   "Z7"
+  ],
+  "C43": [
+   "Z8"
+  ],
+  "C75": [
+   "Z10"
+  ],
+  "C71": [
+   "Z12"
+  ]
+ }
+}

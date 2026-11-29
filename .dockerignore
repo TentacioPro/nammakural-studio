@@ -1,0 +1,9 @@
+.venv
+.git
+data
+evidence
+tests
+**/__pycache__
+.env
+*.db
+node_modules

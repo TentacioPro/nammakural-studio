@@ -1,0 +1,1 @@
+Probe runs whose measurements are invalid because of bugs in the probe script itself (it treated the greeting as the reply and fired utterances back to back; barge-in numbers are negative). Kept for the record; do not cite.

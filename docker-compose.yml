@@ -1,0 +1,55 @@
+# One command: docker compose up --build   (run `python scripts/init_env.py` once first to write .env)
+name: nammakural-studio
+
+x-app: &app
+  build: .
+  image: nammakural-studio:v6
+  env_file: .env
+  environment:
+    STUDIO_API_URL: http://api:8000
+    LIVEKIT_URL: ws://livekit:7880
+  volumes:
+    - studio-data:/data
+  read_only: true
+  tmpfs: [/tmp]
+  security_opt: ["no-new-privileges:true"]
+  restart: unless-stopped
+
+services:
+  livekit:
+    image: livekit/livekit-server:v1.9.4@sha256:b672d1dd8280ba2501c473803538503707ef72e7559fab53276f7729824593ac
+    command: --config /etc/livekit.yaml
+    env_file: .env
+    volumes:
+      - ./livekit.yaml:/etc/livekit.yaml:ro
+    ports:
+      - "7880:7880"
+      - "7881:7881"
+      - "50000-50060:50000-50060/udp"
+    restart: unless-stopped
+
+  api:
+    <<: *app
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://localhost:8000/healthz')"]
+      interval: 10s
+      retries: 6
+
+  worker:
+    <<: *app
+    command: ["python", "-m", "runtime.worker", "start"]
+    depends_on:
+      api: {condition: service_healthy}
+      livekit: {condition: service_started}
+    stop_grace_period: 40s
+
+  postcall:
+    <<: *app
+    command: ["python", "-m", "postcall.worker"]
+    depends_on:
+      api: {condition: service_healthy}
+
+volumes:
+  studio-data:

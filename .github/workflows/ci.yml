@@ -1,0 +1,34 @@
+name: ci
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install (hash-locked)
+        run: pip install --require-hashes -r requirements-dev.lock
+      - name: Unit, API, post-call and agent tests
+        run: python -m pytest
+      - name: Eval suites (scripted, same agent classes as calls)
+        env:
+          # optional repo secret: without it the helpline LLM cases are reported as skipped, never as passed
+          SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
+        run: |
+          python -m evals.runner --agent civic --suite civic_golden --repeat 2
+          python -m evals.runner --agent civic --suite civic_consent --repeat 2
+          python -m evals.runner --agent helpline --suite helpline
+      - name: Coverage file matches the blueprint ids
+        run: python coverage/assess.py
+  image:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the image (runs as non-root)
+        run: |
+          docker build -t nammakural-studio:ci .
+          test "$(docker run --rm nammakural-studio:ci id -u)" = "10001"
