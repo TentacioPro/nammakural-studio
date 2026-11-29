@@ -158,7 +158,9 @@ async def run_civic_case(spec: Dict[str, Any], cfg: Dict[str, Any]) -> Dict[str,
         elif act == "confirm":
             res = await agent.screen_confirm()
         else:
-            res = await agent.handle_text(turn["say"])
+            # "conf": STT confidence for a spoken turn; "typed": true means screen text (confidence None)
+            conf = None if turn.get("typed") else turn.get("conf", 0.95)
+            res = await agent.handle_text(turn["say"], confidence=conf)
         res = {**res, "_card": agent.card()}
         ms = (time.perf_counter() - t0) * 1000
         f = check_civic(turn.get("expect") or {}, res, prev, engine.store, sid)

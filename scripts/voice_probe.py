@@ -154,7 +154,10 @@ async def adaptive_civic(report, ear, mouth, control, control_text, cards, http,
         ok = await ear.wait_done(n0, timeout=25)
         report["steps"].append({"action": action, "why": label, "rpc": resp, "reply_heard": ok, **({"typed": text} if text else {})})
 
+    # meta turns from the owner's first human call (synthetic look-alikes): answered, then bridged back
+    await say("நீங்க என்ன செய்ய முடியும்?", "meta: help at consent")
     await act("consent", "consent on screen")
+    await say("ஹலோ, கேக்குதா?", "meta: line check")
     await say("அண்ணா நகர் டவர் பார்க் பின்னாடி தெருவிளக்கு ரெண்டு நாளா எரியல", "describe the problem")
     tries: Dict[str, int] = {}
     for _ in range(max_steps):

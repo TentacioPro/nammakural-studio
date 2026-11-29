@@ -88,6 +88,9 @@ class TurnResult:
     dropped_stale: bool = False
     needs_disambiguation: bool = False
     call_ended: bool = False
+    # v6: the turn made no progress (NLU found nothing for the active goal); the agent picks the repair wording
+    was_fallback: bool = False
+    active_goal: Optional[str] = None
 
 
 class VoiceOrchestrator:
@@ -467,8 +470,8 @@ class VoiceOrchestrator:
 
         # L45: Voice human-transfer acceptance ("மனுஷங்ககிட்ட பேசணும்", "connect a human", "மனித உதவியாளர்")
         if any(tok in raw_text.lower() for tok in ("மனுஷங்க", "மனித உதவியாளர்", "connect a human", "talk to a human", "human agent", "operator")):
-            tc.enter_human_handoff()
-            msg = "சரிங்க, உடனே மனித உதவியாளரிடம் இணைக்கிறேன்."
+            # v6: no human queue exists in this build; say so instead of claiming a transfer (I7 honesty)
+            msg = persona_cfg.get("human_unavailable_ta", "இது சோதனை சேவை, இப்போது மனித உதவியாளர் யாரும் இல்லை. நீங்க இங்கேயே சொல்லலாம், இல்ல திரையில் தட்டச்சு செய்யலாம்.")
             plan = self.normalizer.normalize(msg)
             mem = self.get_runtime_memory_snapshot(session_id)
             self.store.record_turn(
@@ -729,7 +732,7 @@ class VoiceOrchestrator:
                 st.readback_accepted = False
                 st.protest_count += 1
                 if st.protest_count >= 3:
-                    repair_override_msg = persona_cfg.get("repair_handoff_ta", "சரிங்க, திரையில் தட்டச்சு செய்யலாம் அல்லது மனித உதவியாளரிடம் இணைக்கவா?")
+                    repair_override_msg = persona_cfg.get("repair_handoff_ta", "சரிங்க, திரையில் தட்டச்சு செய்யலாம், இல்ல மாற்ற வேண்டியதை இங்கேயே சொல்லுங்க.")
                 elif st.protest_count == 2:
                     repair_override_msg = "எந்த விவரத்தை மாற்ற வேண்டும் என்று சுருக்கமா சொல்லுங்க — இடம் அல்லது பிரச்சனையா?"
                 elif any(w in raw_text.lower() for w in ("இடம்", "place", "location", "address")):
@@ -925,4 +928,6 @@ class VoiceOrchestrator:
             case_status=case.status.value,
             redactions_applied=scrub_res.redactions_applied,
             stage_timings_ms=timings,
+            was_fallback=was_fallback,
+            active_goal=next_goal,
         )

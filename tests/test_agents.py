@@ -132,3 +132,22 @@ def test_seal_near_miss_and_duration_and_draft():
                      "jurisdiction": "Greater Chennai Corporation - Zone 8 (Anna Nagar)", "duration": "ரெண்டு நாளா"}, "CASE-X", 1, sealed=True)
     assert "Anna Nagar" in d["subject_en"] and "2 days" in d["text"] and "NOT SENT" in d["text"]
     assert "Ward" not in d["body_en"]  # no ward given -> none invented
+
+
+def test_meta_intents_and_repair_cause():
+    from runtime.agents import civic_repair as rp
+
+    al = ["streetlight", "தெருவிளக்கு", "தண்ணீர்"]
+    assert rp.classify_meta("என்ன பண்ண முடியும்?", al) == "help"
+    assert rp.classify_meta("ஹலோ", al) == "greeting"
+    assert rp.classify_meta("ketukutha", al) == "hear_check"
+    assert rp.classify_meta("இணைங்க.", al) == "human"
+    assert rp.classify_meta("ஆமா", al, offered_human=True) == "human"
+    assert rp.classify_meta("ஆமா", al) is None
+    assert rp.classify_meta("hello streetlight eriyala", al) is None  # a complaint first
+    assert rp.classify_meta("தண்ணீர் இணைப்பு உடைஞ்சிருக்கு", al) is None
+    assert rp.classify_meta("water connection illa", ["water"]) is None
+    assert rp.repair_cause("", 1.0) == "unheard"
+    assert rp.repair_cause("கடைக்கு போனேன்", 0.3) == "unheard"
+    assert rp.repair_cause("கடைக்கு போனேன்", 1.0) == "not_understood"
+    assert rp.repair_cause("asdf", None) == "not_understood"  # typed text is never "couldn't hear"

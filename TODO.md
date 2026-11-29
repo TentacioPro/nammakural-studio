@@ -16,6 +16,9 @@ Legend: `[ ]` open, `[x]` done (`- [x] ~~task~~ (YYYY-MM-DD, agent)`), `[~]` wai
 - [x] ~~Initiate the MD filesystem (AGENTS, CONTEXT, TODO, LOG, specs)~~ (2026-11-29, claude)
 
 ## Objective: Round 2 submission (closes 30 Nov 23:59 IST)
+- [x] ~~Civic flow repairs from the owner's first call: meta intents at every state, cause-aware repair ladder, no repeats, no human offer, merged interrupted reply~~ (2026-11-29, claude)
+- [~] Owner: top up Sarvam credits (402 "No credits available" on 29 Nov); then rerun `python -m scripts.voice_probe --agent civic-grievance`
+- [~] Owner: second voice call on civic-grievance after the repair fix (help/hello/"kekkudha"/"connect" should now be answered)
 - [~] Owner: one real voice call per agent in Chrome (Studio → Agents → Test → Start voice call); review it in Calls
 - [ ] 009 Deploy: public IP in `livekit.yaml` or TURN, TLS in front of 7880/8000, `STUDIO_PUBLIC_AGENTS` for `/call`; link it in the submission
 - [~] Owner: ≤3 min demo video from the studio voice test (consent → complaint → confirm → petition card), YouTube unlisted

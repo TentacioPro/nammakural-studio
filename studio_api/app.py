@@ -702,6 +702,28 @@ class Events(BaseModel):
     events: List[Dict[str, Any]]
 
 
+def _squash(t: Optional[str]) -> str:
+    return "".join((t or "").split())
+
+
+def _reply_turn(call_id: str, cur: int, text: str) -> Optional[int]:
+    """Which turn an assistant message belongs to: the oldest recent turn still without a reply whose decision
+    produced this text (an interrupted reply is a prefix of the decided text). Falls back to the newest turn if it
+    has no reply yet. None: no turn explains it."""
+    said = _squash(text)
+    rows = db.q("SELECT n, agent_text, decision FROM turns WHERE call_id=? AND n>=? ORDER BY n", (call_id, max(0, cur - 4)))
+    for r in rows:
+        if r["agent_text"]:
+            continue
+        decided = _squash(j(r["decision"], {}).get("tts_text"))
+        if said and decided and (decided.startswith(said) or said.startswith(decided) or decided[:24] == said[:24]):
+            return r["n"]
+    last = rows[-1] if rows else None
+    if last and not last["agent_text"] and not j(last["decision"], {}).get("tts_text"):
+        return last["n"]
+    return None
+
+
 def _ingest(call_id: str, ev: Dict[str, Any]) -> None:
     kind, data, at = ev["kind"], ev.get("data") or {}, float(ev.get("at") or now())
     inserted = db.x("INSERT OR IGNORE INTO call_events(call_id, seq, kind, at, data) VALUES (?,?,?,?,?)",
@@ -724,15 +746,23 @@ def _ingest(call_id: str, ev: Dict[str, Any]) -> None:
             db.x("INSERT INTO turns(call_id, n, user_text, user_confidence, metrics, at) VALUES (?,?,?,?,?,?)",
                  (call_id, n, data.get("text"), data.get("confidence"), json.dumps(data.get("metrics") or {}), at))
     elif kind == "message" and data.get("role") == "assistant":
+        text_in = data.get("text") or ""
         if cur is None:
             db.x("INSERT INTO turns(call_id, n, agent_text, interrupted, metrics, at) VALUES (?,?,?,?,?,?)",
-                 (call_id, 0, data.get("text"), 1 if data.get("interrupted") else 0, json.dumps(data.get("metrics") or {}), at))
+                 (call_id, 0, text_in, 1 if data.get("interrupted") else 0, json.dumps(data.get("metrics") or {}), at))
         else:
-            t = db.one("SELECT agent_text, metrics FROM turns WHERE call_id=? AND n=?", (call_id, cur))
-            m = {**j(t["metrics"], {}), **(data.get("metrics") or {})}
-            text = ((t["agent_text"] + " ") if t["agent_text"] else "") + (data.get("text") or "")
-            db.x("UPDATE turns SET agent_text=?, interrupted=MAX(interrupted, ?), metrics=? WHERE call_id=? AND n=?",
-                 (text, 1 if data.get("interrupted") else 0, json.dumps(m), call_id, cur))
+            n = _reply_turn(call_id, cur, text_in)
+            if n is None:
+                # a reply no decision explains (silence nudge, a second say): its own agent-only turn, never glued
+                # onto another turn's reply (owner's first call: an interrupted reply merged with the next one)
+                n = cur + 1
+                db.x("INSERT INTO turns(call_id, n, agent_text, interrupted, metrics, at) VALUES (?,?,?,?,?,?)",
+                     (call_id, n, text_in, 1 if data.get("interrupted") else 0, json.dumps(data.get("metrics") or {}), at))
+            else:
+                t = db.one("SELECT metrics FROM turns WHERE call_id=? AND n=?", (call_id, n))
+                m = {**j(t["metrics"], {}), **(data.get("metrics") or {})}
+                db.x("UPDATE turns SET agent_text=?, interrupted=MAX(interrupted, ?), metrics=? WHERE call_id=? AND n=?",
+                     (text_in, 1 if data.get("interrupted") else 0, json.dumps(m), call_id, n))
     elif kind == "decision":
         sealed = data.pop("sealed_case", None)
         t = db.one("SELECT user_text, agent_text, decision FROM turns WHERE call_id=? AND n=?", (call_id, cur)) if cur is not None else None

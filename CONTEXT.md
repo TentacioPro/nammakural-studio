@@ -15,7 +15,8 @@ Updated: `2026-11-29` · Repo: [TentacioPro/nammakural-studio](https://github.co
   - golden 22/22, consent 6/6, e2e 6/6, helpline 13/13 (×2);
   - 24 pytest; UI 40 checks; impeccable `[]`.
 - **Coverage** ([coverage/assess.py](coverage/assess.py)): civic 52 V and helpline 42 V of 253 blueprint concepts (build 5: 0). About 160 are not assessed.
-- **Weak:** Sarvam misreads short Tamil words on the synthetic caller (உறுதி → உன்னோடி/உனதி, a lone ஆமா dropped). The seal leans on screen + one spoken word, with "confirm" as the fallback. **No human call yet.**
+- **First human call (29 Nov, rev 4):** STT and barge-in were fine; the code-only flow failed on non-complaint turns (help, hello, "can you hear me", "connect me"): it falsely said "couldn't hear", repeated one line 4 times and offered a human that doesn't exist. **Fixed in code** (`runtime/agents/civic_repair.py`, suite `civic_repair` 13/13 ×2); the merged interrupted reply in call review is fixed too. Verified by evals, pytest and the text path on the rebuilt stack. **Not verified by voice:** Sarvam credits ran out (402 `insufficient_quota_error`), so the voice probe and any call fail until credits are topped up.
+- **Weak:** Sarvam misreads short Tamil words on the synthetic caller (உறுதி → உன்னோடி/உனதி, a lone ஆமா dropped). The seal leans on screen + one spoken word, with "confirm" as the fallback. 
 - **Missing:** deploy (TURN/TLS/public IP), caller-audio egress, browser playback clock, Postgres, WER, iteration 6 F–K.
 - **Next:** see [TODO.md](TODO.md): owner voice call → deploy → demo video → WER → F–K.
 - **Round 2 (NammaKural) closes 30 Nov 23:59 IST.** The owner fills the deck placeholders, records a ≤3 min demo from Studio → civic → Test, and submits the form.

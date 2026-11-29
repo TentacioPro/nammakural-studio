@@ -24,6 +24,7 @@ from livekit.agents.voice import ModelSettings
 
 from civic_core.draft import SLOT_LABELS, build_draft
 from civic_core.engine import CivicEngine
+from runtime.agents import civic_repair as rp
 from runtime.agents.code_only_llm import CodeOnlyLLM
 
 log = logging.getLogger("civic-agent")
@@ -94,18 +95,84 @@ class CivicAgent(Agent):
         self.screen_confirm_revision: Optional[int] = None
         self.last_decision: Dict[str, Any] = {}
         self.on_card: Callable[[Dict[str, Any]], None] = lambda c: None
+        self.last_spoken: str = ""
+        self.meta_counts: Dict[str, int] = {}
+        self.no_progress = 0
+        aliases = (engine.orch.vocab_pack.get("entity_aliases") or {}).get("categories") or []
+        self.category_aliases = [a for c in aliases for a in (c.get("aliases") or [])] + [str(c.get("canonical", "")).replace("_", " ") for c in aliases]
 
     @property
     def prompts(self) -> Dict[str, str]:
         return self.cfg.get("prompts", {})
 
     async def on_enter(self) -> None:
-        self.session.say(self.prompts.get("consent", "வணக்கம்! உங்கள் புகாரை பதிவு செய்ய உங்கள் விவரங்களை குறித்துக்கொள்ளலாமா?"))
+        self.last_spoken = self.prompts.get("consent", "வணக்கம்! உங்கள் புகாரை பதிவு செய்ய உங்கள் விவரங்களை குறித்துக்கொள்ளலாமா?")
+        self.session.say(self.last_spoken)
 
-    async def handle_text(self, text: str) -> Dict[str, Any]:
-        """One caller turn -> one decision record. Shared by the voice path and the evals."""
+    # ---- repair helpers (runtime/agents/civic_repair.py) ----
+
+    def _bridge(self) -> str:
+        """What the flow needs next, said after a meta answer."""
+        if not self.engine.consent_given(self.call_id):
+            return rp.CONSENT_BRIDGE_TA[self.meta_counts.get("_bridge", 0) % 2]
+        st = self.engine.orch.get_flow_state(self.call_id)
+        flow = self.engine.orch.flow
+        if st.sealed:
+            return "உங்கள் மனு வரைவு தயாராக இருக்கு. முடிக்க 'நன்றி' சொல்லுங்க."
+        goal, _, _ = flow.compute_next_goal(st)
+        if goal == "category" and not st.filled_slots:
+            return "உங்க பிரச்சனை என்ன, எங்கே?"
+        return flow.prompt_for_goal(st, goal)
+
+    def _offered_human(self) -> bool:
+        return any(w in (self.last_spoken or "") for w in ("இணைக்கவா", "மனித உதவியாளரிடம் இணை", "அதிகாரி உடன் இணை"))
+
+    def _meta(self, text: str) -> Optional[Dict[str, Any]]:
+        kind = rp.classify_meta(text, self.category_aliases, offered_human=self._offered_human())
+        if not kind:
+            return None
+        n = self.meta_counts.get(kind, 0)
+        self.meta_counts[kind] = n + 1
+        reply = f"{rp.meta_reply(kind, n)} {self._bridge()}"
+        self.meta_counts["_bridge"] = self.meta_counts.get("_bridge", 0) + 1
+        d: Dict[str, Any] = {"kind": "meta_" + kind, "user_text": text, "tts_text": reply}
+        if kind == "human":
+            d["handoff_available"] = False  # no human queue exists in this build; never claim a transfer
+        return d
+
+    def _repair(self, res: Dict[str, Any], text: str, confidence: Optional[float]) -> None:
+        """Replace the flow's generic fallback with wording that follows the cause, escalating per attempt."""
+        if not res.get("was_fallback"):
+            self.no_progress = 0
+            return
+        self.no_progress += 1
+        cause = rp.repair_cause(text, confidence)
+        res["repair"] = {"cause": cause, "level": self.no_progress, "goal": res.get("active_goal")}
+        res["tts_text"] = rp.repair_reply(res.get("active_goal"), self.no_progress, cause, text, res.get("tts_text") or "")
+
+    def _no_repeat(self, d: Dict[str, Any]) -> None:
+        """Never speak the same reply twice in a row: escalate instead."""
+        if not rp.same_reply(d.get("tts_text"), self.last_spoken):
+            return
+        if not self.engine.consent_given(self.call_id):
+            alts = rp.CONSENT_REASK_TA
+        else:
+            st = self.engine.orch.get_flow_state(self.call_id)
+            alts = rp.CONFIRM_REPAIR_TA if st.active_goal == "confirm_draft" else rp.TYPE_TA + rp.STILL_LISTENING_TA
+        for alt in alts:
+            if not rp.same_reply(alt, self.last_spoken):
+                d["tts_text"], d["repeat_avoided"] = alt, True
+                return
+
+    async def handle_text(self, text: str, confidence: Optional[float] = None) -> Dict[str, Any]:
+        """One caller turn -> one decision record. Shared by the voice path and the evals.
+
+        `confidence` is the STT transcript confidence; None for typed text (never "couldn't hear")."""
         if self.ended:
             return {"kind": "ignored_after_end", "tts_text": ""}
+        meta = self._meta(text)
+        if meta:
+            return self._emit(meta)
         if not self.engine.consent_given(self.call_id):
             ans = consent_answer(text)
             if ans is True:
@@ -123,7 +190,9 @@ class CivicAgent(Agent):
                     d = {"kind": "consent_unclear_end", "call_ended": True,
                          "tts_text": self.prompts.get("consent_unclear_end", "ஒப்புதல் கிடைக்கவில்லை, அதனால் எதுவும் பதிவு செய்யவில்லை. நன்றி.")}
                 else:
-                    d = {"kind": "consent_reask", "tts_text": self.prompts.get("consent_reask", "ஆமா அல்லது வேண்டாம் என்று சொல்லுங்க.")}
+                    d = {"kind": "consent_reask", "tts_text": self.prompts.get("consent_reask", rp.CONSENT_REASK_TA[0])}
+                    if not rp.norm(text) or (confidence is not None and confidence < rp.LOW_CONFIDENCE):
+                        d["tts_text"] = f"{rp.UNHEARD_TA[0]} {d['tts_text']}"
             d["user_text"] = text
             return self._emit(d)
         st = self.engine.orch.get_flow_state(self.call_id)
@@ -131,9 +200,10 @@ class CivicAgent(Agent):
             d = {"kind": "seal_unclear", "user_text": text, "confirmation_count": st.confirmation_count,
                  "tts_text": self.prompts.get("seal_unclear", "சரியா கேட்கல. 'உறுதி' அல்லது 'confirm' என்று சொல்லுங்க.")}
             return self._emit(d)
-        res = await self.engine.turn(self.call_id, text)
+        res = await self.engine.turn(self.call_id, text, confidence=0.9 if confidence is None else max(confidence, 0.0))
         res["user_text"] = text
         res["kind"] = "flow_turn"
+        self._repair(res, text, confidence)
         if res.get("case_status") == "APPROVED" and res.get("case_id") and not getattr(self, "_sealed_sent", False):
             # hand the sealed case to the studio API exactly once; the post-call worker takes it from there
             self._sealed_sent = True
@@ -143,6 +213,9 @@ class CivicAgent(Agent):
         return self._emit(res)
 
     def _emit(self, d: Dict[str, Any]) -> Dict[str, Any]:
+        self._no_repeat(d)
+        if d.get("tts_text"):
+            self.last_spoken = d["tts_text"]
         self.last_decision = d
         self.on_decision(d)
         self.on_card(self.card())
@@ -210,7 +283,8 @@ class CivicAgent(Agent):
         if getattr(self, "_last_key", None) == key and getattr(self, "_last_decision", None) is not None:
             d = self._last_decision
         else:
-            d = await self.handle_text(key[1] or "")
+            conf = getattr(msg, "transcript_confidence", None) if msg else None
+            d = await self.handle_text(key[1] or "", confidence=conf)
             self._last_key, self._last_decision = key, d
         reply = d.get("tts_text") or ""
         if reply:

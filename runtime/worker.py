@@ -150,7 +150,8 @@ async def entrypoint(ctx: JobContext) -> None:
 _KEEP = ("kind", "state", "epoch", "case_id", "case_status", "case_status_display", "confirmation_count",
          "missing_slots", "filled_slots", "safety_verdict", "call_ended", "needs_disambiguation",
          "stage_timings_ms", "active_agent_id", "retrieved", "allowed_numbers", "dropped_sentences",
-         "tts_text", "draft_revision", "wiped", "sealed_case", "user_text", "source", "reason")
+         "tts_text", "draft_revision", "wiped", "sealed_case", "user_text", "source", "reason",
+         "was_fallback", "active_goal", "repair", "repeat_avoided", "handoff_available")
 
 
 def _decision_summary(d: dict) -> dict:

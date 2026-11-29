@@ -26,6 +26,8 @@ jobs:
         run: |
           python -m evals.runner --agent civic --suite civic_golden --repeat 2
           python -m evals.runner --agent civic --suite civic_consent --repeat 2
+          python -m evals.runner --agent civic --suite civic_e2e --repeat 2
+          python -m evals.runner --agent civic --suite civic_repair --repeat 2
           python -m evals.runner --agent helpline --suite helpline
       - name: Coverage file matches the blueprint ids
         run: python coverage/assess.py

@@ -127,10 +127,10 @@ conversational_persona:
   consent_prompt: வணக்கம்! உங்கள் புகாரை பதிவு செய்ய உங்கள் விவரங்களை குறித்துக்கொள்ளலாமா?
   unsupported_jurisdiction_prompt: இந்த இடம் நமது தமிழ்நாடு நகராட்சி எல்லைக்கு வெளியே
     இருப்பது போல தோன்றுகிறது. அருகில் உள்ள வார்டு அல்லது பகுதி பெயர் சொல்ல முடியுமா?
+  # v6: no human handoff exists in this build, so no bridge offers one (owner's first call, 29 Nov)
   frustration_empathy_bridges:
-  - உங்கள் சிரமம் புரிகிறது—இப்போது நேரடியாக ஒரு அதிகாரி உடன் இணைக்கவா, இல்லை இதை
-    விரைவாக பதிவு செய்துவிடலாமா?
-  - தாமதத்திற்கு வருந்துகிறேன். மனித உதவி வேண்டுமா, இல்லை இப்போது புகாரை முடித்துவிடலாமா?
+  - உங்கள் சிரமம் புரிகிறது—சீக்கிரமா முடிச்சிடலாம்.
+  - தாமதத்திற்கு வருந்துகிறேன்—சுருக்கமா முடிக்கலாம்.
   urgent_empathy_bridges:
   - இது அவசரமான விஷயம்—உடனே குறித்துக்கொள்கிறேன்.
   natural_acknowledgements:
@@ -138,16 +138,16 @@ conversational_persona:
   - புரிந்தது, நன்றி.
   - சரிங்க, எடுத்துக்கொண்டேன்.
   - நன்றி, தொடரலாம்.
+  # v6: the civic agent picks repair wording by cause (runtime/agents/civic_repair.py); these stay
+  # cause-neutral: they never claim the audio was unclear and never offer a human
   natural_fallbacks:
     attempt_1:
-    - கொஞ்சம் தெளிவாக கேட்கவில்லை—{question}
+    - புரியல—{question}
     - சரியாக குறிக்க, {question}
     attempt_2:
     - பரவாயில்லை, வேற மாதிரி சொல்லுங்க. {rephrase}
-    - இணைப்பு கொஞ்சம் தெளிவில்லாமல் இருக்கு. {rephrase}
     attempt_3_plus:
-    - குரல் தெளிவாக கேட்கவில்லை—திரையில் {label} தட்டச்சு செய்யலாம், அல்லது மனித உதவியாளரிடம்
-      இணைக்கவா?
+    - திரையில் {label} தட்டச்சு செய்யலாம், இல்ல இங்கேயே சொல்லுங்க.
   confirmation_prompts:
     first: '{location} பகுதியில் {category} புகார்{duration_part}. சரியா?'
     ask_seal: நன்றி. புகாரை உறுதி செய்ய 'உறுதி' என்று இரண்டு முறை சொல்லுங்க.
@@ -165,8 +165,8 @@ conversational_persona:
   other_script_ta: சரியாக கேட்கவில்லை, தமிழ் அல்லது ஆங்கிலத்தில் மறுபடியும் சொல்லுங்க.
   repair_ask_ta: மன்னிக்கவும், எது தவறாக உள்ளது — இடம் அல்லது பிரச்சனையா?
   repair_ask_place_ta: மன்னிக்கவும், சரியான இடம் எங்கே என்று சொல்லுங்க?
-  repair_handoff_ta: சரிங்க, திரையில் தட்டச்சு செய்யலாம் அல்லது மனித உதவியாளரிடம்
-    இணைக்கவா?
+  repair_handoff_ta: சரிங்க, திரையில் தட்டச்சு செய்யலாம், இல்ல மாற்ற வேண்டியதை இங்கேயே சொல்லுங்க.
+  human_unavailable_ta: இது சோதனை சேவை, இப்போது மனித உதவியாளர் யாரும் இல்லை. நீங்க இங்கேயே சொல்லலாம், இல்ல திரையில் தட்டச்சு செய்யலாம்.
 digression_topics:
 - keywords:
   - privacy

@@ -89,7 +89,7 @@ def test_publish_gate_blocks_without_eval_and_versions_diff(client):
 def test_publish_after_passing_eval(client):
     c, appmod = client
     rep = {"scored": 4, "skipped": 0, "pass_rate": 1.0}
-    for suite in ("civic_golden", "civic_consent", "civic_e2e"):
+    for suite in ("civic_golden", "civic_consent", "civic_e2e", "civic_repair"):
         appmod.db.x("INSERT INTO eval_runs(id, agent_id, revision, suite, repeat, status, pass_rate, report, created_at, finished_at) VALUES (?,?,?,?,?,?,?,?,?,?)",
                     (f"e-{suite}", "civic-grievance", 1, suite, 1, "done", 1.0, json.dumps(rep), 1, 2))
     r = c.post("/v1/agents/civic-grievance/publish", json={"revision": 1}, headers=H(ADMIN))
@@ -274,3 +274,26 @@ def test_ingest_decision_before_user_message_stays_on_its_turn(client):
     assert [(x["n"], x["user_text"], x["agent_text"], (x["decision"] or {}).get("kind")) for x in t] == [
         (0, None, "consent?", None), (1, "aama", "sollunga", "consent_granted"), (2, "streetlight", "readback", "flow_turn")]
     assert "_awaiting_user_msg" not in t[1]["metrics"] and t[1]["metrics"]["e2e_latency"] == 0.7
+
+
+def test_ingest_interrupted_reply_is_not_merged_into_the_next_turn(client):
+    """Owner's first call (synthetic look-alike): a reply interrupted by typed text arrived after the typed turn
+    opened, and was glued onto that turn's reply (one stored agent_text held two replies)."""
+    c, _ = client
+    cid = c.post("/v1/calls", json={"agent_id": "civic-grievance"}, headers=H(OPER)).json()["call_id"]
+    _events(cid, [
+        {"seq": 1, "kind": "message", "at": 1, "data": {"role": "assistant", "text": "consent?", "metrics": {}}},
+        {"seq": 2, "kind": "decision", "at": 2, "data": {"kind": "meta_greeting", "user_text": "hello", "tts_text": "vanakkam, ketkuthu. problem enna?"}},
+        {"seq": 3, "kind": "message", "at": 2, "data": {"role": "user", "text": "hello", "metrics": {}}},
+        # the caller types while that reply plays: the typed turn opens before the interrupted reply is recorded
+        {"seq": 4, "kind": "screen_action", "at": 3, "data": {"action": "text"}},
+        {"seq": 5, "kind": "decision", "at": 3, "data": {"kind": "meta_hear_check", "user_text": "kekkudha", "tts_text": "aama, nalla ketkuthu. problem enna?"}},
+        {"seq": 6, "kind": "message", "at": 3, "data": {"role": "user", "text": "kekkudha", "metrics": {}}},
+        {"seq": 7, "kind": "message", "at": 3, "data": {"role": "assistant", "text": "vanakkam, ketkuthu.", "interrupted": True, "metrics": {}}},
+        {"seq": 8, "kind": "message", "at": 5, "data": {"role": "assistant", "text": "aama, nalla ketkuthu. problem enna?", "metrics": {}}},
+        {"seq": 9, "kind": "message", "at": 9, "data": {"role": "assistant", "text": "nudge?", "metrics": {}}},
+    ], c)
+    t = c.get(f"/v1/calls/{cid}/turns", headers=H(VIEW)).json()["items"]
+    assert [(x["n"], x["user_text"], x["agent_text"], x["interrupted"]) for x in t] == [
+        (0, None, "consent?", 0), (1, "hello", "vanakkam, ketkuthu.", 1),
+        (2, "kekkudha", "aama, nalla ketkuthu. problem enna?", 0), (3, None, "nudge?", 0)]
