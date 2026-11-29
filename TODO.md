@@ -1,0 +1,37 @@
+# TODO: nammakural-studio
+
+Legend: `[ ]` open, `[x]` done (`- [x] ~~task~~ (YYYY-MM-DD, agent)`), `[~]` waiting on the owner. Context: [CONTEXT.md](CONTEXT.md). Specs: [specs/INDEX.md](specs/INDEX.md).
+
+## Objective: v6 runtime and studio (done 29 Nov)
+- [x] ~~Read the blueprint, five OSS surveys, Dograh/TEN reuse note, iteration 6 prompt and build 5 source; pick LiveKit Agents 1.9 + Sarvam plugin~~ (2026-11-29, claude)
+- [x] ~~001 LiveKit runtime: self-hosted server, generic worker `studio-runtime`, Sarvam streaming STT/TTS, Silero VAD, VAD barge-in, false-interruption resume, silence nudges~~ (2026-11-29, claude)
+- [x] ~~002 Civic agent: build 5 core behind `llm_node` (home-made VAD/EOT/ASR/TTS deleted), spoken consent gate, CodeOnlyLLM~~ (2026-11-29, claude)
+- [x] ~~003 Helpline agent: Sarvam LLM, retrieval in `llm_node`, number check before speech~~ (2026-11-29, claude)
+- [x] ~~004 Studio API + UI: versions, diff, publish gate, per-call snapshot, calls/turns, call review, text + voice test, evals, overview, post-call, blueprint coverage, `/call`~~ (2026-11-29, claude)
+- [x] ~~005 Post-call engine: lease + checkpoints + sweeper, outbox + backoff + DLQ, receipts, status vs disposition, sampled QA, prompt replay~~ (2026-11-29, claude)
+- [x] ~~006 Security baseline: fail-closed hashed operator tokens, service token, server-minted call tokens, no default secrets, hash-locked deps, digest-pinned images, non-root read-only containers~~ (2026-11-29, claude)
+- [x] ~~007 Evals and gates: suites with repeat N, publish gate, voice probe, UI check, coverage/assess.py, GitHub Actions CI~~ (2026-11-29, claude)
+- [x] ~~Publish the public repo; fix the CI-only failures (double `llm_node`, data packs hidden by `data/` ignore)~~ (2026-11-29, claude)
+- [x] ~~008 Civic end to end: live draft card, screen consent/confirm via RPC, seal near-miss repair, bilingual petition generator, Tamil sound-alike fold; sealed by voice over LiveKit~~ (2026-11-29, claude)
+- [x] ~~Initiate the MD filesystem (AGENTS, CONTEXT, TODO, LOG, specs)~~ (2026-11-29, claude)
+
+## Objective: Round 2 submission (closes 30 Nov 23:59 IST)
+- [~] Owner: one real voice call per agent in Chrome (Studio → Agents → Test → Start voice call); review it in Calls
+- [ ] 009 Deploy: public IP in `livekit.yaml` or TURN, TLS in front of 7880/8000, `STUDIO_PUBLIC_AGENTS` for `/call`; link it in the submission
+- [~] Owner: ≤3 min demo video from the studio voice test (consent → complaint → confirm → petition card), YouTube unlisted
+- [~] Owner: fill the deck placeholders (https://claude.ai/artifact/EA2gjg48xV4twpCKXYmV96) with v6 numbers; submit the form (repo, video, live link)
+
+## Objective: Recognition quality (the weak link)
+- [ ] 010 WER/CER per segment on short Tamil answers (உறுதி, ஆமா, வேண்டாம்) and place names, with real voices (owner records locally; no audio in git)
+- [ ] Try `saaras:v4` with key terms again (dropped a lone "ஆமா" once); compare it with v3 on the WER set
+- [ ] Narrowband/phone audio and more speakers (a woman, an older person, a rural accent)
+
+## Objective: Platform
+- [ ] 011 Iteration 6 F–K on v6: data packs (channels/contracts/local bodies/gazetteer), IMAP replies + SLA escalation, contract-driven intake, location pipeline, Postgres + migrations, measurement
+- [ ] 012 Caller-audio recording via LiveKit egress, consent-gated, retention job; per-turn audio in call review
+- [ ] Browser playback clock (client-reported playback start) for true reply latency
+- [ ] Version the civic packs per revision (today they ship with the image)
+- [ ] Fix: helpline interrupted reply stored one turn late in call review
+- [ ] SIP/phone line via livekit/sip; TURN; Postgres; a second worker
+- [ ] Optional: SARVAM_API_KEY as a GitHub secret so CI runs the 3 live helpline LLM cases
+- [ ] Assess the remaining ~160 blueprint concepts in `coverage/assess.py`

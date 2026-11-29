@@ -9,6 +9,8 @@ Our own local voice-agent studio. It runs on **LiveKit Agents** (self-hosted Liv
 
 Status on 29 Nov 2026: runs end to end locally and has been verified with a synthetic voice caller (below). **Not deployed publicly, and no human has called it yet.**
 
+**Working in this repo?** Start with [AGENTS.md](AGENTS.md), then [CONTEXT.md](CONTEXT.md) `## Now`, [TODO.md](TODO.md), the tail of [LOG.md](LOG.md) and [specs/INDEX.md](specs/INDEX.md).
+
 ## Run it
 ```powershell
 python scripts/init_env.py          # writes .env (fresh LiveKit keys, service token, admin token hash) + data/admin-token.txt

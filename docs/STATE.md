@@ -1,4 +1,6 @@
-# State: read this first (updated 29 Nov 2026)
+# State (updated 29 Nov 2026)
+
+The session-start files are [AGENTS.md](../AGENTS.md) → [CONTEXT.md](../CONTEXT.md) → [TODO.md](../TODO.md) → [LOG.md](../LOG.md) tail → [specs/INDEX.md](../specs/INDEX.md). This page is the run guide and state table.
 
 Context for a new session in this repo. Product background lives in the NammaKural repo (`D:\NammaKural`, branch `voice/grievance-e2e-flow-v1`):
 - `CONTEXT.md`;

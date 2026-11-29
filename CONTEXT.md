@@ -1,0 +1,35 @@
+# CONTEXT: nammakural-studio (NammaKural v6)
+
+Updated: `2026-11-29` · Repo: [TentacioPro/nammakural-studio](https://github.com/TentacioPro/nammakural-studio) (public, `main`) · Stack: LiveKit Agents 1.9 + livekit-server 1.9.4 (self-hosted, Docker) · Sarvam `saaras:v3` STT, `bulbul:v3` TTS, `sarvam-105b` LLM · Silero VAD · FastAPI + SQLite (WAL) · vanilla-JS studio (Theru look) · GitHub Actions CI
+
+## Now
+- **Runs locally end to end:** `python scripts/init_env.py`, then `docker compose up --build`.
+  - Studio at http://localhost:8000 (token in `data/admin-token.txt`); citizen page at `/call?agent=civic-grievance`.
+  - Run and state details: [docs/STATE.md](docs/STATE.md).
+- **Agents (published):**
+  - `civic-grievance` rev 4: code-only flow, live draft card, screen consent/confirm, bilingual petition.
+  - `helpline-guide` rev 2: LLM + retrieval + a number check.
+- **Verified** (synthetic voice probe + evals + CI):
+  - civic call sealed by voice + screen over LiveKit, then SENT (sandbox);
+  - barge-in stops the agent in ~0.85 s; server reply p50 707 ms / p90 1359 ms;
+  - golden 22/22, consent 6/6, e2e 6/6, helpline 13/13 (×2);
+  - 24 pytest; UI 40 checks; impeccable `[]`.
+- **Coverage** ([coverage/assess.py](coverage/assess.py)): civic 52 V and helpline 42 V of 253 blueprint concepts (build 5: 0). About 160 are not assessed.
+- **Weak:** Sarvam misreads short Tamil words on the synthetic caller (உறுதி → உன்னோடி/உனதி, a lone ஆமா dropped). The seal leans on screen + one spoken word, with "confirm" as the fallback. **No human call yet.**
+- **Missing:** deploy (TURN/TLS/public IP), caller-audio egress, browser playback clock, Postgres, WER, iteration 6 F–K.
+- **Next:** see [TODO.md](TODO.md): owner voice call → deploy → demo video → WER → F–K.
+- **Round 2 (NammaKural) closes 30 Nov 23:59 IST.** The owner fills the deck placeholders, records a ≤3 min demo from Studio → civic → Test, and submits the form.
+
+## Standing decisions
+- **Runtime:** LiveKit Agents (owner's choice over Pipecat).
+  - Self-hosted, so interruption runs in `vad` mode: adaptive interruption needs LiveKit Cloud.
+  - No Tamil turn model exists (LiveKit v0.4.1-intl, Smart Turn v3), so end of turn is Sarvam endpointing plus 0.5 s.
+- **Studio:** our own UI and API, not Dograh. Dograh's post-call patterns are adapted (BSD-2, credited in [NOTICE](NOTICE)).
+- **Agents:**
+  - Civic replies come from build 5's deterministic core.
+  - The helpline agent is the LLM architecture, proving the studio is generic.
+  - Preemptive generation is off for civic (state mutates per turn).
+- **Delivery:** sandbox only. No live channel adapter until delivery partners exist (NammaKural W5).
+
+## Entry points
+[AGENTS.md](AGENTS.md) · [TODO.md](TODO.md) · [LOG.md](LOG.md) · [specs/INDEX.md](specs/INDEX.md) · [docs/STATE.md](docs/STATE.md) · [README.md](README.md) · [NOTICE](NOTICE) · blueprint copy [docs/blueprint/BLUEPRINT.json](docs/blueprint/BLUEPRINT.json) · NammaKural handoff `D:\NammaKural\docs\handoff\2026-11-29-v6-livekit-studio-session.md`
